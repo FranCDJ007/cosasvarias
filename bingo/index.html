@@ -1642,10 +1642,8 @@
       async function initMultiplayerService() {
         loadLocalSavedCards();
         try {
-          let config = customFirebaseConfig;
-          if (!config && typeof __firebase_config !== 'undefined' && __firebase_config) {
-            config = JSON.parse(__firebase_config);
-          }
+          const hasPreviewConfig = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+          const config = hasPreviewConfig ? JSON.parse(__firebase_config) : customFirebaseConfig;
 
           if (!config) {
             el.roomConnectionStatus.textContent = 'Modo local activo (sin servidor Firebase configurado).';
@@ -1658,7 +1656,7 @@
           db = getFirestore(fbApp);
 
           let cred;
-          if (!customFirebaseConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          if (hasPreviewConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             cred = await signInWithCustomToken(auth, __initial_auth_token);
           } else {
             cred = await signInAnonymously(auth);
@@ -1667,656 +1665,148 @@
           state.user = cred.user;
           state.cloudReady = true;
           el.displayUserId.textContent = state.user.uid;
-          el.roomConnectionStatus.textContent = 'Servicio multijugador en vivo listo.';
+          el.roomConnectionStatus.textContent = 'Conectado al servicio en tiempo real.';
           el.roomConnectionStatus.className = 'text-xs font-semibold text-emerald-300';
-          el.savedCardsSubtitle.textContent = 'Sincronizados en tu biblioteca personal para reutilizarlos en cualquier partida.';
-          subscribeToSavedCards();
+          el.savedCardsSubtitle.textContent = 'Tus cartones físicos habituales se sincronizan en este dispositivo y en la nube.';
 
-          // Comprobar si la URL incluye un código de sala (?sala=XXXXXX)
+          subscribeSavedCards();
+
+          // Detectar si llegó desde un código QR o enlace con ?room=CODIGO
           const params = new URLSearchParams(window.location.search);
-          const urlCode = (params.get('sala') || '').trim().toUpperCase();
-          if (urlCode && urlCode.length >= 4) {
-            el.joinRoomCodeInput.value = urlCode;
+          const urlRoom = (params.get('room') || params.get('sala') || '').trim().toUpperCase();
+          if (urlRoom && urlRoom.length >= 4) {
+            el.joinRoomCodeInput.value = urlRoom.slice(0, 6);
             el.roomModal.classList.remove('hidden');
-            showToast(`Código de sala ${urlCode} detectado. Pulsa Unirse.`, 'info');
+            showToast(`Código de sala ${urlRoom.slice(0, 6)} detectado. Escribe tu nombre y pulsa Unirse.`, 'info');
           }
         } catch (err) {
           console.error('Error iniciando Firebase:', err);
-          el.roomConnectionStatus.textContent = 'Servicio en vivo no disponible (funcionando en modo local).';
-          el.roomConnectionStatus.className = 'text-xs font-semibold text-amber-300';
+          const code = err?.code || err?.message || 'desconocido';
+          let hint = '';
+          if (String(code).includes('permission-denied-on-the-service') || String(code).includes('referer') || String(code).includes('blocked')) {
+            hint = ' — Revisa en Google Cloud (Credenciales → Browser key) que no haya restricciones de API o sitio web bloqueando Authentication.';
+          } else if (String(code).includes('operation-not-allowed') || String(code).includes('configuration-not-found')) {
+            hint = ' — Activa "Anónimo" en Firebase Authentication.';
+          }
+          el.roomConnectionStatus.textContent = `Error Firebase (${code})${hint}`;
+          el.roomConnectionStatus.className = 'text-xs font-semibold text-rose-300';
         }
       }
 
-      function subscribeToSavedCards() {
-        if (!state.user || !db) return;
-        if (state.savedCardsUnsubscribe) {
-          state.savedCardsUnsubscribe();
-          state.savedCardsUnsubscribe = null;
-        }
-        const colRef = getSavedCardsColRef();
+      function subscribeSavedCards() {
+        if (!state.cloudReady || !state.user || !db) return;
+        if (state.savedCardsUnsubscribe) state.savedCardsUnsubscribe();
+
         state.savedCardsUnsubscribe = onSnapshot(
-          colRef,
-          (snap) => {
-            const list = [];
-            snap.forEach((docSnap) => {
-              const d = docSnap.data();
-              try {
-                const parsedRows = typeof d.rowsJson === 'string' ? JSON.parse(d.rowsJson) : [];
-                list.push({
+          getSavedCardsColRef(),
+          (snapshot) => {
+            const cloudCards = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              let rows = data.rows;
+              if (typeof rows === 'string') {
+                try { rows = JSON.parse(rows); } catch { rows = []; }
+              }
+              if (Array.isArray(rows) && rows.length > 0) {
+                cloudCards.push({
                   id: docSnap.id,
-                  label: d.label || 'Cartón guardado',
-                  maxBall: d.maxBall || 90,
-                  rows: parsedRows,
-                  createdAt: d.createdAt || 0,
+                  label: data.label || 'Cartón guardado',
+                  maxBall: data.maxBall || 90,
+                  theme: data.theme || 'blue',
+                  rows,
+                  createdAt: data.createdAt || 0,
+                  source: 'cloud',
                 });
-              } catch (e) {
-                console.warn('Error leyendo cartón guardado:', e);
               }
             });
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            state.savedCards = list;
-            renderSavedCards();
+            cloudCards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (cloudCards.length > 0 || state.savedCards.every((c) => c.source === 'cloud')) {
+              state.savedCards = cloudCards;
+              persistLocalSavedCards();
+              renderSavedCards();
+            }
           },
           (err) => {
-            console.error('Error sincronizando biblioteca de cartones:', err);
+            console.warn('No se pudo sincronizar biblioteca en la nube:', err);
           }
         );
       }
 
-      async function saveCardToLibrary(label, rows, maxBall) {
-        const entry = {
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      async function saveCardToLibrary(label, rows, maxBall = 90, theme = 'blue') {
+        const cleanCard = {
+          id: 'local-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
           label,
           maxBall,
+          theme,
           rows,
           createdAt: Date.now(),
+          source: 'local',
         };
 
         if (state.cloudReady && state.user && db) {
           try {
             await addDoc(getSavedCardsColRef(), {
-              label: entry.label,
-              maxBall: entry.maxBall,
-              rowsJson: JSON.stringify(entry.rows),
-              createdAt: entry.createdAt,
+              label,
+              maxBall,
+              theme,
+              rows: JSON.stringify(rows),
+              createdAt: Date.now(),
             });
             showToast(`"${label}" guardado en tu biblioteca.`, 'success');
+            return;
           } catch (err) {
-            console.error('Error guardando cartón en biblioteca:', err);
-            showToast('No se pudo guardar en la nube.', 'error');
+            console.warn('Guardado en nube fallido, usando respaldo local:', err);
           }
-        } else {
-          state.savedCards.unshift(entry);
-          persistLocalSavedCards();
-          renderSavedCards();
-          showToast(`"${label}" guardado en tu dispositivo.`, 'info');
         }
+
+        state.savedCards.unshift(cleanCard);
+        persistLocalSavedCards();
+        renderSavedCards();
+        showToast(`"${label}" guardado en tu dispositivo.`, 'success');
       }
 
-      async function deleteSavedCard(savedId) {
-        if (state.cloudReady && state.user && db) {
+      async function deleteSavedCard(cardId) {
+        const target = state.savedCards.find((c) => c.id === cardId);
+        if (!target) return;
+
+        if (target.source === 'cloud' && state.cloudReady && state.user && db) {
           try {
-            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'savedCards', savedId));
-            showToast('Cartón eliminado de la biblioteca.', 'info');
+            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'savedCards', cardId));
+            showToast('Cartón eliminado de tu biblioteca.', 'info');
+            return;
           } catch (err) {
-            console.error('Error eliminando cartón guardado:', err);
-            showToast('No se pudo eliminar el cartón.', 'error');
+            console.warn('Error borrando de nube:', err);
           }
-        } else {
-          state.savedCards = state.savedCards.filter((c) => c.id !== savedId);
-          persistLocalSavedCards();
-          renderSavedCards();
-          showToast('Cartón eliminado de la biblioteca.', 'info');
         }
+
+        state.savedCards = state.savedCards.filter((c) => c.id !== cardId);
+        persistLocalSavedCards();
+        renderSavedCards();
+        showToast('Cartón eliminado de tu biblioteca.', 'info');
       }
 
-      function loadSavedCardIntoGame(savedId) {
-        const saved = state.savedCards.find((c) => c.id === savedId);
-        if (!saved) return;
-        const rowsCopy = saved.rows.map((r) => [...r]);
+      function loadSavedCardIntoGame(savedCard) {
+        const flatNums = savedCard.rows.flat();
         const marked = state.autoMarkCards
-          ? rowsCopy.flat().filter((n) => state.drawn.includes(n))
+          ? flatNums.filter((n) => state.drawn.includes(n))
           : [];
 
         state.cards.push({
           id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          label: saved.label,
+          label: savedCard.label,
           type: 'physical',
-          theme: nextCardThemeKey(state.cards.length),
+          theme: savedCard.theme || nextCardThemeKey(state.cards.length),
           serial: generateCardSerial(),
-          rows: rowsCopy,
+          rows: savedCard.rows.map((r) => [...r]),
           marked,
         });
+
         renderAll();
-        showToast(`"${saved.label}" cargado en la ronda actual.`, 'success');
-      }
-
-      async function syncHostState(extra = {}) {
-        if (state.role !== 'host' || !state.roomCode || !state.user || !db) return;
-        try {
-          const ref = getRoomDocRef(state.roomCode);
-          const computedStatus =
-            extra.status ||
-            (state.isMixing
-              ? 'mixing'
-              : state.pool.length === 0
-                ? 'done'
-                : state.autoRunning
-                  ? state.autoPaused
-                    ? 'paused'
-                    : 'auto'
-                  : 'ready');
-
-          await updateDoc(ref, {
-            maxBall: state.maxBall,
-            cardRows: state.cardRows,
-            cardPerRow: state.cardPerRow,
-            playWithLine: state.playWithLine,
-            drawn: state.drawn,
-            isMixing: state.isMixing,
-            status: computedStatus,
-            updatedAt: Date.now(),
-            ...extra,
-          });
-        } catch (err) {
-          console.error('Error sincronizando estado de la sala:', err);
-        }
-      }
-
-      function renderRoomQR(code) {
-        if (!code || state.lastRenderedQrCode === code) return;
-        state.lastRenderedQrCode = code;
-        el.qrCodeContainer.innerHTML = '';
-        const inviteUrl = `${window.location.origin}${window.location.pathname}?sala=${code}`;
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(el.qrCodeContainer, {
-            text: inviteUrl,
-            width: 172,
-            height: 172,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M,
-          });
-        } else {
-          el.qrCodeContainer.innerHTML = `<p class="text-xs text-slate-900 font-bold p-2">Código: ${code}</p>`;
-        }
-      }
-
-      function updateRoomUI() {
-        const inRoom = Boolean(state.roomCode && state.role !== 'local');
-        const playersArr = Object.values(state.roomPlayers || {});
-        const count = Math.max(1, playersArr.length);
-
-        el.activeRoomBanner.classList.toggle('hidden', !inRoom);
-        el.roomSetupView.classList.toggle('hidden', inRoom);
-        el.roomActiveView.classList.toggle('hidden', !inRoom);
-
-        if (inRoom) {
-          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-          el.roomBtnText.textContent = `Sala ${state.roomCode}`;
-          el.bannerRoomCode.textContent = state.roomCode;
-          el.modalRoomCode.textContent = state.roomCode;
-          el.bannerPlayersCount.textContent = String(count);
-          el.modalPlayersCount.textContent = String(count);
-          el.roomRoleBadge.textContent = state.role === 'host' ? 'ANFITRIÓN' : 'JUGADOR';
-          el.roomRoleBadge.className =
-            state.role === 'host'
-              ? 'px-2.5 py-1 rounded-full font-extrabold bg-amber-400 text-slate-950'
-              : 'px-2.5 py-1 rounded-full font-extrabold bg-sky-400 text-slate-950';
-
-          el.roomPlayersList.innerHTML = playersArr
-            .map(
-              (p) =>
-                `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                  p.isHost
-                    ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
-                    : 'bg-slate-800 text-slate-200 border border-slate-700'
-                }">${p.name || 'Jugador'}${p.isHost ? ' ★' : ''}</span>`
-            )
-            .join('');
-
-          renderRoomQR(state.roomCode);
-        } else {
-          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-slate-400';
-          el.roomBtnText.textContent = 'Sala en vivo';
-          state.lastRenderedQrCode = null;
-        }
-
-        const isPlayer = state.role === 'player';
-        el.hostControlsPanel.classList.toggle('hidden', isPlayer);
-        el.playerControlsPanel.classList.toggle('hidden', !isPlayer);
-        el.mixDrumBtn.classList.toggle('hidden', isPlayer);
-        el.resetGameBtn.classList.toggle('hidden', isPlayer);
-        el.openConfigBtn.classList.toggle('hidden', isPlayer);
-
-        // Visibilidad de botones de ¡Línea! según la configuración activa
-        el.callLineBtn.classList.toggle('hidden', !state.playWithLine);
-        el.playerCallLineBtn.classList.toggle('hidden', !state.playWithLine);
-      }
-
-      function subscribeToRoom(code) {
-        if (state.roomUnsubscribe) {
-          state.roomUnsubscribe();
-          state.roomUnsubscribe = null;
-        }
-
-        const ref = getRoomDocRef(code);
-        state.roomUnsubscribe = onSnapshot(
-          ref,
-          (snap) => {
-            if (!snap.exists()) {
-              showToast('La sala ya no existe.', 'warning');
-              leaveRoom();
-              return;
-            }
-
-            const data = snap.data();
-            state.roomPlayers = data.players || {};
-
-            // Alertas de ¡Bingo!
-            if (data.bingoAlert && data.bingoAlert.at && data.bingoAlert.at > state.lastHandledBingoAt) {
-              state.lastHandledBingoAt = data.bingoAlert.at;
-              const caller = data.bingoAlert.by || 'Un jugador';
-              if (state.role === 'host') {
-                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
-                setStatus('¡Bingo cantado!', 'done');
-                showToast(`¡${caller} ha cantado Bingo! Partida en pausa.`, 'warning');
-                speakPhrase('Han cantado Bingo', Math.max(0.85, state.voiceRate * 0.95));
-              } else {
-                showToast(`¡${caller} ha cantado Bingo!`, 'warning');
-              }
-            }
-
-            // Alertas de ¡Línea!
-            if (data.lineAlert && data.lineAlert.at && data.lineAlert.at > state.lastHandledLineAt) {
-              state.lastHandledLineAt = data.lineAlert.at;
-              const caller = data.lineAlert.by || 'Un jugador';
-              if (state.role === 'host') {
-                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
-                setStatus('¡Línea cantada!', 'paused');
-                showToast(`¡${caller} ha cantado Línea! Partida en pausa.`, 'success');
-                speakPhrase('Han cantado Línea', Math.max(0.85, state.voiceRate * 0.95));
-              } else {
-                showToast(`¡${caller} ha cantado Línea!`, 'success');
-              }
-            }
-
-            // Si somos JUGADOR, reflejamos exactamente el estado del anfitrión
-            if (state.role === 'player') {
-              const prevDrawnLen = state.drawn.length;
-              const remoteMax = data.maxBall || 90;
-              const remoteDrawn = Array.isArray(data.drawn) ? data.drawn : [];
-
-              state.maxBall = remoteMax;
-              state.cardRows = data.cardRows || 3;
-              state.cardPerRow = data.cardPerRow || 5;
-              state.playWithLine = Boolean(data.playWithLine);
-              state.drawn = remoteDrawn;
-
-              // Recalcular pool restante
-              const drawnSet = new Set(remoteDrawn);
-              state.pool = [];
-              for (let i = 1; i <= state.maxBall; i++) {
-                if (!drawnSet.has(i)) state.pool.push(i);
-              }
-
-              // Animar si hay bola nueva
-              if (remoteDrawn.length > prevDrawnLen) {
-                const latest = remoteDrawn[remoteDrawn.length - 1];
-                if (state.autoMarkCards) {
-                  state.cards.forEach((card) => {
-                    if (card.rows.flat().includes(latest) && !card.marked.includes(latest)) {
-                      card.marked.push(latest);
-                    }
-                  });
-                }
-                el.currentBallDisplay.classList.remove('ball-pop');
-                void el.currentBallDisplay.offsetWidth;
-                el.currentBallDisplay.classList.add('ball-pop');
-                if (state.voiceEnabled) speakBallNumber(latest);
-              } else if (remoteDrawn.length === 0 && prevDrawnLen > 0) {
-                state.cards.forEach((c) => {
-                  c.marked = [];
-                });
-                showToast('El anfitrión ha reiniciado la partida.', 'info');
-              }
-
-              // Sincronizar giro del bombo
-              const remoteMix = Boolean(data.isMixing);
-              state.isMixing = remoteMix;
-              el.drumOuterRing.classList.toggle('drum-ring-spinning', remoteMix);
-              if (remoteMix && !state.lastRemoteMixState) {
-                setStatus('Removiendo bombo...', 'mixing');
-              } else if (!remoteMix) {
-                const st = data.status || 'ready';
-                const statusMap = {
-                  ready: ['En vivo', 'ready'],
-                  auto: ['Automático', 'auto'],
-                  paused: ['En pausa', 'paused'],
-                  done: ['Finalizado', 'done'],
-                };
-                const [lbl, tp] = statusMap[st] || ['En vivo', 'ready'];
-                setStatus(lbl, tp);
-              }
-              state.lastRemoteMixState = remoteMix;
-
-              renderAll();
-            }
-
-            updateRoomUI();
-          },
-          (err) => {
-            console.error('Error escuchando la sala:', err);
-          }
-        );
-      }
-
-      async function createRoom() {
-        if (!state.cloudReady || !state.user || !db) {
-          showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
-          return;
-        }
-
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-
-        const hostName = el.playerNameInput.value.trim() || 'Anfitrión';
-        state.playerName = hostName;
-        state.lastHandledBingoAt = Date.now();
-        state.lastHandledLineAt = Date.now();
-
-        const ref = getRoomDocRef(code);
-        const initialPlayers = {
-          [state.user.uid]: {
-            name: hostName,
-            isHost: true,
-            joinedAt: Date.now(),
-          },
-        };
-
-        try {
-          await setDoc(ref, {
-            code,
-            hostId: state.user.uid,
-            maxBall: state.maxBall,
-            cardRows: state.cardRows,
-            cardPerRow: state.cardPerRow,
-            playWithLine: state.playWithLine,
-            drawn: state.drawn,
-            isMixing: state.isMixing,
-            status: 'ready',
-            bingoAlert: null,
-            lineAlert: null,
-            players: initialPlayers,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          });
-
-          state.role = 'host';
-          state.roomCode = code;
-          state.roomPlayers = initialPlayers;
-          subscribeToRoom(code);
-          updateRoomUI();
-          showToast(`Sala ${code} creada. Comparte el QR o el código.`, 'success');
-        } catch (err) {
-          console.error('Error creando sala:', err);
-          showToast('No se pudo crear la sala en vivo.', 'error');
-        }
-      }
-
-      async function joinRoom() {
-        if (!state.cloudReady || !state.user || !db) {
-          showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
-          return;
-        }
-
-        const code = el.joinRoomCodeInput.value.trim().toUpperCase();
-        if (code.length < 4) {
-          showToast('Introduce un código de sala válido.', 'warning');
-          return;
-        }
-
-        try {
-          const ref = getRoomDocRef(code);
-          const snap = await getDoc(ref);
-          if (!snap.exists()) {
-            showToast(`No existe ninguna sala con el código ${code}.`, 'error');
-            return;
-          }
-
-          stopAuto();
-          const playerName = el.playerNameInput.value.trim() || `Jugador ${state.user.uid.slice(0, 4)}`;
-          state.playerName = playerName;
-          state.lastHandledBingoAt = Date.now();
-          state.lastHandledLineAt = Date.now();
-
-          await updateDoc(ref, {
-            [`players.${state.user.uid}`]: {
-              name: playerName,
-              isHost: false,
-              joinedAt: Date.now(),
-            },
-          });
-
-          state.role = 'player';
-          state.roomCode = code;
-
-          // Silenciar voz por defecto en móviles invitados para evitar eco
-          state.voiceEnabled = false;
-          el.voiceEnabledToggle.checked = false;
-
-          subscribeToRoom(code);
-          updateRoomUI();
-          el.roomModal.classList.add('hidden');
-          showToast(`Conectado a la sala ${code}. Voz silenciada para evitar eco.`, 'success');
-        } catch (err) {
-          console.error('Error uniéndose a la sala:', err);
-          showToast('No se pudo conectar a la sala.', 'error');
-        }
-      }
-
-      function leaveRoom() {
-        if (state.roomUnsubscribe) {
-          state.roomUnsubscribe();
-          state.roomUnsubscribe = null;
-        }
-        state.role = 'local';
-        state.roomCode = null;
-        state.roomPlayers = {};
-        state.lastRemoteMixState = false;
-        el.drumOuterRing.classList.remove('drum-ring-spinning');
-        setStatus('Listo', 'ready');
-        updateRoomUI();
-        showToast('Has salido de la sala en vivo.', 'info');
-      }
-
-      // =========================================================================
-      // RENDERIZADO DE LA INTERFAZ (BOMBO, PANEL, CARTONES, BIBLIOTECA)
-      // =========================================================================
-      function renderDrum() {
-        const latest = state.drawn.length > 0 ? state.drawn[state.drawn.length - 1] : null;
-        el.currentBallNumber.textContent = latest !== null ? String(latest) : '--';
-        const remaining = Math.max(0, state.maxBall - state.drawn.length);
-        el.drumCounterText.textContent = `${state.drawn.length} extraídas · ${remaining} restantes`;
-        el.tabPanelCount.textContent = `(${state.drawn.length}/${state.maxBall})`;
-        el.tabCardsCount.textContent = `(${state.cards.length})`;
-
-        const recent = state.drawn.slice(-5).reverse();
-        if (recent.length === 0) {
-          el.recentBallsContainer.innerHTML = '<span class="text-xs text-slate-500">Aún no ha salido ninguna bola</span>';
-        } else {
-          el.recentBallsContainer.innerHTML = recent
-            .map((num, idx) => {
-              const isFirst = idx === 0;
-              return `<span class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm border ${
-                isFirst
-                  ? 'bg-amber-400 text-slate-950 border-white shadow-md shadow-amber-400/30 scale-105'
-                  : 'bg-slate-800 text-slate-200 border-slate-700'
-              }">${num}</span>`;
-            })
-            .join('');
-        }
-      }
-
-      function renderBoard() {
-        const drawnSet = new Set(state.drawn);
-        const latest = state.drawn.length > 0 ? state.drawn[state.drawn.length - 1] : null;
-        const remaining = Math.max(0, state.maxBall - state.drawn.length);
-        el.panelStatsText.textContent = `${state.drawn.length} han salido · ${remaining} faltan por salir`;
-
-        let html = '';
-        for (let n = 1; n <= state.maxBall; n++) {
-          let cls =
-            'h-12 sm:h-14 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl border transition-all duration-300 select-none ';
-          if (n === latest) {
-            cls += 'bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 border-white scale-105 z-10 board-cell-latest';
-          } else if (drawnSet.has(n)) {
-            cls += 'bg-gradient-to-br from-emerald-500/35 to-teal-600/30 text-emerald-100 border-emerald-400/60 shadow-inner shadow-emerald-500/20';
-          } else {
-            cls += 'bg-slate-950/75 text-slate-600 border-slate-800/80';
-          }
-          html += `<div class="${cls}">${n}</div>`;
-        }
-        el.boardGrid.innerHTML = html;
-      }
-
-      function renderCards() {
-        const modeTag = state.playWithLine ? 'Con Línea y Bingo' : 'Solo Bingo';
-        el.activeCardFormatText.textContent = `${state.cardRows} filas × ${state.cardPerRow} números (1–${state.maxBall}) · ${modeTag}`;
-
-        if (state.cards.length === 0) {
-          el.cardsContainer.innerHTML = `
-            <div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-800 rounded-2xl">
-              Todavía no tienes cartones activos. Genera un <strong>cartón virtual</strong> o transcribe tu <strong>cartón físico</strong>.
-            </div>
-          `;
-          return;
-        }
-
-        const drawnSet = new Set(state.drawn);
-        el.cardsContainer.innerHTML = state.cards
-          .map((card, idx) => {
-            const theme = getCardTheme(card.theme || nextCardThemeKey(idx));
-            const serial = card.serial || '158522';
-            const { grid, colCount } = buildCardDisplayGrid(card);
-            const totalNums = card.rows.flat().length;
-            const hits = card.rows.flat().filter((n) => card.marked.includes(n)).length;
-            const fullBingo = totalNums > 0 && hits === totalNums;
-            const hasLine =
-              state.playWithLine &&
-              card.rows.some((row) => row.every((n) => card.marked.includes(n)));
-
-            const statusBadge = fullBingo
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow">¡BINGO!</span>'
-              : hasLine
-                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow">¡LÍNEA!</span>'
-                : `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" style="background:${theme.soft}; color:${theme.primary};">${hits}/${totalNums}</span>`;
-
-            const gridRowsHtml = grid
-              .map((row) => {
-                const cellsHtml = row
-                  .map((num) => {
-                    if (num === null) {
-                      return `
-                        <div class="h-12 sm:h-14 rounded-[5px] flex items-center justify-center overflow-hidden shadow-inner" style="background:${theme.fill};">
-                          <span class="bingo-empty-logo text-white/95 text-[11px] sm:text-sm leading-none">go!</span>
-                        </div>
-                      `;
-                    }
-
-                    const isMarked = card.marked.includes(num);
-                    const hasDrawn = drawnSet.has(num);
-                    const ringStyle = !isMarked && hasDrawn
-                      ? 'box-shadow: inset 0 0 0 2px #f59e0b; background:#fffbeb;'
-                      : 'background:#ffffff;';
-
-                    return `
-                      <button
-                        type="button"
-                        data-card-id="${card.id}"
-                        data-num="${num}"
-                        class="card-cell relative h-12 sm:h-14 rounded-[5px] flex items-center justify-center transition active:scale-95 select-none overflow-hidden"
-                        style="border: 1.5px solid ${theme.fill}; ${ringStyle}"
-                      >
-                        <span class="absolute top-0.5 left-1 text-[8px] sm:text-[9px] font-bold leading-none text-slate-500">${num}</span>
-                        <span class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 leading-none mt-1">${num}</span>
-                        ${
-                          isMarked
-                            ? `<span class="bingo-dauber" style="background:${theme.dauber}; border: 2px solid ${theme.primary};"></span>`
-                            : ''
-                        }
-                      </button>
-                    `;
-                  })
-                  .join('');
-
-                return `<div class="grid gap-[3px] sm:gap-1" style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));">${cellsHtml}</div>`;
-              })
-              .join('');
-
-            return `
-              <div class="bingo-paper-card rounded-2xl p-2.5 sm:p-3.5 transition-all ${
-                fullBingo ? 'ring-4 ring-amber-400' : ''
-              }">
-                <!-- Cabecera estilo cartón impreso -->
-                <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <button
-                      type="button"
-                      data-cycle-theme="${card.id}"
-                      title="Cambiar color del cartón (${theme.name})"
-                      class="w-4 h-4 rounded-full border-2 border-white shadow shrink-0 transition hover:scale-110"
-                      style="background:${theme.fill};"
-                    ></button>
-                    <span class="font-black text-xs sm:text-sm tracking-tight truncate" style="color:${theme.primary};">
-                      Bingo Club
-                    </span>
-                    <span class="text-[10px] font-bold text-slate-500 truncate hidden sm:inline">
-                      · ${card.label}
-                    </span>
-                  </div>
-
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${statusBadge}
-                    <div class="bingo-barcode hidden sm:block" aria-hidden="true"></div>
-                    ${
-                      card.type === 'physical'
-                        ? `<button type="button" data-save-card="${card.id}" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 transition">Guardar</button>`
-                        : ''
-                    }
-                    <button type="button" data-delete-card="${card.id}" title="Quitar cartón" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-600 text-[11px] font-black flex items-center justify-center transition">✕</button>
-                  </div>
-                </div>
-
-                <!-- Marco exterior del cartón + número de serie lateral -->
-                <div class="flex items-stretch gap-1">
-                  <div class="hidden sm:flex items-center justify-center w-3.5 shrink-0">
-                    <span class="text-[8px] font-extrabold tracking-widest text-slate-400" style="writing-mode: vertical-rl; transform: rotate(180deg);">
-                      ${serial} · ${card.type === 'physical' ? 'FÍSICO' : 'VIRTUAL'}
-                    </span>
-                  </div>
-
-                  <div class="flex-1 rounded-xl p-1 sm:p-1.5 space-y-[3px] sm:space-y-1" style="border: 2.5px solid ${theme.fill}; background:${theme.soft};">
-                    ${gridRowsHtml}
-                  </div>
-                </div>
-
-                <!-- Pie compacto para móvil -->
-                <div class="flex sm:hidden items-center justify-between mt-1.5 px-0.5 text-[10px] font-bold text-slate-500">
-                  <span class="truncate">${card.label}</span>
-                  <span class="font-mono text-slate-400">#${serial}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+        showToast(`"${savedCard.label}" cargado en la ronda actual.`, 'success');
       }
 
       function renderSavedCards() {
-        el.savedCardsCountBadge.textContent = `${state.savedCards.length} ${
-          state.savedCards.length === 1 ? 'guardado' : 'guardados'
-        }`;
+        el.savedCardsCountBadge.textContent = `${state.savedCards.length} guardado${state.savedCards.length === 1 ? '' : 's'}`;
         if (state.savedCards.length === 0) {
           el.savedCardsContainer.innerHTML = `
             <div class="col-span-full text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-2xl">
@@ -2326,44 +1816,580 @@
           return;
         }
 
-        el.savedCardsContainer.innerHTML = state.savedCards
-          .map((c) => {
-            const numsPreview = c.rows.flat().join(' · ');
-            return `
-              <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="font-bold text-sm text-white truncate">${c.label}</h4>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 shrink-0">1–${c.maxBall}</span>
-                  </div>
-                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed break-words">${numsPreview}</p>
-                </div>
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" data-load-saved="${c.id}" class="flex-1 py-2 rounded-xl text-xs font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 transition">
-                    + Usar en ronda
-                  </button>
-                  <button type="button" data-delete-saved="${c.id}" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
-                    Borrar
-                  </button>
-                </div>
+        el.savedCardsContainer.innerHTML = '';
+        state.savedCards.forEach((saved) => {
+          const theme = getCardTheme(saved.theme);
+          const div = document.createElement('div');
+          div.className = 'bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-3';
+          const previewNums = saved.rows.map((r) => r.join(' · ')).join(' / ');
+          div.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white truncate">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${theme.fill};"></span>
+                  <span class="truncate">${escapeHtml(saved.label)}</span>
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">1–${saved.maxBall || 90}</span>
               </div>
-            `;
+              <p class="text-[11px] text-slate-400 font-mono line-clamp-2">${escapeHtml(previewNums)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="load" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+                Usar en partida
+              </button>
+              <button type="button" data-action="delete" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="Eliminar">
+                ✕
+              </button>
+            </div>
+          `;
+
+          div.querySelector('[data-action="load"]').addEventListener('click', () => loadSavedCardIntoGame(saved));
+          div.querySelector('[data-action="delete"]').addEventListener('click', () => deleteSavedCard(saved.id));
+          el.savedCardsContainer.appendChild(div);
+        });
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function getRoomShareUrl(code) {
+        const base = window.location.origin + window.location.pathname;
+        return `${base}?room=${encodeURIComponent(code)}`;
+      }
+
+      function renderRoomQrCode(code) {
+        if (!code || !el.qrCodeContainer) return;
+        if (state.lastRenderedQrCode === code && el.qrCodeContainer.childElementCount > 0) return;
+
+        el.qrCodeContainer.innerHTML = '';
+        state.lastRenderedQrCode = code;
+        const shareUrl = getRoomShareUrl(code);
+
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(el.qrCodeContainer, {
+              text: shareUrl,
+              width: 176,
+              height: 176,
+              colorDark: '#0f172a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M,
+            });
+          } catch (err) {
+            el.qrCodeContainer.innerHTML = `<p class="text-xs text-slate-700 p-2 font-bold">Código: ${code}</p>`;
+          }
+        } else {
+          el.qrCodeContainer.innerHTML = `<p class="text-xs text-slate-700 p-2 font-bold">Código: ${code}</p>`;
+        }
+      }
+
+      async function syncHostState(extra = {}) {
+        if (state.role !== 'host' || !state.roomCode || !state.cloudReady || !db) return;
+        try {
+          const ref = getRoomDocRef(state.roomCode);
+          await updateDoc(ref, {
+            maxBall: state.maxBall,
+            cardRows: state.cardRows,
+            cardPerRow: state.cardPerRow,
+            playWithLine: state.playWithLine,
+            drawn: state.drawn,
+            isMixing: state.isMixing,
+            status: state.autoRunning ? (state.autoPaused ? 'paused' : 'auto') : (state.pool.length === 0 ? 'done' : 'ready'),
+            updatedAt: Date.now(),
+            ...extra,
+          });
+        } catch (err) {
+          console.warn('Error sincronizando estado del anfitrión:', err);
+        }
+      }
+
+      async function createRoom() {
+        if (!state.cloudReady || !state.user || !db) {
+          showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
+          return;
+        }
+
+        const name = el.playerNameInput.value.trim() || 'Anfitrión';
+        state.playerName = name;
+        const code = generateRoomCode();
+
+        try {
+          const ref = getRoomDocRef(code);
+          await setDoc(ref, {
+            code,
+            hostUid: state.user.uid,
+            hostName: name,
+            maxBall: state.maxBall,
+            cardRows: state.cardRows,
+            cardPerRow: state.cardPerRow,
+            playWithLine: state.playWithLine,
+            drawn: state.drawn,
+            isMixing: state.isMixing,
+            status: state.autoRunning ? (state.autoPaused ? 'paused' : 'auto') : 'ready',
+            players: {
+              [state.user.uid]: { name, role: 'host', joinedAt: Date.now() },
+            },
+            bingoAlert: null,
+            lineAlert: null,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+
+          state.role = 'host';
+          state.roomCode = code;
+          state.lastHandledBingoAt = Date.now();
+          state.lastHandledLineAt = Date.now();
+          subscribeToRoom(code);
+          updateRoomUI();
+          renderRoomQrCode(code);
+          showToast(`Sala ${code} creada. ¡Comparte el QR con los jugadores!`, 'success');
+        } catch (err) {
+          console.error('Error creando sala:', err);
+          showToast('No se pudo crear la sala. Revisa las reglas de Firestore.', 'error');
+        }
+      }
+
+      async function joinRoom(rawCode) {
+        if (!state.cloudReady || !state.user || !db) {
+          showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
+          return;
+        }
+
+        const code = (rawCode || '').trim().toUpperCase();
+        if (code.length < 4) {
+          showToast('Introduce un código de sala válido.', 'warning');
+          return;
+        }
+
+        const name = el.playerNameInput.value.trim() || 'Jugador';
+        state.playerName = name;
+
+        try {
+          const ref = getRoomDocRef(code);
+          const snap = await getDoc(ref);
+          if (!snap.exists()) {
+            showToast(`No existe ninguna sala activa con el código ${code}.`, 'error');
+            return;
+          }
+
+          stopAuto();
+          await updateDoc(ref, {
+            [`players.${state.user.uid}`]: { name, role: 'player', joinedAt: Date.now() },
+          });
+
+          state.role = 'player';
+          state.roomCode = code;
+          state.lastHandledBingoAt = Date.now();
+          state.lastHandledLineAt = Date.now();
+
+          // Silenciar voz local por defecto para evitar eco en la sala
+          state.voiceEnabled = false;
+          el.voiceEnabledToggle.checked = false;
+
+          subscribeToRoom(code);
+          updateRoomUI();
+          renderRoomQrCode(code);
+          el.roomModal.classList.add('hidden');
+          showToast(`Conectado a la sala ${code}. Voz local silenciada para evitar eco.`, 'success');
+        } catch (err) {
+          console.error('Error uniéndose a sala:', err);
+          showToast('No se pudo unir a la sala.', 'error');
+        }
+      }
+
+      function subscribeToRoom(code) {
+        if (state.roomUnsubscribe) state.roomUnsubscribe();
+        const ref = getRoomDocRef(code);
+
+        state.roomUnsubscribe = onSnapshot(
+          ref,
+          (snap) => {
+            if (!snap.exists()) {
+              showToast('La sala ha sido cerrada.', 'warning');
+              leaveRoom();
+              return;
+            }
+
+            const data = snap.data();
+            state.roomPlayers = data.players || {};
+            renderRoomPlayers();
+
+            // Avisos remotos de ¡Bingo!
+            if (data.bingoAlert && data.bingoAlert.at && data.bingoAlert.at > state.lastHandledBingoAt) {
+              state.lastHandledBingoAt = data.bingoAlert.at;
+              const callerName = data.bingoAlert.by || 'Un jugador';
+              if (state.role === 'host') {
+                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
+                setStatus('¡Bingo cantado!', 'done');
+                speakPhrase('Han cantado Bingo', Math.max(0.85, state.voiceRate * 0.95));
+              }
+              showToast(`¡${callerName} ha cantado BINGO!`, 'warning');
+            }
+
+            // Avisos remotos de ¡Línea!
+            if (data.playWithLine && data.lineAlert && data.lineAlert.at && data.lineAlert.at > state.lastHandledLineAt) {
+              state.lastHandledLineAt = data.lineAlert.at;
+              const callerName = data.lineAlert.by || 'Un jugador';
+              if (state.role === 'host') {
+                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
+                setStatus('¡Línea cantada!', 'paused');
+                speakPhrase('Han cantado Línea', Math.max(0.85, state.voiceRate * 0.95));
+              }
+              showToast(`¡${callerName} ha cantado LÍNEA!`, 'success');
+            }
+
+            if (state.role === 'player') {
+              const prevDrawnLen = state.drawn.length;
+              const incomingDrawn = Array.isArray(data.drawn) ? data.drawn : [];
+
+              state.maxBall = data.maxBall || 90;
+              state.cardRows = data.cardRows || 3;
+              state.cardPerRow = data.cardPerRow || 5;
+              state.playWithLine = Boolean(data.playWithLine);
+              state.drawn = incomingDrawn;
+
+              // Recalcular pool restante para el contador
+              const drawnSet = new Set(incomingDrawn);
+              const remaining = [];
+              for (let i = 1; i <= state.maxBall; i++) {
+                if (!drawnSet.has(i)) remaining.push(i);
+              }
+              state.pool = remaining;
+
+              // Si reiniciaron la partida en el anfitrión, limpiar marcas de cartones
+              if (incomingDrawn.length === 0 && prevDrawnLen > 0) {
+                state.cards.forEach((c) => { c.marked = []; });
+                showToast('El anfitrión ha reiniciado la partida.', 'info');
+              }
+
+              // Si salió una nueva bola, animar y auto-marcar
+              if (incomingDrawn.length > prevDrawnLen) {
+                const lastBall = incomingDrawn[incomingDrawn.length - 1];
+                if (state.autoMarkCards) {
+                  state.cards.forEach((card) => {
+                    if (card.rows.flat().includes(lastBall) && !card.marked.includes(lastBall)) {
+                      card.marked.push(lastBall);
+                    }
+                  });
+                }
+                el.currentBallDisplay.classList.remove('ball-pop');
+                void el.currentBallDisplay.offsetWidth;
+                el.currentBallDisplay.classList.add('ball-pop');
+                if (state.voiceEnabled) speakBallNumber(lastBall);
+              }
+
+              // Sincronizar giro del bombo
+              const remoteMixing = Boolean(data.isMixing);
+              state.isMixing = remoteMixing;
+              if (remoteMixing) {
+                el.drumOuterRing.classList.add('drum-ring-spinning');
+                if (!state.lastRemoteMixState) playDrumRattleSound(4200);
+              } else {
+                el.drumOuterRing.classList.remove('drum-ring-spinning');
+              }
+              state.lastRemoteMixState = remoteMixing;
+
+              // Estado visual
+              if (remoteMixing) setStatus('Removiendo bombo...', 'mixing');
+              else if (data.status === 'auto') setStatus('En vivo · Auto', 'auto');
+              else if (data.status === 'paused') setStatus('En pausa', 'paused');
+              else if (data.status === 'done') setStatus('Partida completa', 'done');
+              else setStatus('En vivo', 'ready');
+
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error('Error escuchando la sala:', err);
+          }
+        );
+      }
+
+      function leaveRoom() {
+        if (state.roomUnsubscribe) {
+          state.roomUnsubscribe();
+          state.roomUnsubscribe = null;
+        }
+        const prevRole = state.role;
+        state.role = 'local';
+        state.roomCode = null;
+        state.roomPlayers = {};
+        state.lastRenderedQrCode = null;
+        state.isMixing = false;
+        el.drumOuterRing.classList.remove('drum-ring-spinning');
+
+        if (prevRole === 'player') {
+          state.voiceEnabled = true;
+          el.voiceEnabledToggle.checked = true;
+          setStatus('Listo', 'ready');
+        }
+
+        updateRoomUI();
+        renderAll();
+        showToast('Has salido de la sala en vivo.', 'info');
+      }
+
+      function renderRoomPlayers() {
+        const playersArr = Object.values(state.roomPlayers || {});
+        const count = Math.max(1, playersArr.length);
+        el.bannerPlayersCount.textContent = String(count);
+        el.modalPlayersCount.textContent = String(count);
+
+        el.roomPlayersList.innerHTML = playersArr
+          .map((p) => {
+            const isHost = p.role === 'host';
+            const badgeCls = isHost
+              ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
+              : 'bg-slate-800 text-slate-200 border-slate-700';
+            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(p.name || 'Jugador')}${isHost ? ' ★' : ''}</span>`;
           })
           .join('');
+      }
+
+      function updateRoomUI() {
+        const inRoom = state.role === 'host' || state.role === 'player';
+        const isPlayer = state.role === 'player';
+
+        el.activeRoomBanner.classList.toggle('hidden', !inRoom);
+        el.roomSetupView.classList.toggle('hidden', inRoom);
+        el.roomActiveView.classList.toggle('hidden', !inRoom);
+
+        el.hostControlsPanel.classList.toggle('hidden', isPlayer);
+        el.playerControlsPanel.classList.toggle('hidden', !isPlayer);
+        el.openConfigBtn.classList.toggle('hidden', isPlayer);
+        el.resetGameBtn.classList.toggle('hidden', isPlayer);
+
+        if (inRoom) {
+          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          el.roomBtnText.textContent = `Sala ${state.roomCode}`;
+          el.bannerRoomCode.textContent = state.roomCode;
+          el.modalRoomCode.textContent = state.roomCode;
+          el.roomRoleBadge.textContent = isPlayer ? 'JUGADOR' : 'ANFITRIÓN';
+          el.roomRoleBadge.className = isPlayer
+            ? 'px-2.5 py-1 rounded-full font-extrabold bg-sky-400 text-slate-950'
+            : 'px-2.5 py-1 rounded-full font-extrabold bg-amber-400 text-slate-950';
+        } else {
+          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          el.roomBtnText.textContent = 'Sala en vivo';
+        }
+
+        updateLineModeUI();
+      }
+
+      // =========================================================================
+      // RENDERIZADO: BOMBO, PANEL GENERAL Y CARTONES REALISTAS
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function updateLineModeUI() {
+        el.callLineBtn.classList.toggle('hidden', !state.playWithLine);
+        el.playerCallLineBtn.classList.toggle('hidden', !state.playWithLine);
+        const modeLabel = state.playWithLine ? 'Línea y Bingo' : 'Solo Bingo';
+        el.activeCardFormatText.textContent = `${state.cardRows} filas × ${state.cardPerRow} números (1–${state.maxBall}) · ${modeLabel}`;
+      }
+
+      function renderDrum() {
+        const drawnCount = state.drawn.length;
+        const remainingCount = Math.max(0, state.maxBall - drawnCount);
+        const lastBall = drawnCount > 0 ? state.drawn[drawnCount - 1] : null;
+
+        el.currentBallNumber.textContent = lastBall !== null ? String(lastBall) : '--';
+        el.drumCounterText.textContent = `${drawnCount} extraídas · ${remainingCount} restantes`;
+        el.tabPanelCount.textContent = `(${drawnCount}/${state.maxBall})`;
+        el.tabCardsCount.textContent = `(${state.cards.length})`;
+        el.panelStatsText.textContent = `${drawnCount} han salido · ${remainingCount} faltan por salir`;
+
+        if (drawnCount === 0) {
+          el.recentBallsContainer.innerHTML = '<span class="text-xs text-slate-500">Aún no ha salido ninguna bola</span>';
+          return;
+        }
+
+        const recent = state.drawn.slice(-6).reverse();
+        el.recentBallsContainer.innerHTML = recent
+          .map((n, idx) => {
+            const cls = idx === 0
+              ? 'w-11 h-11 bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 font-black text-lg ring-2 ring-white/80 shadow-lg'
+              : 'w-9 h-9 bg-slate-800 text-slate-100 font-extrabold text-sm border border-slate-700';
+            return `<span class="rounded-full flex items-center justify-center ${cls}">${n}</span>`;
+          })
+          .join('');
+      }
+
+      function renderBoard() {
+        const drawnSet = new Set(state.drawn);
+        const lastBall = state.drawn.length > 0 ? state.drawn[state.drawn.length - 1] : null;
+        const frag = document.createDocumentFragment();
+
+        for (let i = 1; i <= state.maxBall; i++) {
+          const cell = document.createElement('div');
+          const isLatest = i === lastBall;
+          const isDrawn = drawnSet.has(i);
+
+          let cls = 'h-12 sm:h-14 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl tracking-tight select-none transition-all duration-200 ';
+          if (isLatest) {
+            cls += 'bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 scale-105 z-10 board-cell-latest border-2 border-white';
+          } else if (isDrawn) {
+            cls += 'bg-gradient-to-br from-emerald-500/35 to-teal-600/30 text-emerald-100 border border-emerald-400/60 shadow-inner';
+          } else {
+            cls += 'bg-slate-950/85 text-slate-600 border border-slate-800/90';
+          }
+
+          cell.className = cls;
+          cell.textContent = String(i);
+          frag.appendChild(cell);
+        }
+
+        el.boardGrid.innerHTML = '';
+        el.boardGrid.appendChild(frag);
+      }
+
+      function renderCards() {
+        if (state.cards.length === 0) {
+          el.cardsContainer.innerHTML = `
+            <div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-800 rounded-2xl">
+              Todavía no tienes cartones activos. Genera un <strong>cartón virtual</strong> o transcribe tu <strong>cartón físico</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        el.cardsContainer.innerHTML = '';
+        const drawnSet = new Set(state.drawn);
+
+        state.cards.forEach((card) => {
+          const theme = getCardTheme(card.theme);
+          const markedSet = new Set(card.marked || []);
+          const allNums = card.rows.flat();
+          const hasBingo = allNums.length > 0 && allNums.every((n) => markedSet.has(n));
+          const hasLine = state.playWithLine && card.rows.some((r) => r.length > 0 && r.every((n) => markedSet.has(n)));
+
+          const { grid, colCount } = buildCardDisplayGrid(card);
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'bingo-paper-card rounded-2xl p-3 sm:p-3.5 text-slate-900 relative overflow-hidden';
+
+          // Cabecera impresa del cartón
+          const statusChip = hasBingo
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow">¡BINGO!</span>`
+            : hasLine
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow">¡LÍNEA!</span>`
+            : `<span class="text-[10px] font-bold text-slate-500">${markedSet.size}/${allNums.length}</span>`;
+
+          const saveBtnHtml = card.type === 'physical'
+            ? `<button type="button" data-action="save-lib" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" title="Guardar en biblioteca">Guardar</button>`
+            : '';
+
+          let gridHtml = '';
+          grid.forEach((row) => {
+            row.forEach((num) => {
+              if (num === null) {
+                gridHtml += `
+                  <div class="aspect-[4/5] sm:aspect-square rounded-lg flex items-center justify-center overflow-hidden" style="background:${theme.fill};">
+                    <span class="bingo-empty-logo text-white/90 text-[10px] sm:text-xs">go!</span>
+                  </div>
+                `;
+              } else {
+                const isMarked = markedSet.has(num);
+                const isDrawn = drawnSet.has(num);
+                const ringStyle = isDrawn && !isMarked ? `box-shadow: inset 0 0 0 2px ${theme.primary};` : '';
+                gridHtml += `
+                  <button type="button" data-num="${num}" class="card-num-cell relative aspect-[4/5] sm:aspect-square rounded-lg bg-white border flex items-center justify-center font-black text-base sm:text-xl text-slate-900 active:scale-95 transition" style="border-color:${theme.fill}55; ${ringStyle}">
+                    <span class="absolute top-0.5 left-1 text-[8px] font-bold leading-none opacity-45">${num}</span>
+                    <span class="relative z-10 leading-none">${num}</span>
+                    ${isMarked ? `<span class="bingo-dauber" style="background:${theme.dauber}; border: 2px solid ${theme.primary};"></span>` : ''}
+                  </button>
+                `;
+              }
+            });
+          });
+
+          wrapper.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-action="cycle-theme" class="w-5 h-5 rounded-full border-2 border-white shadow shrink-0 transition hover:scale-110" style="background:${theme.fill};" title="Cambiar color del cartón"></button>
+                <span class="font-black text-xs sm:text-sm truncate" style="color:${theme.primary};">${escapeHtml(card.label)}</span>
+                ${statusChip}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="bingo-barcode hidden sm:block"></div>
+                ${saveBtnHtml}
+                <button type="button" data-action="remove" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-xs font-black transition" title="Quitar cartón">✕</button>
+              </div>
+            </div>
+
+            <div class="flex items-stretch gap-1.5">
+              <div class="hidden sm:flex items-center justify-center w-3.5 shrink-0">
+                <span class="text-[8px] font-mono font-bold text-slate-400 tracking-wider" style="writing-mode: vertical-rl; transform: rotate(180deg);">${card.serial || '158522'}</span>
+              </div>
+              <div class="flex-1 p-1.5 rounded-xl border-2" style="border-color:${theme.fill}; background:${theme.soft};">
+                <div class="grid gap-1" style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));">
+                  ${gridHtml}
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Cambiar tema de color del cartón
+          wrapper.querySelector('[data-action="cycle-theme"]').addEventListener('click', () => {
+            const idx = CARD_THEMES.findIndex((t) => t.key === card.theme);
+            card.theme = CARD_THEMES[(idx + 1) % CARD_THEMES.length].key;
+            renderCards();
+          });
+
+          // Guardar cartón físico en biblioteca
+          const saveBtn = wrapper.querySelector('[data-action="save-lib"]');
+          if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+              saveCardToLibrary(card.label, card.rows, state.maxBall, card.theme);
+            });
+          }
+
+          // Eliminar cartón de la ronda
+          wrapper.querySelector('[data-action="remove"]').addEventListener('click', () => {
+            state.cards = state.cards.filter((c) => c.id !== card.id);
+            renderAll();
+          });
+
+          // Marcar / desmarcar número manualmente
+          wrapper.querySelectorAll('.card-num-cell').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const num = parseInt(btn.dataset.num, 10);
+              const pos = card.marked.indexOf(num);
+              if (pos >= 0) card.marked.splice(pos, 1);
+              else card.marked.push(num);
+              renderCards();
+            });
+          });
+
+          el.cardsContainer.appendChild(wrapper);
+        });
       }
 
       function renderAll() {
         renderDrum();
         renderBoard();
         renderCards();
+        updateLineModeUI();
       }
 
       // =========================================================================
-      // BLOQUEO DE APAGADO DE PANTALLA (WAKE LOCK API)
+      // PANTALLA ACTIVA (WAKE LOCK) Y REINICIO DE PARTIDA
       // =========================================================================
       async function toggleWakeLock() {
         if (!('wakeLock' in navigator)) {
-          showToast('Tu navegador no soporta mantener la pantalla activa.', 'warning');
+          showToast('Tu navegador no soporta el bloqueo de pantalla activa.', 'warning');
           return;
         }
         try {
@@ -2376,277 +2402,240 @@
           } else {
             state.wakeLock = await navigator.wakeLock.request('screen');
             el.wakeLockBtn.textContent = 'Pantalla activa: ON';
-            el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
-            showToast('La pantalla permanecerá encendida.', 'success');
+            el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition';
+            state.wakeLock.addEventListener('release', () => {
+              state.wakeLock = null;
+              el.wakeLockBtn.textContent = 'Pantalla activa: OFF';
+              el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+            });
+            showToast('La pantalla permanecerá encendida durante la partida.', 'success');
           }
         } catch (err) {
           showToast('No se pudo activar el bloqueo de pantalla.', 'warning');
         }
       }
 
-      // =========================================================================
-      // EVENT LISTENERS
-      // =========================================================================
-      // Pestañas
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            const active = b.dataset.tab === target;
-            b.className = active
-              ? 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-amber-400 text-slate-950 shadow'
-              : 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-300 hover:bg-slate-800';
-          });
-          document.querySelectorAll('.tab-section').forEach((sec) => {
-            sec.classList.toggle('hidden', sec.id !== `tab-${target}`);
-          });
-          if (target === 'bombo') {
-            setTimeout(initDrumBalls, 40);
-          }
-        });
-      });
-
-      // Bombo y controles principales
-      el.drawBallBtn.addEventListener('click', () => drawNextBall(false));
-      el.mixDrumBtn.addEventListener('click', () => mixDrum(5000, true));
-      el.startAutoBtn.addEventListener('click', () => {
-        if (state.autoRunning) {
-          stopAuto();
-          setStatus('Detenido', 'ready');
-          syncHostState({ status: 'ready' });
-        } else {
-          startAuto();
-        }
-      });
-      el.pauseAutoBtn.addEventListener('click', togglePauseAuto);
-
-      el.autoIntervalRange.addEventListener('input', () => {
-        state.autoIntervalSec = parseFloat(el.autoIntervalRange.value);
-        el.autoIntervalLabel.textContent = `Cada ${state.autoIntervalSec.toFixed(1)} s`;
-      });
-
-      el.autoMixEverySelect.addEventListener('change', () => {
-        state.autoMixEvery = parseInt(el.autoMixEverySelect.value, 10) || 0;
-        state.drawsSinceMix = 0;
-      });
-
-      el.callLineBtn.addEventListener('click', announceLine);
-      el.playerCallLineBtn.addEventListener('click', announceLine);
-      el.callBingoBtn.addEventListener('click', announceBingo);
-      el.playerCallBingoBtn.addEventListener('click', announceBingo);
-
-      el.repeatVoiceBtn.addEventListener('click', () => {
-        if (state.drawn.length > 0) {
-          speakBallNumber(state.drawn[state.drawn.length - 1]);
-        } else {
-          showToast('Todavía no ha salido ninguna bola.', 'info');
-        }
-      });
-
-      el.wakeLockBtn.addEventListener('click', toggleWakeLock);
-
-      el.resetGameBtn.addEventListener('click', () => {
+      function resetGame() {
+        if (state.role === 'player') return;
         stopAuto();
+        cancelPendingSpeech();
         initPool();
-        state.cards.forEach((c) => {
-          c.marked = [];
-        });
+        state.cards.forEach((c) => { c.marked = []; });
         setStatus('Listo', 'ready');
         renderAll();
-        syncHostState({ bingoAlert: null, lineAlert: null, status: 'ready' });
-        showToast('Partida reiniciada.', 'info');
-      });
-
-      // Voz
-      el.voiceEnabledToggle.addEventListener('change', () => {
-        state.voiceEnabled = el.voiceEnabledToggle.checked;
-        if (!state.voiceEnabled) cancelPendingSpeech();
-      });
-      el.repeatDigitsToggle.addEventListener('change', () => {
-        state.repeatDigits = el.repeatDigitsToggle.checked;
-      });
-      el.voiceRateRange.addEventListener('input', () => {
-        state.voiceRate = parseFloat(el.voiceRateRange.value);
-        el.voiceRateLabel.textContent = `${state.voiceRate.toFixed(2)}x`;
-      });
-      el.voiceSelect.addEventListener('change', () => {
-        state.selectedVoiceURI = el.voiceSelect.value;
-        speakPhrase('Prueba de voz para el bingo');
-      });
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = populateVoices;
+        syncHostState({ status: 'ready', isMixing: false, bingoAlert: null, lineAlert: null });
+        showToast('Nueva partida lista. ¡Suerte a todos!', 'success');
       }
 
-      // Cartones
-      el.autoMarkCardsToggle.addEventListener('change', () => {
-        state.autoMarkCards = el.autoMarkCardsToggle.checked;
-        if (state.autoMarkCards) {
-          const drawnSet = new Set(state.drawn);
-          state.cards.forEach((card) => {
-            card.rows.flat().forEach((n) => {
-              if (drawnSet.has(n) && !card.marked.includes(n)) card.marked.push(n);
+      // =========================================================================
+      // EVENTOS DE INTERFAZ Y MODALES
+      // =========================================================================
+      function bindEvents() {
+        // Pestañas
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+              const active = b.dataset.tab === target;
+              b.className = active
+                ? 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-amber-400 text-slate-950 shadow'
+                : 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-300 hover:bg-slate-800';
             });
+            document.querySelectorAll('.tab-section').forEach((sec) => {
+              sec.classList.toggle('hidden', sec.id !== `tab-${target}`);
+            });
+            if (target === 'bombo') initDrumBalls();
           });
-          renderCards();
-        }
-      });
+        });
 
-      el.addVirtualCardBtn.addEventListener('click', () => {
-        state.cards.push(generateVirtualCard(state.cards.length + 1));
-        renderAll();
-        showToast('Cartón virtual añadido.', 'success');
-      });
+        // Bombo y controles principales
+        el.drawBallBtn.addEventListener('click', () => drawNextBall(false));
+        el.mixDrumBtn.addEventListener('click', () => mixDrum(5000, true));
+        el.startAutoBtn.addEventListener('click', () => {
+          if (state.autoRunning) {
+            stopAuto();
+            setStatus('Listo', 'ready');
+            syncHostState({ status: 'ready' });
+            showToast('Modo automático detenido.', 'info');
+          } else {
+            startAuto();
+          }
+        });
+        el.pauseAutoBtn.addEventListener('click', togglePauseAuto);
 
-      el.cardsContainer.addEventListener('click', (e) => {
-        const themeCardId = e.target.dataset.cycleTheme;
-        if (themeCardId) {
-          const card = state.cards.find((c) => c.id === themeCardId);
-          if (card) {
-            const currentIdx = CARD_THEMES.findIndex((t) => t.key === card.theme);
-            card.theme = CARD_THEMES[(currentIdx + 1) % CARD_THEMES.length].key;
+        el.autoIntervalRange.addEventListener('input', (e) => {
+          state.autoIntervalSec = parseFloat(e.target.value);
+          el.autoIntervalLabel.textContent = `Cada ${state.autoIntervalSec.toFixed(1)} s`;
+        });
+        el.autoMixEverySelect.addEventListener('change', (e) => {
+          state.autoMixEvery = parseInt(e.target.value, 10);
+        });
+
+        el.callBingoBtn.addEventListener('click', announceBingo);
+        el.playerCallBingoBtn.addEventListener('click', announceBingo);
+        el.callLineBtn.addEventListener('click', announceLine);
+        el.playerCallLineBtn.addEventListener('click', announceLine);
+
+        el.repeatVoiceBtn.addEventListener('click', () => {
+          if (state.drawn.length === 0) {
+            showToast('Todavía no ha salido ninguna bola.', 'info');
+            return;
+          }
+          speakBallNumber(state.drawn[state.drawn.length - 1]);
+        });
+
+        el.resetGameBtn.addEventListener('click', resetGame);
+        el.wakeLockBtn.addEventListener('click', toggleWakeLock);
+
+        // Voz
+        el.voiceEnabledToggle.addEventListener('change', (e) => {
+          state.voiceEnabled = e.target.checked;
+          if (!state.voiceEnabled) cancelPendingSpeech();
+        });
+        el.voiceSelect.addEventListener('change', (e) => {
+          state.selectedVoiceURI = e.target.value;
+          speakPhrase('Prueba de voz');
+        });
+        el.repeatDigitsToggle.addEventListener('change', (e) => {
+          state.repeatDigits = e.target.checked;
+        });
+        el.voiceRateRange.addEventListener('input', (e) => {
+          state.voiceRate = parseFloat(e.target.value);
+          el.voiceRateLabel.textContent = `${state.voiceRate.toFixed(2)}x`;
+        });
+
+        // Cartones
+        el.autoMarkCardsToggle.addEventListener('change', (e) => {
+          state.autoMarkCards = e.target.checked;
+          if (state.autoMarkCards) {
+            state.cards.forEach((card) => {
+              card.rows.flat().forEach((n) => {
+                if (state.drawn.includes(n) && !card.marked.includes(n)) card.marked.push(n);
+              });
+            });
             renderCards();
           }
-          return;
-        }
-        const delId = e.target.dataset.deleteCard;
-        if (delId) {
-          state.cards = state.cards.filter((c) => c.id !== delId);
+        });
+
+        el.addVirtualCardBtn.addEventListener('click', () => {
+          state.cards.push(generateVirtualCard(state.cards.length + 1));
           renderAll();
-          return;
-        }
-        const saveId = e.target.dataset.saveCard;
-        if (saveId) {
-          const card = state.cards.find((c) => c.id === saveId);
-          if (card) saveCardToLibrary(card.label, card.rows, state.maxBall);
-          return;
-        }
-        const cell = e.target.closest('.card-cell');
-        if (cell) {
-          const card = state.cards.find((c) => c.id === cell.dataset.cardId);
-          const num = parseInt(cell.dataset.num, 10);
-          if (!card || isNaN(num)) return;
-          if (card.marked.includes(num)) {
-            card.marked = card.marked.filter((n) => n !== num);
-          } else {
-            card.marked.push(num);
+          showToast('Cartón virtual añadido.', 'success');
+        });
+
+        // Modal Cartón Físico
+        el.openPhysicalModalBtn.addEventListener('click', () => {
+          buildPhysicalModalInputs();
+          el.physicalModal.classList.remove('hidden');
+        });
+        document.getElementById('closePhysicalModalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
+        document.getElementById('cancelPhysicalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
+        document.getElementById('savePhysicalCardBtn').addEventListener('click', savePhysicalCardFromModal);
+
+        // Modal Ajustes
+        el.openConfigBtn.addEventListener('click', () => {
+          el.maxBallSelect.value = String(state.maxBall);
+          el.cardRowsInput.value = String(state.cardRows);
+          el.cardPerRowInput.value = String(state.cardPerRow);
+          el.playWithLineToggle.checked = state.playWithLine;
+          el.configModal.classList.remove('hidden');
+        });
+        document.getElementById('closeConfigModalBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
+        document.getElementById('cancelConfigBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
+        document.getElementById('saveConfigBtn').addEventListener('click', () => {
+          const newMax = parseInt(el.maxBallSelect.value, 10) || 90;
+          const newRows = Math.max(1, Math.min(6, parseInt(el.cardRowsInput.value, 10) || 3));
+          const newPerRow = Math.max(3, Math.min(9, parseInt(el.cardPerRowInput.value, 10) || 5));
+          const newPlayLine = el.playWithLineToggle.checked;
+
+          const maxChanged = newMax !== state.maxBall;
+          state.maxBall = newMax;
+          state.cardRows = newRows;
+          state.cardPerRow = newPerRow;
+          state.playWithLine = newPlayLine;
+
+          if (maxChanged) {
+            stopAuto();
+            initPool();
+            state.cards = [generateVirtualCard(1)];
+            setStatus('Listo', 'ready');
           }
-          renderCards();
+
+          el.configModal.classList.add('hidden');
+          renderAll();
+          syncHostState();
+          showToast('Ajustes guardados correctamente.', 'success');
+        });
+
+        // Modal Comprobador
+        const openVerifier = () => {
+          el.verifierModal.classList.remove('hidden');
+          runCardVerifier();
+          el.verifierInput.focus();
+        };
+        el.openVerifierBtn.addEventListener('click', openVerifier);
+        el.panelVerifierBtn.addEventListener('click', openVerifier);
+        document.getElementById('closeVerifierModalBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
+        document.getElementById('closeVerifierFooterBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
+        document.getElementById('clearVerifierBtn').addEventListener('click', () => {
+          el.verifierInput.value = '';
+          runCardVerifier();
+          el.verifierInput.focus();
+        });
+        el.verifierInput.addEventListener('input', runCardVerifier);
+
+        // Modal Sala en Vivo
+        const openRoomModal = () => {
+          if (state.roomCode) renderRoomQrCode(state.roomCode);
+          el.roomModal.classList.remove('hidden');
+        };
+        el.openRoomBtn.addEventListener('click', openRoomModal);
+        el.bannerShowQrBtn.addEventListener('click', openRoomModal);
+        document.getElementById('closeRoomModalBtn').addEventListener('click', () => el.roomModal.classList.add('hidden'));
+        el.createRoomBtn.addEventListener('click', createRoom);
+        el.joinRoomBtn.addEventListener('click', () => joinRoom(el.joinRoomCodeInput.value));
+        el.joinRoomCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') joinRoom(el.joinRoomCodeInput.value);
+        });
+        el.copyRoomCodeBtn.addEventListener('click', () => {
+          if (state.roomCode) copyToClipboard(state.roomCode, `Código ${state.roomCode} copiado.`);
+        });
+        el.copyRoomLinkBtn.addEventListener('click', () => {
+          if (state.roomCode) copyToClipboard(getRoomShareUrl(state.roomCode), 'Enlace de invitación copiado.');
+        });
+        el.leaveRoomBtn.addEventListener('click', () => {
+          leaveRoom();
+          el.roomModal.classList.add('hidden');
+        });
+        el.bannerLeaveRoomBtn.addEventListener('click', leaveRoom);
+
+        // Voces y redimensionado del canvas
+        if ('speechSynthesis' in window) {
+          populateVoices();
+          window.speechSynthesis.onvoiceschanged = populateVoices;
         }
-      });
-
-      el.savedCardsContainer.addEventListener('click', (e) => {
-        const loadId = e.target.dataset.loadSaved;
-        if (loadId) {
-          loadSavedCardIntoGame(loadId);
-          return;
-        }
-        const delSavedId = e.target.dataset.deleteSaved;
-        if (delSavedId) {
-          deleteSavedCard(delSavedId);
-        }
-      });
-
-      // Modal Cartón Físico
-      el.openPhysicalModalBtn.addEventListener('click', () => {
-        buildPhysicalModalInputs();
-        el.physicalModal.classList.remove('hidden');
-      });
-      document.getElementById('closePhysicalModalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
-      document.getElementById('cancelPhysicalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
-      document.getElementById('savePhysicalCardBtn').addEventListener('click', savePhysicalCardFromModal);
-
-      // Modal Comprobador Rápido
-      const openVerifier = () => {
-        el.verifierModal.classList.remove('hidden');
-        runCardVerifier();
-        el.verifierInput.focus();
-      };
-      el.openVerifierBtn.addEventListener('click', openVerifier);
-      el.panelVerifierBtn.addEventListener('click', openVerifier);
-      document.getElementById('closeVerifierModalBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
-      document.getElementById('closeVerifierFooterBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
-      document.getElementById('clearVerifierBtn').addEventListener('click', () => {
-        el.verifierInput.value = '';
-        runCardVerifier();
-        el.verifierInput.focus();
-      });
-      el.verifierInput.addEventListener('input', runCardVerifier);
-
-      // Modal Ajustes
-      el.openConfigBtn.addEventListener('click', () => {
-        el.maxBallSelect.value = String(state.maxBall);
-        el.cardRowsInput.value = String(state.cardRows);
-        el.cardPerRowInput.value = String(state.cardPerRow);
-        el.playWithLineToggle.checked = state.playWithLine;
-        el.configModal.classList.remove('hidden');
-      });
-      document.getElementById('closeConfigModalBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
-      document.getElementById('cancelConfigBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
-      document.getElementById('saveConfigBtn').addEventListener('click', () => {
-        const newMax = parseInt(el.maxBallSelect.value, 10);
-        const newRows = Math.min(6, Math.max(1, parseInt(el.cardRowsInput.value, 10) || 3));
-        const newPerRow = Math.min(9, Math.max(3, parseInt(el.cardPerRowInput.value, 10) || 5));
-        state.playWithLine = el.playWithLineToggle.checked;
-
-        const rangeChanged = newMax !== state.maxBall;
-        state.maxBall = newMax;
-        state.cardRows = newRows;
-        state.cardPerRow = newPerRow;
-
-        if (rangeChanged) {
-          stopAuto();
-          initPool();
-          state.cards = [];
-          setStatus('Listo', 'ready');
-        }
-        el.configModal.classList.add('hidden');
-        renderAll();
-        updateRoomUI();
-        syncHostState({ bingoAlert: null, lineAlert: null });
-        showToast('Ajustes aplicados.', 'success');
-      });
-
-      // Modal Sala en Vivo
-      el.openRoomBtn.addEventListener('click', () => el.roomModal.classList.remove('hidden'));
-      el.bannerShowQrBtn.addEventListener('click', () => el.roomModal.classList.remove('hidden'));
-      document.getElementById('closeRoomModalBtn').addEventListener('click', () => el.roomModal.classList.add('hidden'));
-      el.createRoomBtn.addEventListener('click', createRoom);
-      el.joinRoomBtn.addEventListener('click', joinRoom);
-      el.leaveRoomBtn.addEventListener('click', () => {
-        leaveRoom();
-        el.roomModal.classList.add('hidden');
-      });
-      el.bannerLeaveRoomBtn.addEventListener('click', leaveRoom);
-      el.copyRoomCodeBtn.addEventListener('click', () => {
-        if (state.roomCode) copyToClipboard(state.roomCode, `Código ${state.roomCode} copiado.`);
-      });
-      el.copyRoomLinkBtn.addEventListener('click', () => {
-        if (state.roomCode) {
-          const url = `${window.location.origin}${window.location.pathname}?sala=${state.roomCode}`;
-          copyToClipboard(url, 'Enlace de invitación copiado.');
-        }
-      });
+        window.addEventListener('resize', initDrumBalls);
+      }
 
       // =========================================================================
       // ARRANQUE INICIAL
       // =========================================================================
-      window.addEventListener('resize', initDrumBalls);
-
-      window.addEventListener('load', () => {
+      function bootstrap() {
+        initPool();
+        state.cards = [generateVirtualCard(1)];
+        bindEvents();
+        updateRoomUI();
+        renderAll();
         initDrumBalls();
         startDrumSimulationLoop();
-      });
+        initMultiplayerService();
+      }
 
-      initPool();
-      state.cards.push(generateVirtualCard(1));
-      populateVoices();
-      initDrumBalls();
-      startDrumSimulationLoop();
-      renderAll();
-      renderSavedCards();
-      updateRoomUI();
-      initMultiplayerService();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
     })();
   </script>
 </body>
