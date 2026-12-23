@@ -424,41 +424,63 @@
       <!-- Vista sin sala activa -->
       <div id="roomSetupView" class="space-y-4">
         <div>
-          <label for="playerNameInput" class="block text-xs font-semibold text-slate-400 mb-1">Tu nombre en la mesa</label>
-          <input id="playerNameInput" type="text" placeholder="Ej. Carlos, Mamá, Anfitrión..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+          <label for="playerNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Tu nombre en la mesa</label>
+          <input id="playerNameInput" type="text" placeholder="Ej. Carlos, Mamá, Ana..." class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-sky-400" />
         </div>
 
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <h4 class="text-sm font-extrabold text-amber-300">Crear nueva sala (Anfitrión)</h4>
-          <p class="text-xs text-slate-400">Tú controlas el bombo y cantas las bolas. Los demás verán el panel en tiempo real.</p>
-          <button id="createRoomBtn" type="button" class="w-full py-3 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-950 transition">
-            CREAR SALA Y GENERAR CÓDIGO QR
+        <!-- Opción principal: Unirse como Jugador -->
+        <div class="bg-slate-950/90 border border-sky-500/40 rounded-2xl p-4 space-y-3 shadow-lg shadow-sky-950/40">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-sky-300">Unirse a una partida (Jugador)</h4>
+            <span id="qrInviteBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              QR detectado
+            </span>
+          </div>
+          <div>
+            <label for="joinRoomCodeInput" class="block text-[11px] font-semibold text-slate-400 mb-1">Código de la sala</label>
+            <input id="joinRoomCodeInput" type="text" maxlength="6" placeholder="CÓDIGO" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base font-black uppercase tracking-[0.2em] text-center text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <button id="joinRoomBtn" type="button" class="w-full py-3.5 rounded-xl text-sm font-black bg-gradient-to-r from-sky-400 to-cyan-400 hover:brightness-110 text-slate-950 shadow-lg shadow-sky-500/25 active:scale-[0.99] transition">
+            UNIRSE A LA PARTIDA
           </button>
         </div>
 
-        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <h4 class="text-sm font-extrabold text-sky-300">Unirse a una sala (Jugador)</h4>
-          <div class="flex gap-2">
-            <input id="joinRoomCodeInput" type="text" maxlength="6" placeholder="CÓDIGO" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm font-black uppercase tracking-widest text-white focus:outline-none focus:border-sky-400" />
-            <button id="joinRoomBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-black bg-sky-400 hover:bg-sky-300 text-slate-950 transition">
-              UNIRSE
-            </button>
+        <!-- Opción secundaria: Crear sala (solo para el Anfitrión) -->
+        <div id="createRoomSection" class="bg-slate-950/50 border border-slate-800/90 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold text-amber-300/90">¿Eres el anfitrión?</h4>
+            <span class="text-[10px] text-slate-500 font-semibold">Solo 1 persona por mesa</span>
           </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Crea una sala nueva solo si vas a controlar el bombo y cantar las bolas.</p>
+          <button id="createRoomBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/35 transition">
+            Crear nueva sala y generar QR
+          </button>
         </div>
+
+        <!-- Enlace discreto visible solo cuando se llega por código QR -->
+        <button id="showCreateRoomFallbackBtn" type="button" class="hidden w-full py-1.5 text-[11px] font-semibold text-slate-400 hover:text-amber-300 transition underline underline-offset-4">
+          ¿Eres el anfitrión y quieres crear una sala nueva?
+        </button>
       </div>
 
-      <!-- Vista dentro de una sala activa -->
+      <!-- Vista con sala activa (Código QR, enlace y jugadores) -->
       <div id="roomActiveView" class="hidden space-y-4">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Código de la Sala</span>
-          <div id="modalRoomCode" class="text-3xl font-black tracking-[0.25em] text-amber-400">------</div>
-          <div id="qrCodeContainer" class="bg-white p-3 rounded-2xl inline-block shadow-lg"></div>
-          <p class="text-[11px] text-slate-400">Escanea el código QR con la cámara de otro móvil o comparte el enlace</p>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Código de la sala</span>
+            <div id="modalRoomCode" class="text-3xl font-black tracking-[0.25em] text-amber-400">------</div>
+          </div>
+
+          <div class="bg-white p-3 rounded-2xl inline-block shadow-lg">
+            <div id="qrCodeContainer" class="flex items-center justify-center min-w-[176px] min-h-[176px]"></div>
+          </div>
+          <p class="text-[11px] text-slate-400">Escanea este código QR con cualquier móvil para unirte al instante.</p>
+
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="copyRoomCodeBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+            <button id="copyRoomCodeBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
               Copiar código
             </button>
-            <button id="copyRoomLinkBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+            <button id="copyRoomLinkBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
               Copiar enlace
             </button>
           </div>
@@ -466,13 +488,13 @@
 
         <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-300">Participantes conectados</span>
-            <span id="modalPlayersCount" class="font-extrabold text-emerald-300">1</span>
+            <span class="font-bold text-slate-300">Conectados en la mesa</span>
+            <span id="modalPlayersCount" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">1</span>
           </div>
           <div id="roomPlayersList" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <button id="leaveRoomBtn" type="button" class="w-full py-3 rounded-xl text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+        <button id="leaveRoomBtn" type="button" class="w-full py-3 rounded-xl text-xs font-extrabold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">
           Salir de la sala
         </button>
       </div>
@@ -743,6 +765,9 @@
         roomSetupView: document.getElementById('roomSetupView'),
         roomActiveView: document.getElementById('roomActiveView'),
         playerNameInput: document.getElementById('playerNameInput'),
+        qrInviteBadge: document.getElementById('qrInviteBadge'),
+        createRoomSection: document.getElementById('createRoomSection'),
+        showCreateRoomFallbackBtn: document.getElementById('showCreateRoomFallbackBtn'),
         createRoomBtn: document.getElementById('createRoomBtn'),
         joinRoomCodeInput: document.getElementById('joinRoomCodeInput'),
         joinRoomBtn: document.getElementById('joinRoomBtn'),
@@ -1676,8 +1701,12 @@
           const urlRoom = (params.get('room') || params.get('sala') || '').trim().toUpperCase();
           if (urlRoom && urlRoom.length >= 4) {
             el.joinRoomCodeInput.value = urlRoom.slice(0, 6);
+            el.qrInviteBadge.classList.remove('hidden');
+            el.createRoomSection.classList.add('hidden');
+            el.showCreateRoomFallbackBtn.classList.remove('hidden');
             el.roomModal.classList.remove('hidden');
-            showToast(`Código de sala ${urlRoom.slice(0, 6)} detectado. Escribe tu nombre y pulsa Unirse.`, 'info');
+            setTimeout(() => el.playerNameInput.focus(), 120);
+            showToast(`Sala ${urlRoom.slice(0, 6)} lista. Escribe tu nombre y pulsa Unirse.`, 'info');
           }
         } catch (err) {
           console.error('Error iniciando Firebase:', err);
@@ -2593,7 +2622,16 @@
         el.bannerShowQrBtn.addEventListener('click', openRoomModal);
         document.getElementById('closeRoomModalBtn').addEventListener('click', () => el.roomModal.classList.add('hidden'));
         el.createRoomBtn.addEventListener('click', createRoom);
+        el.showCreateRoomFallbackBtn.addEventListener('click', () => {
+          el.createRoomSection.classList.remove('hidden');
+          el.showCreateRoomFallbackBtn.classList.add('hidden');
+        });
         el.joinRoomBtn.addEventListener('click', () => joinRoom(el.joinRoomCodeInput.value));
+        el.playerNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && el.joinRoomCodeInput.value.trim().length >= 4) {
+            joinRoom(el.joinRoomCodeInput.value);
+          }
+        });
         el.joinRoomCodeInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') joinRoom(el.joinRoomCodeInput.value);
         });
