@@ -596,6 +596,11 @@
         <input id="physicalLabelInput" type="text" placeholder="Ej. Cartón Azul #14" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
       </div>
 
+      <div class="mb-3">
+        <span class="block text-xs font-semibold text-slate-400 mb-1.5">Color del cartón</span>
+        <div id="physicalColorPicker" class="flex items-center gap-2 flex-wrap"></div>
+      </div>
+
       <div id="physicalRowsContainer" class="space-y-2.5 mb-4"></div>
 
       <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 bg-slate-950/70 border border-slate-800 rounded-2xl p-3 mb-4 cursor-pointer">
@@ -789,6 +794,7 @@
         lastMixTriggerId: null,
         invitedRoomCode: null,
         roomCodeLockedByQr: false,
+        physicalSelectedTheme: 'sky',
       };
 
       // =========================================================================
@@ -886,6 +892,7 @@
         physicalModalSubtitle: $('physicalModalSubtitle'),
         closePhysicalModalBtn: $('closePhysicalModalBtn'),
         physicalLabelInput: $('physicalLabelInput'),
+        physicalColorPicker: $('physicalColorPicker'),
         physicalRowsContainer: $('physicalRowsContainer'),
         savePhysicalToLibraryToggle: $('savePhysicalToLibraryToggle'),
         cancelPhysicalBtn: $('cancelPhysicalBtn'),
@@ -1596,6 +1603,37 @@
         renderCards();
       }
 
+      function setCardTheme(cardId, themeId) {
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!card) return;
+        if (!CARD_THEMES.some((t) => t.id === themeId)) return;
+        card.theme = themeId;
+        renderCards();
+      }
+
+      function getEmptyCellDrumLogoSvg() {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-4/5 h-4/5 opacity-90 pointer-events-none select-none" aria-hidden="true">
+            <path d="M18 14l2.5 6.5L27 23l-6.5 2.5L18 32l-2.5-6.5L9 23l6.5-2.5z" fill="#ffffff" />
+            <path d="M93 58h12a4 4 0 0 0 4-4V27" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="109" cy="22" r="7.5" fill="#ffffff" />
+            <circle cx="59" cy="57" r="35" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="5" />
+            <circle cx="46" cy="64" r="8.5" fill="rgba(255,255,255,0.85)" />
+            <circle cx="63" cy="58" r="8.5" fill="rgba(255,255,255,0.95)" />
+            <circle cx="74" cy="67" r="8.5" fill="rgba(255,255,255,0.75)" />
+            <circle cx="56" cy="76" r="8.5" fill="rgba(255,255,255,0.85)" />
+            <g fill="none" stroke="#ffffff" stroke-width="3">
+              <ellipse cx="59" cy="57" rx="18" ry="35" />
+              <path d="M27 42c19-8 45-8 64 0" />
+              <path d="M24 57c21-6 49-6 70 0" />
+            </g>
+            <rect x="21" y="54" width="8" height="46" rx="4" fill="#ffffff" />
+            <rect x="89" y="54" width="8" height="46" rx="4" fill="#ffffff" />
+            <rect x="12" y="99" width="94" height="12" rx="6" fill="#ffffff" />
+          </svg>
+        `;
+      }
+
       function removeCard(cardId) {
         state.cards = state.cards.filter((c) => c.id !== cardId);
         renderCards();
@@ -1796,22 +1834,29 @@
           wrapper.style.borderColor = theme.hex;
 
           // Cabecera estilo cartón impreso
+          const paletteHtml = CARD_THEMES.map((t) => {
+            const isActive = t.id === theme.id;
+            return `<button type="button" data-action="set-color" data-card-id="${card.id}" data-theme-id="${t.id}" title="Color ${t.name}"
+              class="w-5 h-5 rounded-full border-2 transition active:scale-90 ${isActive ? 'border-slate-900 scale-110 shadow-md ring-2 ring-slate-900/20' : 'border-white shadow-sm opacity-75 hover:opacity-100'}"
+              style="background:${t.hex};"></button>`;
+          }).join('');
+
           const headerHtml = `
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button type="button" data-action="cycle-color" data-card-id="${card.id}" title="Cambiar color del cartón"
-                  class="w-6 h-6 rounded-full border-2 border-white shadow-md shrink-0 transition active:scale-90"
-                  style="background:${theme.hex};"></button>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs sm:text-sm font-black truncate" style="color:${theme.border};">${escapeHtml(card.label)}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0" style="background:${theme.hex};">
-                      ${hits}/${allNums.length}
-                    </span>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0 space-y-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs sm:text-sm font-black truncate" style="color:${theme.border};">${escapeHtml(card.label)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0" style="background:${theme.hex};">
+                    ${hits}/${allNums.length}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div class="flex items-center gap-1" role="group" aria-label="Elegir color del cartón">
+                    ${paletteHtml}
                   </div>
-                  <div class="text-[10px] font-semibold text-slate-500">
-                    ${missing === 0 ? '¡CARTÓN COMPLETO!' : `Faltan ${missing} número${missing === 1 ? '' : 's'}`} · Serie ${card.serial}
-                  </div>
+                  <span class="text-[10px] font-semibold text-slate-500">
+                    ${missing === 0 ? '¡CARTÓN COMPLETO!' : `Faltan ${missing}`} · Serie ${card.serial}
+                  </span>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -1828,6 +1873,11 @@
           `;
 
           // Cuadrícula impresa
+          const drumLogoSvg = getEmptyCellDrumLogoSvg();
+          const numTextClass = colsCount <= 5
+            ? 'text-2xl sm:text-4xl font-black leading-none tracking-tight'
+            : 'text-[1.35rem] sm:text-[1.95rem] font-black leading-none tracking-tighter';
+
           let gridHtml = `<div class="rounded-xl p-1 border-2" style="border-color:${theme.hex}; background:${theme.light};">`;
           gridHtml += `<div class="grid gap-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">`;
 
@@ -1835,8 +1885,8 @@
             row.forEach((cellVal) => {
               if (cellVal === null || cellVal === undefined) {
                 gridHtml += `
-                  <div class="aspect-[4/5] sm:aspect-square rounded-md flex items-center justify-center overflow-hidden" style="background:${theme.hex};">
-                    <span class="bingo-empty-logo text-white/90 text-[11px] sm:text-xs">go!</span>
+                  <div class="aspect-[4/5] sm:aspect-square rounded-md flex items-center justify-center overflow-hidden p-0.5" style="background:${theme.hex};">
+                    ${drumLogoSvg}
                   </div>
                 `;
               } else {
@@ -1848,7 +1898,7 @@
                     class="relative aspect-[4/5] sm:aspect-square rounded-md bg-white border flex items-center justify-center font-black text-slate-950 transition active:scale-95 ${ringHint}"
                     style="border-color:${theme.hex}55;">
                     <span class="absolute top-0.5 left-1 text-[8px] sm:text-[9px] font-bold text-slate-400 leading-none">${cellVal}</span>
-                    <span class="text-sm sm:text-lg leading-none mt-1">${cellVal}</span>
+                    <span class="${numTextClass} mt-1.5">${cellVal}</span>
                     ${isMarked ? `<span class="bingo-dauber" style="background:${theme.dauber};"></span>` : ''}
                   </button>
                 `;
@@ -1907,9 +1957,22 @@
       // =========================================================================
       // MODAL: TRANSCRIBIR CARTÓN FÍSICO
       // =========================================================================
+      function renderPhysicalColorPicker() {
+        el.physicalColorPicker.innerHTML = CARD_THEMES.map((t) => {
+          const isSelected = t.id === state.physicalSelectedTheme;
+          return `<button type="button" data-phys-theme="${t.id}" title="${t.name}"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${isSelected ? 'bg-slate-800 border-white text-white shadow-md' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${t.hex};"></span>
+            <span>${t.name}</span>
+          </button>`;
+        }).join('');
+      }
+
       function openPhysicalModal() {
         el.physicalModalSubtitle.textContent = `Introduce los números de tu cartón (${state.cardRows} filas × ${state.cardPerRow} números, del 1 al ${state.maxBall})`;
         el.physicalLabelInput.value = `Cartón Físico #${state.cards.filter((c) => c.type === 'physical').length + 1}`;
+        state.physicalSelectedTheme = CARD_THEMES[state.cards.length % CARD_THEMES.length].id;
+        renderPhysicalColorPicker();
         el.physicalRowsContainer.innerHTML = '';
 
         for (let r = 0; r < state.cardRows; r++) {
@@ -1956,7 +2019,7 @@
         const label = (el.physicalLabelInput.value || '').trim() || `Cartón Físico #${state.cards.length + 1}`;
         const isClassic90 = state.maxBall === 90 && state.cardPerRow <= 9;
         const grid = isClassic90 ? rows.map((r) => mapRowTo9Columns(r)) : rows;
-        const theme = CARD_THEMES[state.cards.length % CARD_THEMES.length].id;
+        const theme = state.physicalSelectedTheme || CARD_THEMES[state.cards.length % CARD_THEMES.length].id;
 
         const card = {
           id: `card_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -2531,12 +2594,22 @@
             toggleCardNumberMark(cardId, parseInt(target.dataset.num, 10));
           } else if (action === 'cycle-color') {
             cycleCardTheme(cardId);
+          } else if (action === 'set-color') {
+            setCardTheme(cardId, target.dataset.themeId);
           } else if (action === 'remove-card') {
             removeCard(cardId);
           } else if (action === 'save-library') {
             const card = state.cards.find((c) => c.id === cardId);
             if (card) saveCardToLibrary(card);
           }
+        });
+
+        // Selector de color en el modal de cartón físico
+        el.physicalColorPicker.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-phys-theme]');
+          if (!btn) return;
+          state.physicalSelectedTheme = btn.dataset.physTheme;
+          renderPhysicalColorPicker();
         });
 
         // Delegación de eventos en biblioteca de cartones guardados
