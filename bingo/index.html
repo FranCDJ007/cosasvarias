@@ -9,8 +9,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ccircle cx='60' cy='58' r='34' fill='%23fde8cd' stroke='%233f352c' stroke-width='4.5'/%3E%3Ccircle cx='48' cy='72' r='10' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='60' cy='76' r='10' fill='%23bef264' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='74' cy='70' r='10' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='57' cy='62' r='10' fill='%23fb7185' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='68' cy='56' r='9' fill='%23bef264' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='60' cy='58' r='34' fill='none' stroke='%233f352c' stroke-width='4.5'/%3E%3Cpath d='M94 58h12V28' fill='none' stroke='%23fb7185' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M94 58h12V28' fill='none' stroke='%233f352c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='106' cy='24' r='8' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Crect x='22' y='100' width='76' height='10' rx='5' fill='%2378716c' stroke='%233f352c' stroke-width='3.5'/%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <!-- Iconos estáticos apuntando a icon.png (imprescindible para iPhone / Safari) -->
+  <link id="appFavicon" rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="./icon.png" />
   <link id="appManifest" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -117,9 +120,11 @@
     <header class="bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-3.5 sm:p-4 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-amber-400/35 flex items-center justify-center shadow-lg shadow-amber-500/15 p-1 shrink-0">
-            <!-- Logo SVG de bombo BingOlivo -->
-            <svg id="brandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-full h-full" aria-label="Logo de BingOlivo">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-orange-600 border-2 border-amber-200/80 flex items-center justify-center shadow-lg shadow-orange-500/35 overflow-hidden shrink-0">
+            <!-- Muestra icon.png en tu web de GitHub y usa el bombo SVG sobre naranja si no existe en la vista previa -->
+            <img src="./icon.png" alt="Logo de BingOlivo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('brandLogoSvg').classList.remove('hidden');" />
+            <!-- Logo SVG de bombo BingOlivo (respaldo) -->
+            <svg id="brandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="hidden w-full h-full p-1" aria-label="Logo de BingOlivo">
               <!-- Destellos decorativos -->
               <path d="M18 14l2.5 6.5L27 23l-6.5 2.5L18 32l-2.5-6.5L9 23l6.5-2.5z" fill="#d9f99d" stroke="#3f352c" stroke-width="2.6" stroke-linejoin="round" />
               <path d="M29 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d9f99d" stroke="#3f352c" stroke-width="2.4" stroke-linejoin="round" />
@@ -697,70 +702,23 @@
       // =========================================================================
       function setupAppIconsAndManifest() {
         try {
-          const svgEl = document.getElementById('brandLogoSvg');
-          if (!svgEl) return;
-
-          const serializer = new XMLSerializer();
-          const svgStr = serializer.serializeToString(svgEl);
-          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-          const svgUrl = URL.createObjectURL(svgBlob);
-
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const size = 512;
-              const canvas = document.createElement('canvas');
-              canvas.width = size;
-              canvas.height = size;
-              const ctx = canvas.getContext('2d');
-
-              // Fondo elegante para el icono en pantalla de inicio
-              const bg = ctx.createRadialGradient(size * 0.5, size * 0.25, 20, size * 0.5, size * 0.5, size * 0.72);
-              bg.addColorStop(0, '#1e293b');
-              bg.addColorStop(1, '#0f172a');
-              ctx.fillStyle = bg;
-              ctx.fillRect(0, 0, size, size);
-
-              // Dibujar el bombo centrado con margen cómodo
-              const pad = 44;
-              ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
-
-              const pngDataUrl = canvas.toDataURL('image/png');
-
-              const appleIcon = document.getElementById('appleTouchIcon');
-              if (appleIcon) appleIcon.href = pngDataUrl;
-
-              const favicon = document.getElementById('appFavicon');
-              if (favicon) {
-                favicon.type = 'image/png';
-                favicon.href = pngDataUrl;
-              }
-
-              // Manifiesto PWA dinámico para Android / Chrome
-              const manifestObj = {
-                name: 'BingOlivo',
-                short_name: 'BingOlivo',
-                start_url: window.location.pathname || './',
-                display: 'standalone',
-                background_color: '#0f172a',
-                theme_color: '#0f172a',
-                icons: [
-                  { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-                ],
-              };
-              const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-              const manifestLink = document.getElementById('appManifest');
-              if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-            } catch (e) {
-              console.warn('No se pudo generar el icono PNG:', e);
-            } finally {
-              URL.revokeObjectURL(svgUrl);
-            }
+          const iconAbsoluteUrl = new URL('./icon.png', window.location.href).href;
+          const manifestObj = {
+            name: 'BingOlivo',
+            short_name: 'BingOlivo',
+            start_url: window.location.pathname || './',
+            display: 'standalone',
+            background_color: '#0f172a',
+            theme_color: '#f97316',
+            icons: [
+              { src: iconAbsoluteUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+            ],
           };
-          img.onerror = () => URL.revokeObjectURL(svgUrl);
-          img.src = svgUrl;
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestLink = document.getElementById('appManifest');
+          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
         } catch (err) {
-          console.warn('Error configurando iconos PWA:', err);
+          console.warn('Error configurando manifiesto PWA:', err);
         }
       }
 
