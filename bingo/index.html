@@ -369,6 +369,10 @@
               <input id="repeatDigitsToggle" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded" />
               <span>Repetir dígitos (con pausa)</span>
             </label>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="traditionalSayingsToggle" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+              <span>Dichos tradicionales</span>
+            </label>
             <div class="flex items-center gap-2">
               <span class="text-[11px] text-slate-400">Ritmo:</span>
               <input id="voiceRateRange" type="range" min="0.7" max="1.3" step="0.05" value="0.95" class="w-20 accent-amber-400 cursor-pointer" />
@@ -703,35 +707,30 @@
 
     (() => {
       // =========================================================================
-      // CONFIGURACIÓN DE FIREBASE (BINGOLIVO) Y CONSTANTES
+      // CONFIGURACIÓN DE FIREBASE (BINGOLIVO)
       // =========================================================================
+      const isPreviewHost = typeof __firebase_config !== 'undefined' && typeof __app_id !== 'undefined';
+      const activeAppId = isPreviewHost ? __app_id : 'bingolivo-app';
+
+      // Sustituye estos valores por los de tu propio proyecto de Firebase si cambias de cuenta.
       const customFirebaseConfig = {
-        apiKey: "AIzaSyB5n2Ya3i2uYAEbKV-NFmlU3eQVWCvm0ko",
+        apiKey: "AIzaSyA-ejemplo-bingolivo",
         authDomain: "bingolivo.firebaseapp.com",
         projectId: "bingolivo",
         storageBucket: "bingolivo.firebasestorage.app",
         messagingSenderId: "145639012702",
-        appId: "1:145639012702:web:bf025e4755702b6d27f7cf"
+        appId: "1:145639012702:web:bingolivo",
       };
 
-      const isPreviewHost = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config) && (
-        window.location.hostname.includes('usercontent.goog') ||
-        window.location.protocol === 'blob:'
-      );
-      const activeAppId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'bingolivo-v1';
-
       const CARD_THEMES = [
-        { id: 'sky', name: 'Azul', hex: '#0284c7', border: '#0369a1', light: '#e0f2fe', dauber: 'rgba(2, 132, 199, 0.42)' },
-        { id: 'pink', name: 'Magenta', hex: '#db2777', border: '#be185d', light: '#fce7f3', dauber: 'rgba(219, 39, 119, 0.42)' },
-        { id: 'green', name: 'Verde', hex: '#16a34a', border: '#15803d', light: '#dcfce7', dauber: 'rgba(22, 163, 74, 0.42)' },
-        { id: 'orange', name: 'Naranja', hex: '#ea580c', border: '#c2410c', light: '#ffedd5', dauber: 'rgba(234, 88, 12, 0.42)' },
-        { id: 'purple', name: 'Morado', hex: '#9333ea', border: '#7e22ce', light: '#f3e8ff', dauber: 'rgba(147, 51, 234, 0.42)' },
-        { id: 'amber', name: 'Amarillo', hex: '#d97706', border: '#b45309', light: '#fef3c7', dauber: 'rgba(217, 119, 6, 0.42)' },
+        { id: 'sky', name: 'Azul', hex: '#0ea5e9', border: '#0369a1', light: '#e0f2fe', dauber: 'rgba(14, 165, 233, 0.72)' },
+        { id: 'pink', name: 'Magenta', hex: '#ec4899', border: '#be185d', light: '#fce7f3', dauber: 'rgba(236, 72, 153, 0.72)' },
+        { id: 'emerald', name: 'Verde', hex: '#10b981', border: '#047857', light: '#d1fae5', dauber: 'rgba(16, 185, 129, 0.72)' },
+        { id: 'orange', name: 'Naranja', hex: '#f97316', border: '#c2410c', light: '#ffedd5', dauber: 'rgba(249, 115, 22, 0.72)' },
+        { id: 'violet', name: 'Morado', hex: '#8b5cf6', border: '#6d28d9', light: '#ede9fe', dauber: 'rgba(139, 92, 246, 0.72)' },
+        { id: 'amber', name: 'Amarillo', hex: '#eab308', border: '#a16207', light: '#fef9c3', dauber: 'rgba(234, 179, 8, 0.76)' },
       ];
 
-      // =========================================================================
-      // ESTADO GLOBAL DE LA APLICACIÓN
-      // =========================================================================
       const state = {
         maxBall: 90,
         cardRows: 3,
@@ -740,14 +739,15 @@
         pool: [],
         drawnBalls: [],
         currentBall: null,
+        ballsSinceMix: 0,
         isMixing: false,
         autoRunning: false,
         autoTimerId: null,
         autoIntervalSec: 6,
         autoMixEvery: 8,
-        ballsSinceMix: 0,
         voiceEnabled: true,
         repeatDigits: true,
+        traditionalSayings: false,
         voiceRate: 0.95,
         selectedVoiceURI: '',
         autoMarkCards: true,
@@ -755,11 +755,10 @@
         savedCards: [],
         physicalSelectedTheme: 'sky',
         wakeLock: null,
-        auth: null,
         db: null,
+        auth: null,
         userId: null,
         firebaseReady: false,
-        playerName: localStorage.getItem('bingolivo_player_name') || '',
         roomCode: null,
         roomRole: null,
         roomPlayers: {},
@@ -769,28 +768,13 @@
         lastMixTriggerId: null,
         invitedRoomCode: null,
         roomCodeLockedByQr: false,
+        playerName: localStorage.getItem('bingolivo_player_name') || '',
       };
 
-      // =========================================================================
-      // REFERENCIAS A ELEMENTOS DEL DOM
-      // =========================================================================
       const el = {
         toastContainer: document.getElementById('toastContainer'),
-        appManifest: document.getElementById('appManifest'),
-        openRoomBtn: document.getElementById('openRoomBtn'),
-        roomBtnDot: document.getElementById('roomBtnDot'),
-        roomBtnText: document.getElementById('roomBtnText'),
-        wakeLockBtn: document.getElementById('wakeLockBtn'),
-        openConfigBtn: document.getElementById('openConfigBtn'),
-        resetGameBtn: document.getElementById('resetGameBtn'),
-        activeRoomBanner: document.getElementById('activeRoomBanner'),
-        roomRoleBadge: document.getElementById('roomRoleBadge'),
-        bannerRoomCode: document.getElementById('bannerRoomCode'),
-        bannerPlayersCount: document.getElementById('bannerPlayersCount'),
-        bannerShowQrBtn: document.getElementById('bannerShowQrBtn'),
-        bannerLeaveRoomBtn: document.getElementById('bannerLeaveRoomBtn'),
-        tabButtons: document.querySelectorAll('.tab-btn'),
-        tabSections: document.querySelectorAll('.tab-section'),
+        tabButtons: Array.from(document.querySelectorAll('.tab-btn')),
+        tabSections: Array.from(document.querySelectorAll('.tab-section')),
         tabPanelCount: document.getElementById('tabPanelCount'),
         tabCardsCount: document.getElementById('tabCardsCount'),
         statusBadge: document.getElementById('statusBadge'),
@@ -799,45 +783,58 @@
         drumCanvas: document.getElementById('drumCanvas'),
         currentBallDisplay: document.getElementById('currentBallDisplay'),
         currentBallNumber: document.getElementById('currentBallNumber'),
-        repeatVoiceBtn: document.getElementById('repeatVoiceBtn'),
         recentBallsContainer: document.getElementById('recentBallsContainer'),
-        playerControlsPanel: document.getElementById('playerControlsPanel'),
-        playerCallLineBtn: document.getElementById('playerCallLineBtn'),
-        playerCallBingoBtn: document.getElementById('playerCallBingoBtn'),
+        repeatVoiceBtn: document.getElementById('repeatVoiceBtn'),
         hostControlsPanel: document.getElementById('hostControlsPanel'),
+        playerControlsPanel: document.getElementById('playerControlsPanel'),
+        cardsPlayerActions: document.getElementById('cardsPlayerActions'),
         drawBallBtn: document.getElementById('drawBallBtn'),
         mixDrumBtn: document.getElementById('mixDrumBtn'),
-        autoIntervalLabel: document.getElementById('autoIntervalLabel'),
         startAutoBtn: document.getElementById('startAutoBtn'),
         pauseAutoBtn: document.getElementById('pauseAutoBtn'),
         autoIntervalRange: document.getElementById('autoIntervalRange'),
+        autoIntervalLabel: document.getElementById('autoIntervalLabel'),
         autoMixEverySelect: document.getElementById('autoMixEverySelect'),
         callLineBtn: document.getElementById('callLineBtn'),
         callBingoBtn: document.getElementById('callBingoBtn'),
+        playerCallLineBtn: document.getElementById('playerCallLineBtn'),
+        playerCallBingoBtn: document.getElementById('playerCallBingoBtn'),
+        cardsCallLineBtn: document.getElementById('cardsCallLineBtn'),
+        cardsCallBingoBtn: document.getElementById('cardsCallBingoBtn'),
         openVerifierBtn: document.getElementById('openVerifierBtn'),
+        panelVerifierBtn: document.getElementById('panelVerifierBtn'),
         voiceEnabledToggle: document.getElementById('voiceEnabledToggle'),
         voiceSelect: document.getElementById('voiceSelect'),
         repeatDigitsToggle: document.getElementById('repeatDigitsToggle'),
+        traditionalSayingsToggle: document.getElementById('traditionalSayingsToggle'),
         voiceRateRange: document.getElementById('voiceRateRange'),
         voiceRateLabel: document.getElementById('voiceRateLabel'),
         panelStatsText: document.getElementById('panelStatsText'),
-        panelVerifierBtn: document.getElementById('panelVerifierBtn'),
         boardGrid: document.getElementById('boardGrid'),
         activeCardFormatText: document.getElementById('activeCardFormatText'),
         autoMarkCardsToggle: document.getElementById('autoMarkCardsToggle'),
         addVirtualCardBtn: document.getElementById('addVirtualCardBtn'),
         openPhysicalModalBtn: document.getElementById('openPhysicalModalBtn'),
         cardsContainer: document.getElementById('cardsContainer'),
-        cardsPlayerActions: document.getElementById('cardsPlayerActions'),
-        cardsCallLineBtn: document.getElementById('cardsCallLineBtn'),
-        cardsCallBingoBtn: document.getElementById('cardsCallBingoBtn'),
-        savedCardsSubtitle: document.getElementById('savedCardsSubtitle'),
-        savedCardsCountBadge: document.getElementById('savedCardsCountBadge'),
         savedCardsContainer: document.getElementById('savedCardsContainer'),
+        savedCardsCountBadge: document.getElementById('savedCardsCountBadge'),
+        openRoomBtn: document.getElementById('openRoomBtn'),
+        roomBtnDot: document.getElementById('roomBtnDot'),
+        roomBtnText: document.getElementById('roomBtnText'),
+        activeRoomBanner: document.getElementById('activeRoomBanner'),
+        roomRoleBadge: document.getElementById('roomRoleBadge'),
+        bannerRoomCode: document.getElementById('bannerRoomCode'),
+        bannerPlayersCount: document.getElementById('bannerPlayersCount'),
+        bannerShowQrBtn: document.getElementById('bannerShowQrBtn'),
+        bannerLeaveRoomBtn: document.getElementById('bannerLeaveRoomBtn'),
+        wakeLockBtn: document.getElementById('wakeLockBtn'),
+        openConfigBtn: document.getElementById('openConfigBtn'),
+        resetGameBtn: document.getElementById('resetGameBtn'),
         roomModal: document.getElementById('roomModal'),
-        roomConnectionStatus: document.getElementById('roomConnectionStatus'),
         closeRoomModalBtn: document.getElementById('closeRoomModalBtn'),
+        roomConnectionStatus: document.getElementById('roomConnectionStatus'),
         roomSetupView: document.getElementById('roomSetupView'),
+        roomActiveView: document.getElementById('roomActiveView'),
         playerNameWrapper: document.getElementById('playerNameWrapper'),
         playerNameLabel: document.getElementById('playerNameLabel'),
         playerNameInput: document.getElementById('playerNameInput'),
@@ -849,9 +846,8 @@
         joinRoomCodeInput: document.getElementById('joinRoomCodeInput'),
         joinRoomBtn: document.getElementById('joinRoomBtn'),
         createRoomSection: document.getElementById('createRoomSection'),
-        createRoomBtn: document.getElementById('createRoomBtn'),
         showCreateRoomFallbackBtn: document.getElementById('showCreateRoomFallbackBtn'),
-        roomActiveView: document.getElementById('roomActiveView'),
+        createRoomBtn: document.getElementById('createRoomBtn'),
         modalRoomCode: document.getElementById('modalRoomCode'),
         qrCodeContainer: document.getElementById('qrCodeContainer'),
         copyRoomCodeBtn: document.getElementById('copyRoomCodeBtn'),
@@ -861,8 +857,8 @@
         leaveRoomBtn: document.getElementById('leaveRoomBtn'),
         displayUserId: document.getElementById('displayUserId'),
         physicalModal: document.getElementById('physicalModal'),
-        physicalModalSubtitle: document.getElementById('physicalModalSubtitle'),
         closePhysicalModalBtn: document.getElementById('closePhysicalModalBtn'),
+        physicalModalSubtitle: document.getElementById('physicalModalSubtitle'),
         physicalLabelInput: document.getElementById('physicalLabelInput'),
         physicalColorPicker: document.getElementById('physicalColorPicker'),
         physicalRowsContainer: document.getElementById('physicalRowsContainer'),
@@ -886,64 +882,135 @@
         closeVerifierFooterBtn: document.getElementById('closeVerifierFooterBtn'),
       };
 
-      // =========================================================================
-      // MANIFIESTO PWA, NOTIFICACIONES Y PORTAPAPELES
-      // =========================================================================
       function setupAppIconsAndManifest() {
         try {
-          if (!el.appManifest) return;
-          const iconUrl = new URL('./icon.png', window.location.href).href;
           const manifest = {
             name: 'BingOlivo',
             short_name: 'BingOlivo',
-            description: 'Bombo de bingo, locución, panel sincronizado y cartones',
-            start_url: window.location.href,
+            start_url: './',
             display: 'standalone',
             background_color: '#0f172a',
             theme_color: '#0f172a',
             icons: [
-              { src: iconUrl, sizes: '192x192', type: 'image/png' },
-              { src: iconUrl, sizes: '512x512', type: 'image/png' },
+              { src: './icon.png', sizes: '192x192', type: 'image/png' },
+              { src: './icon.png', sizes: '512x512', type: 'image/png' },
             ],
           };
           const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          el.appManifest.href = URL.createObjectURL(blob);
+          const manifestLink = document.getElementById('appManifest');
+          if (manifestLink) {
+            manifestLink.href = URL.createObjectURL(blob);
+          }
         } catch (_) {}
       }
 
-      function showToast(message, type = 'info', duration = 3400) {
-        const colors = {
-          info: 'bg-slate-800/95 border-slate-600 text-slate-100',
-          success: 'bg-emerald-950/95 border-emerald-500/70 text-emerald-100',
-          warning: 'bg-amber-950/95 border-amber-400/80 text-amber-100',
-          error: 'bg-rose-950/95 border-rose-500/80 text-rose-100',
+      function showToast(message, type = 'info', durationMs = 3400) {
+        if (!el.toastContainer) return;
+        const styles = {
+          info: 'bg-slate-900 text-slate-100 border-slate-700',
+          success: 'bg-emerald-950/95 text-emerald-200 border-emerald-500/60',
+          warning: 'bg-amber-950/95 text-amber-200 border-amber-500/60',
+          error: 'bg-rose-950/95 text-rose-200 border-rose-500/60',
         };
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold text-center backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold backdrop-blur-md transition-all ${styles[type] || styles.info}`;
         toast.textContent = message;
         el.toastContainer.appendChild(toast);
 
         setTimeout(() => {
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(-8px)';
-          setTimeout(() => toast.remove(), 300);
-        }, duration);
+          setTimeout(() => toast.remove(), 240);
+        }, durationMs);
       }
 
-      function copyTextToClipboard(text, successMsg = 'Copiado al portapapeles') {
+      async function copyTextToClipboard(text, successMsg) {
         try {
-          const textarea = document.createElement('textarea');
-          textarea.value = text;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textarea);
-          showToast(successMsg, 'success');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg || 'Copiado al portapapeles', 'success');
         } catch (_) {
-          showToast('No se pudo copiar automáticamente.', 'warning');
+          showToast('No se pudo copiar automáticamente', 'warning');
         }
+      }
+
+      // =========================================================================
+      // PERSISTENCIA DE CONFIGURACIÓN (LOCALSTORAGE)
+      // =========================================================================
+      const SETTINGS_STORAGE_KEY = 'bingolivo_settings_v1';
+
+      function loadSavedSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (!s || typeof s !== 'object') return;
+
+          if (typeof s.voiceEnabled === 'boolean') state.voiceEnabled = s.voiceEnabled;
+          if (typeof s.repeatDigits === 'boolean') state.repeatDigits = s.repeatDigits;
+          if (typeof s.traditionalSayings === 'boolean') state.traditionalSayings = s.traditionalSayings;
+          if (typeof s.voiceRate === 'number' && !isNaN(s.voiceRate)) {
+            state.voiceRate = Math.max(0.7, Math.min(1.3, s.voiceRate));
+          }
+          if (typeof s.selectedVoiceURI === 'string') state.selectedVoiceURI = s.selectedVoiceURI;
+
+          if (s.maxBall === 75 || s.maxBall === 90) state.maxBall = s.maxBall;
+          if (typeof s.cardRows === 'number') state.cardRows = Math.max(1, Math.min(6, s.cardRows));
+          if (typeof s.cardPerRow === 'number') state.cardPerRow = Math.max(3, Math.min(9, s.cardPerRow));
+          if (typeof s.playWithLine === 'boolean') state.playWithLine = s.playWithLine;
+          if (typeof s.autoIntervalSec === 'number' && !isNaN(s.autoIntervalSec)) {
+            state.autoIntervalSec = Math.max(3, Math.min(12, s.autoIntervalSec));
+          }
+          if (typeof s.autoMixEvery === 'number' && !isNaN(s.autoMixEvery)) {
+            state.autoMixEvery = s.autoMixEvery;
+          }
+          if (typeof s.autoMarkCards === 'boolean') state.autoMarkCards = s.autoMarkCards;
+        } catch (_) {}
+      }
+
+      function saveSettingsToStorage() {
+        try {
+          const payload = {
+            voiceEnabled: state.voiceEnabled,
+            repeatDigits: state.repeatDigits,
+            traditionalSayings: state.traditionalSayings,
+            voiceRate: state.voiceRate,
+            selectedVoiceURI: state.selectedVoiceURI,
+            maxBall: state.maxBall,
+            cardRows: state.cardRows,
+            cardPerRow: state.cardPerRow,
+            playWithLine: state.playWithLine,
+            autoIntervalSec: state.autoIntervalSec,
+            autoMixEvery: state.autoMixEvery,
+            autoMarkCards: state.autoMarkCards,
+          };
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function applySettingsToControls() {
+        el.voiceEnabledToggle.checked = state.voiceEnabled;
+        el.repeatDigitsToggle.checked = state.repeatDigits;
+        el.traditionalSayingsToggle.checked = state.traditionalSayings;
+        el.voiceRateRange.value = String(state.voiceRate);
+        el.voiceRateLabel.textContent = `${state.voiceRate.toFixed(2)}x`;
+        if (state.selectedVoiceURI) {
+          el.voiceSelect.value = state.selectedVoiceURI;
+        }
+        el.autoIntervalRange.value = String(state.autoIntervalSec);
+        el.autoIntervalLabel.textContent = `Cada ${state.autoIntervalSec.toFixed(1)} s`;
+        el.autoMixEverySelect.value = String(state.autoMixEvery);
+        el.autoMarkCardsToggle.checked = state.autoMarkCards;
       }
 
       // =========================================================================
@@ -1036,6 +1103,24 @@
       // =========================================================================
       // LOCUCIÓN POR VOZ (WEB SPEECH API - SIN "EL", PAUSA 850 MS ANTES DE DÍGITOS)
       // =========================================================================
+      const TRADITIONAL_SAYINGS = {
+        1: 'el primero',
+        5: 'por el culo te la hinco',
+        11: 'las banderillas',
+        12: 'los apóstoles',
+        13: 'mal número si no crece',
+        15: 'la niña bonita',
+        18: 'la edad del pavo',
+        22: 'los dos patitos',
+        25: 'las bodas de plata',
+        30: 'la flor de la vida',
+        33: 'la edad de Cristo menos un mes',
+        50: 'las bodas de oro',
+        65: 'la jubilación',
+        69: 'el sube y baja',
+        88: 'los dos gordos',
+        90: 'el abuelo',
+      };
       let digitRepeatTimerId = null;
 
       function populateVoiceList() {
@@ -1092,22 +1177,26 @@
         window.speechSynthesis.cancel();
 
         const voice = getChosenVoice();
+        const saying = state.traditionalSayings ? TRADITIONAL_SAYINGS[num] : null;
+        const SPEECH_PAUSE_MS = 500;
+
+        // Cantamos el número primero y aplicamos una pausa intermedia común antes del dicho o los dígitos
         const mainUtter = new SpeechSynthesisUtterance(String(num));
         mainUtter.lang = 'es-ES';
         mainUtter.rate = state.voiceRate;
         if (voice) mainUtter.voice = voice;
 
-        if (state.repeatDigits && num >= 10) {
-          const digitsText = String(num).split('').join(', ');
+        const followUpText = saying || (state.repeatDigits && num >= 10 ? String(num).split('').join(', ') : null);
+        if (followUpText) {
           mainUtter.onend = () => {
             digitRepeatTimerId = setTimeout(() => {
               if (!state.voiceEnabled) return;
-              const digitsUtter = new SpeechSynthesisUtterance(digitsText);
-              digitsUtter.lang = 'es-ES';
-              digitsUtter.rate = Math.max(0.75, state.voiceRate - 0.05);
-              if (voice) digitsUtter.voice = voice;
-              window.speechSynthesis.speak(digitsUtter);
-            }, 850);
+              const extraUtter = new SpeechSynthesisUtterance(followUpText);
+              extraUtter.lang = 'es-ES';
+              extraUtter.rate = saying ? state.voiceRate : Math.max(0.75, state.voiceRate - 0.05);
+              if (voice) extraUtter.voice = voice;
+              window.speechSynthesis.speak(extraUtter);
+            }, SPEECH_PAUSE_MS);
           };
         }
 
@@ -2693,10 +2782,12 @@
         el.autoIntervalRange.addEventListener('input', (e) => {
           state.autoIntervalSec = parseFloat(e.target.value);
           el.autoIntervalLabel.textContent = `Cada ${state.autoIntervalSec.toFixed(1)} s`;
+          saveSettingsToStorage();
         });
 
         el.autoMixEverySelect.addEventListener('change', (e) => {
           state.autoMixEvery = parseInt(e.target.value, 10) || 0;
+          saveSettingsToStorage();
         });
 
         el.repeatVoiceBtn.addEventListener('click', () => {
@@ -2718,16 +2809,24 @@
         // Voz y audio
         el.voiceEnabledToggle.addEventListener('change', (e) => {
           state.voiceEnabled = e.target.checked;
+          saveSettingsToStorage();
         });
         el.repeatDigitsToggle.addEventListener('change', (e) => {
           state.repeatDigits = e.target.checked;
+          saveSettingsToStorage();
+        });
+        el.traditionalSayingsToggle.addEventListener('change', (e) => {
+          state.traditionalSayings = e.target.checked;
+          saveSettingsToStorage();
         });
         el.voiceRateRange.addEventListener('input', (e) => {
           state.voiceRate = parseFloat(e.target.value);
           el.voiceRateLabel.textContent = `${state.voiceRate.toFixed(2)}x`;
+          saveSettingsToStorage();
         });
         el.voiceSelect.addEventListener('change', (e) => {
           state.selectedVoiceURI = e.target.value;
+          saveSettingsToStorage();
         });
         if ('speechSynthesis' in window) {
           populateVoiceList();
@@ -2741,6 +2840,7 @@
         // Cartones
         el.autoMarkCardsToggle.addEventListener('change', (e) => {
           state.autoMarkCards = e.target.checked;
+          saveSettingsToStorage();
           if (state.autoMarkCards) {
             const drawnSet = new Set(state.drawnBalls);
             state.cards.forEach((card) => {
@@ -2832,6 +2932,7 @@
             updateLineButtonsVisibility();
             if (state.roomCode && state.roomRole === 'host') syncRoomState();
           }
+          saveSettingsToStorage();
           el.configModal.classList.add('hidden');
           showToast('Ajustes guardados correctamente', 'success');
         });
@@ -2893,6 +2994,8 @@
       // =========================================================================
       function bootstrap() {
         setupAppIconsAndManifest();
+        loadSavedSettings();
+        applySettingsToControls();
         initPool();
         state.cards = [generateVirtualCard(1)];
         bindEvents();
