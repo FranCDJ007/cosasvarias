@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bingo Club — Fase 3 Completa</title>
+  <title>BingOlivo</title>
+  <meta name="application-name" content="BingOlivo" />
+  <meta name="apple-mobile-web-app-title" content="BingOlivo" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ccircle cx='60' cy='58' r='34' fill='%23fde8cd' stroke='%233f352c' stroke-width='4.5'/%3E%3Ccircle cx='48' cy='72' r='10' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='60' cy='76' r='10' fill='%23bef264' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='74' cy='70' r='10' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='57' cy='62' r='10' fill='%23fb7185' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='68' cy='56' r='9' fill='%23bef264' stroke='%233f352c' stroke-width='3.5'/%3E%3Ccircle cx='60' cy='58' r='34' fill='none' stroke='%233f352c' stroke-width='4.5'/%3E%3Cpath d='M94 58h12V28' fill='none' stroke='%23fb7185' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M94 58h12V28' fill='none' stroke='%233f352c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='106' cy='24' r='8' fill='%237dd3fc' stroke='%233f352c' stroke-width='3.5'/%3E%3Crect x='22' y='100' width='76' height='10' rx='5' fill='%2378716c' stroke='%233f352c' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="appManifest" rel="manifest" href="" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -109,15 +117,51 @@
     <header class="bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-3xl p-3.5 sm:p-4 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black text-xl shrink-0">
-            90
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border border-amber-400/35 flex items-center justify-center shadow-lg shadow-amber-500/15 p-1 shrink-0">
+            <!-- Logo SVG de bombo BingOlivo -->
+            <svg id="brandLogoSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="w-full h-full" aria-label="Logo de BingOlivo">
+              <!-- Destellos decorativos -->
+              <path d="M18 14l2.5 6.5L27 23l-6.5 2.5L18 32l-2.5-6.5L9 23l6.5-2.5z" fill="#d9f99d" stroke="#3f352c" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M29 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d9f99d" stroke="#3f352c" stroke-width="2.4" stroke-linejoin="round" />
+              <!-- Manivela derecha -->
+              <path d="M93 58h12a4 4 0 0 0 4-4V27" fill="none" stroke="#3f352c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M93 58h12a4 4 0 0 0 4-4V27" fill="none" stroke="#fb7185" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="109" cy="22" r="8" fill="#7dd3fc" stroke="#3f352c" stroke-width="3.4" />
+              <!-- Esfera del bombo -->
+              <circle cx="59" cy="57" r="35" fill="#fde8cd" stroke="#3f352c" stroke-width="4" />
+              <!-- Bolas interiores -->
+              <g clip-path="url(#drumLogoClip)">
+                <clipPath id="drumLogoClip">
+                  <circle cx="59" cy="57" r="33" />
+                </clipPath>
+                <circle cx="43" cy="63" r="10.5" fill="#bef264" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="62" cy="56" r="10.5" fill="#7dd3fc" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="77" cy="64" r="10.5" fill="#fb7185" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="47" cy="77" r="10.5" fill="#7dd3fc" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="72" cy="77" r="10.5" fill="#7dd3fc" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="56" cy="68" r="10.5" fill="#fb7185" stroke="#3f352c" stroke-width="3.2" />
+                <circle cx="60" cy="83" r="10.5" fill="#bef264" stroke="#3f352c" stroke-width="3.2" />
+              </g>
+              <!-- Rejilla metálica de la jaula -->
+              <g fill="none" stroke="#3f352c" stroke-width="2.8">
+                <circle cx="59" cy="57" r="35" stroke-width="4" />
+                <ellipse cx="59" cy="57" rx="18" ry="35" />
+                <ellipse cx="59" cy="57" rx="7" ry="35" />
+                <path d="M27 42c19-8 45-8 64 0" />
+                <path d="M24 57c21-6 49-6 70 0" />
+                <path d="M28 73c18-6 44-6 62 0" />
+              </g>
+              <!-- Soportes laterales -->
+              <rect x="21" y="53" width="8" height="48" rx="4" fill="#8c7f75" stroke="#3f352c" stroke-width="3.4" />
+              <rect x="89" y="53" width="8" height="48" rx="4" fill="#8c7f75" stroke="#3f352c" stroke-width="3.4" />
+              <!-- Base -->
+              <rect x="16" y="98" width="86" height="9" rx="4.5" fill="#8c7f75" stroke="#3f352c" stroke-width="3.4" />
+              <rect x="10" y="105" width="98" height="10" rx="5" fill="#73675f" stroke="#3f352c" stroke-width="3.4" />
+            </svg>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Bingo Club</h1>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                Fase 3 · Completa
-              </span>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">BingOlivo</h1>
             </div>
             <p class="text-xs text-slate-400">Bombo, voz, panel sincronizado y cartones</p>
           </div>
@@ -649,8 +693,79 @@
 
     (() => {
       // =========================================================================
-      // CONFIGURACIÓN OPCIONAL DE FIREBASE (para publicar en tu propio servidor)
-      // Si publicas este HTML fuera de esta vista previa, pega aquí tu firebaseConfig.
+      // ICONO DE PANTALLA DE INICIO (iOS / ANDROID) Y MANIFIESTO PWA
+      // =========================================================================
+      function setupAppIconsAndManifest() {
+        try {
+          const svgEl = document.getElementById('brandLogoSvg');
+          if (!svgEl) return;
+
+          const serializer = new XMLSerializer();
+          const svgStr = serializer.serializeToString(svgEl);
+          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const svgUrl = URL.createObjectURL(svgBlob);
+
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const size = 512;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+
+              // Fondo elegante para el icono en pantalla de inicio
+              const bg = ctx.createRadialGradient(size * 0.5, size * 0.25, 20, size * 0.5, size * 0.5, size * 0.72);
+              bg.addColorStop(0, '#1e293b');
+              bg.addColorStop(1, '#0f172a');
+              ctx.fillStyle = bg;
+              ctx.fillRect(0, 0, size, size);
+
+              // Dibujar el bombo centrado con margen cómodo
+              const pad = 44;
+              ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2);
+
+              const pngDataUrl = canvas.toDataURL('image/png');
+
+              const appleIcon = document.getElementById('appleTouchIcon');
+              if (appleIcon) appleIcon.href = pngDataUrl;
+
+              const favicon = document.getElementById('appFavicon');
+              if (favicon) {
+                favicon.type = 'image/png';
+                favicon.href = pngDataUrl;
+              }
+
+              // Manifiesto PWA dinámico para Android / Chrome
+              const manifestObj = {
+                name: 'BingOlivo',
+                short_name: 'BingOlivo',
+                start_url: window.location.pathname || './',
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#0f172a',
+                icons: [
+                  { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+                ],
+              };
+              const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+              const manifestLink = document.getElementById('appManifest');
+              if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+            } catch (e) {
+              console.warn('No se pudo generar el icono PNG:', e);
+            } finally {
+              URL.revokeObjectURL(svgUrl);
+            }
+          };
+          img.onerror = () => URL.revokeObjectURL(svgUrl);
+          img.src = svgUrl;
+        } catch (err) {
+          console.warn('Error configurando iconos PWA:', err);
+        }
+      }
+
+      // =========================================================================
+      // CONFIGURACIÓN DE FIREBASE (BINGOLIVO)
       // =========================================================================
       const customFirebaseConfig = {
         apiKey: "AIzaSyB5n2Ya3i2uYAEbKV-NFmlU3eQVWCvm0ko",
@@ -658,1226 +773,1135 @@
         projectId: "bingolivo",
         storageBucket: "bingolivo.firebasestorage.app",
         messagingSenderId: "145639012702",
-        appId: "1:145639012702:web:bf025e4755702b6d27f7cf",
+        appId: "1:145639012702:web:bf025e4755702b6d27f7cf"
       };
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'bingo-club-app';
 
-      let fbApp = null;
-      let auth = null;
-      let db = null;
+      const isPreviewHost = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
+      const activeAppId = typeof __app_id !== 'undefined' ? __app_id : 'bingolivo-app';
 
       // =========================================================================
-      // ESTADO CENTRAL DE LA APLICACIÓN
+      // TEMAS DE COLOR PARA CARTONES REALISTAS
+      // =========================================================================
+      const CARD_THEMES = [
+        { id: 'sky', name: 'Azul', hex: '#0ea5e9', border: '#0284c7', light: '#e0f2fe', dauber: 'rgba(14, 165, 233, 0.34)' },
+        { id: 'pink', name: 'Magenta', hex: '#ec4899', border: '#db2777', light: '#fce7f3', dauber: 'rgba(236, 72, 153, 0.34)' },
+        { id: 'emerald', name: 'Verde', hex: '#16a34a', border: '#15803d', light: '#dcfce7', dauber: 'rgba(22, 163, 74, 0.34)' },
+        { id: 'orange', name: 'Naranja', hex: '#ea580c', border: '#c2410c', light: '#ffedd5', dauber: 'rgba(234, 88, 12, 0.34)' },
+        { id: 'purple', name: 'Morado', hex: '#9333ea', border: '#7e22ce', light: '#f3e8ff', dauber: 'rgba(147, 51, 234, 0.34)' },
+        { id: 'amber', name: 'Amarillo', hex: '#eab308', border: '#ca8a04', light: '#fef9c3', dauber: 'rgba(234, 179, 8, 0.42)' },
+      ];
+
+      // =========================================================================
+      // ESTADO GLOBAL DE LA APLICACIÓN
       // =========================================================================
       const state = {
         maxBall: 90,
         cardRows: 3,
         cardPerRow: 5,
-        playWithLine: false, // Por defecto se juega directo al Bingo, sin Línea
+        playWithLine: false,
         pool: [],
-        drawn: [],
-        autoRunning: false,
-        autoPaused: false,
-        autoTimer: null,
-        autoIntervalSec: 6.0,
-        autoMixEvery: 8,
-        drawsSinceMix: 0,
+        drawnBalls: [],
+        currentBall: null,
         isMixing: false,
-        drawLocked: false,
+        autoRunning: false,
+        autoIntervalSec: 6,
+        autoMixEvery: 8,
+        ballsSinceMix: 0,
+        autoTimerId: null,
         voiceEnabled: true,
         repeatDigits: true,
         voiceRate: 0.95,
         selectedVoiceURI: '',
-        digitSpeechTimer: null,
         autoMarkCards: true,
-        cards: [], // { id, label, type: 'virtual'|'physical', rows: number[][], marked: number[] }
-        savedCards: [], // Biblioteca de cartones físicos guardados
-        savedCardsUnsubscribe: null,
+        cards: [],
+        savedCards: [],
         wakeLock: null,
-        audioCtx: null,
         // Multijugador
-        cloudReady: false,
-        user: null,
-        role: 'local', // 'local' | 'host' | 'player'
+        firebaseReady: false,
+        db: null,
+        auth: null,
+        userId: null,
         roomCode: null,
-        playerName: '',
+        roomRole: null, // 'host' | 'player' | null
+        playerName: localStorage.getItem('bingolivo_player_name') || '',
         roomPlayers: {},
         roomUnsubscribe: null,
-        lastHandledBingoAt: 0,
-        lastHandledLineAt: 0,
-        lastRemoteMixState: false,
-        lastRenderedQrCode: null,
+        savedCardsUnsubscribe: null,
+        lastClaimId: null,
+        lastMixTriggerId: null,
+        invitedRoomCode: null,
+        roomCodeLockedByQr: false,
       };
 
       // =========================================================================
       // REFERENCIAS AL DOM
       // =========================================================================
+      const $ = (id) => document.getElementById(id);
       const el = {
-        toastContainer: document.getElementById('toastContainer'),
-        statusBadge: document.getElementById('statusBadge'),
-        drumCounterText: document.getElementById('drumCounterText'),
-        drumOuterRing: document.getElementById('drumOuterRing'),
-        drumCanvas: document.getElementById('drumCanvas'),
-        currentBallDisplay: document.getElementById('currentBallDisplay'),
-        currentBallNumber: document.getElementById('currentBallNumber'),
-        recentBallsContainer: document.getElementById('recentBallsContainer'),
-        tabPanelCount: document.getElementById('tabPanelCount'),
-        tabCardsCount: document.getElementById('tabCardsCount'),
-        panelStatsText: document.getElementById('panelStatsText'),
-        boardGrid: document.getElementById('boardGrid'),
-        // Controles de juego
-        drawBallBtn: document.getElementById('drawBallBtn'),
-        mixDrumBtn: document.getElementById('mixDrumBtn'),
-        startAutoBtn: document.getElementById('startAutoBtn'),
-        pauseAutoBtn: document.getElementById('pauseAutoBtn'),
-        autoIntervalRange: document.getElementById('autoIntervalRange'),
-        autoIntervalLabel: document.getElementById('autoIntervalLabel'),
-        autoMixEverySelect: document.getElementById('autoMixEverySelect'),
-        callLineBtn: document.getElementById('callLineBtn'),
-        callBingoBtn: document.getElementById('callBingoBtn'),
-        openVerifierBtn: document.getElementById('openVerifierBtn'),
-        panelVerifierBtn: document.getElementById('panelVerifierBtn'),
-        repeatVoiceBtn: document.getElementById('repeatVoiceBtn'),
-        resetGameBtn: document.getElementById('resetGameBtn'),
-        wakeLockBtn: document.getElementById('wakeLockBtn'),
-        // Voz
-        voiceEnabledToggle: document.getElementById('voiceEnabledToggle'),
-        voiceSelect: document.getElementById('voiceSelect'),
-        repeatDigitsToggle: document.getElementById('repeatDigitsToggle'),
-        voiceRateRange: document.getElementById('voiceRateRange'),
-        voiceRateLabel: document.getElementById('voiceRateLabel'),
-        // Cartones
-        activeCardFormatText: document.getElementById('activeCardFormatText'),
-        autoMarkCardsToggle: document.getElementById('autoMarkCardsToggle'),
-        addVirtualCardBtn: document.getElementById('addVirtualCardBtn'),
-        openPhysicalModalBtn: document.getElementById('openPhysicalModalBtn'),
-        cardsContainer: document.getElementById('cardsContainer'),
-        savedCardsContainer: document.getElementById('savedCardsContainer'),
-        savedCardsCountBadge: document.getElementById('savedCardsCountBadge'),
-        savedCardsSubtitle: document.getElementById('savedCardsSubtitle'),
-        // Modales
-        physicalModal: document.getElementById('physicalModal'),
-        physicalModalSubtitle: document.getElementById('physicalModalSubtitle'),
-        physicalRowsContainer: document.getElementById('physicalRowsContainer'),
-        physicalLabelInput: document.getElementById('physicalLabelInput'),
-        savePhysicalToLibraryToggle: document.getElementById('savePhysicalToLibraryToggle'),
-        openConfigBtn: document.getElementById('openConfigBtn'),
-        configModal: document.getElementById('configModal'),
-        maxBallSelect: document.getElementById('maxBallSelect'),
-        cardRowsInput: document.getElementById('cardRowsInput'),
-        cardPerRowInput: document.getElementById('cardPerRowInput'),
-        playWithLineToggle: document.getElementById('playWithLineToggle'),
-        verifierModal: document.getElementById('verifierModal'),
-        verifierInput: document.getElementById('verifierInput'),
-        verifierSummary: document.getElementById('verifierSummary'),
-        verifierChips: document.getElementById('verifierChips'),
-        // Multijugador
-        openRoomBtn: document.getElementById('openRoomBtn'),
-        roomBtnDot: document.getElementById('roomBtnDot'),
-        roomBtnText: document.getElementById('roomBtnText'),
-        activeRoomBanner: document.getElementById('activeRoomBanner'),
-        roomRoleBadge: document.getElementById('roomRoleBadge'),
-        bannerRoomCode: document.getElementById('bannerRoomCode'),
-        bannerPlayersCount: document.getElementById('bannerPlayersCount'),
-        bannerShowQrBtn: document.getElementById('bannerShowQrBtn'),
-        bannerLeaveRoomBtn: document.getElementById('bannerLeaveRoomBtn'),
-        hostControlsPanel: document.getElementById('hostControlsPanel'),
-        playerControlsPanel: document.getElementById('playerControlsPanel'),
-        playerCallLineBtn: document.getElementById('playerCallLineBtn'),
-        playerCallBingoBtn: document.getElementById('playerCallBingoBtn'),
-        cardsPlayerActions: document.getElementById('cardsPlayerActions'),
-        cardsCallLineBtn: document.getElementById('cardsCallLineBtn'),
-        cardsCallBingoBtn: document.getElementById('cardsCallBingoBtn'),
-        roomModal: document.getElementById('roomModal'),
-        roomConnectionStatus: document.getElementById('roomConnectionStatus'),
-        roomSetupView: document.getElementById('roomSetupView'),
-        roomActiveView: document.getElementById('roomActiveView'),
-        playerNameWrapper: document.getElementById('playerNameWrapper'),
-        playerNameLabel: document.getElementById('playerNameLabel'),
-        playerNameInput: document.getElementById('playerNameInput'),
-        qrInviteBadge: document.getElementById('qrInviteBadge'),
-        lockedRoomCodeBanner: document.getElementById('lockedRoomCodeBanner'),
-        lockedRoomCodeValue: document.getElementById('lockedRoomCodeValue'),
-        unlockRoomCodeBtn: document.getElementById('unlockRoomCodeBtn'),
-        joinCodeInputWrapper: document.getElementById('joinCodeInputWrapper'),
-        createRoomSection: document.getElementById('createRoomSection'),
-        showCreateRoomFallbackBtn: document.getElementById('showCreateRoomFallbackBtn'),
-        createRoomBtn: document.getElementById('createRoomBtn'),
-        joinRoomCodeInput: document.getElementById('joinRoomCodeInput'),
-        joinRoomBtn: document.getElementById('joinRoomBtn'),
-        modalRoomCode: document.getElementById('modalRoomCode'),
-        qrCodeContainer: document.getElementById('qrCodeContainer'),
-        copyRoomCodeBtn: document.getElementById('copyRoomCodeBtn'),
-        copyRoomLinkBtn: document.getElementById('copyRoomLinkBtn'),
-        modalPlayersCount: document.getElementById('modalPlayersCount'),
-        roomPlayersList: document.getElementById('roomPlayersList'),
-        leaveRoomBtn: document.getElementById('leaveRoomBtn'),
-        displayUserId: document.getElementById('displayUserId'),
+        toastContainer: $('toastContainer'),
+        openRoomBtn: $('openRoomBtn'),
+        roomBtnDot: $('roomBtnDot'),
+        roomBtnText: $('roomBtnText'),
+        wakeLockBtn: $('wakeLockBtn'),
+        openConfigBtn: $('openConfigBtn'),
+        resetGameBtn: $('resetGameBtn'),
+        activeRoomBanner: $('activeRoomBanner'),
+        roomRoleBadge: $('roomRoleBadge'),
+        bannerRoomCode: $('bannerRoomCode'),
+        bannerPlayersCount: $('bannerPlayersCount'),
+        bannerShowQrBtn: $('bannerShowQrBtn'),
+        bannerLeaveRoomBtn: $('bannerLeaveRoomBtn'),
+        tabButtons: Array.from(document.querySelectorAll('.tab-btn')),
+        tabSections: Array.from(document.querySelectorAll('.tab-section')),
+        tabPanelCount: $('tabPanelCount'),
+        tabCardsCount: $('tabCardsCount'),
+        statusBadge: $('statusBadge'),
+        drumCounterText: $('drumCounterText'),
+        drumOuterRing: $('drumOuterRing'),
+        drumCanvas: $('drumCanvas'),
+        currentBallDisplay: $('currentBallDisplay'),
+        currentBallNumber: $('currentBallNumber'),
+        repeatVoiceBtn: $('repeatVoiceBtn'),
+        recentBallsContainer: $('recentBallsContainer'),
+        playerControlsPanel: $('playerControlsPanel'),
+        playerCallLineBtn: $('playerCallLineBtn'),
+        playerCallBingoBtn: $('playerCallBingoBtn'),
+        hostControlsPanel: $('hostControlsPanel'),
+        drawBallBtn: $('drawBallBtn'),
+        mixDrumBtn: $('mixDrumBtn'),
+        autoIntervalLabel: $('autoIntervalLabel'),
+        startAutoBtn: $('startAutoBtn'),
+        pauseAutoBtn: $('pauseAutoBtn'),
+        autoIntervalRange: $('autoIntervalRange'),
+        autoMixEverySelect: $('autoMixEverySelect'),
+        callLineBtn: $('callLineBtn'),
+        callBingoBtn: $('callBingoBtn'),
+        openVerifierBtn: $('openVerifierBtn'),
+        voiceEnabledToggle: $('voiceEnabledToggle'),
+        voiceSelect: $('voiceSelect'),
+        repeatDigitsToggle: $('repeatDigitsToggle'),
+        voiceRateRange: $('voiceRateRange'),
+        voiceRateLabel: $('voiceRateLabel'),
+        panelStatsText: $('panelStatsText'),
+        panelVerifierBtn: $('panelVerifierBtn'),
+        boardGrid: $('boardGrid'),
+        activeCardFormatText: $('activeCardFormatText'),
+        autoMarkCardsToggle: $('autoMarkCardsToggle'),
+        addVirtualCardBtn: $('addVirtualCardBtn'),
+        openPhysicalModalBtn: $('openPhysicalModalBtn'),
+        cardsContainer: $('cardsContainer'),
+        cardsPlayerActions: $('cardsPlayerActions'),
+        cardsCallLineBtn: $('cardsCallLineBtn'),
+        cardsCallBingoBtn: $('cardsCallBingoBtn'),
+        savedCardsSubtitle: $('savedCardsSubtitle'),
+        savedCardsCountBadge: $('savedCardsCountBadge'),
+        savedCardsContainer: $('savedCardsContainer'),
+        // Room Modal
+        roomModal: $('roomModal'),
+        roomConnectionStatus: $('roomConnectionStatus'),
+        closeRoomModalBtn: $('closeRoomModalBtn'),
+        roomSetupView: $('roomSetupView'),
+        playerNameWrapper: $('playerNameWrapper'),
+        playerNameLabel: $('playerNameLabel'),
+        playerNameInput: $('playerNameInput'),
+        qrInviteBadge: $('qrInviteBadge'),
+        lockedRoomCodeBanner: $('lockedRoomCodeBanner'),
+        lockedRoomCodeValue: $('lockedRoomCodeValue'),
+        unlockRoomCodeBtn: $('unlockRoomCodeBtn'),
+        joinCodeInputWrapper: $('joinCodeInputWrapper'),
+        joinRoomCodeInput: $('joinRoomCodeInput'),
+        joinRoomBtn: $('joinRoomBtn'),
+        createRoomSection: $('createRoomSection'),
+        createRoomBtn: $('createRoomBtn'),
+        showCreateRoomFallbackBtn: $('showCreateRoomFallbackBtn'),
+        roomActiveView: $('roomActiveView'),
+        modalRoomCode: $('modalRoomCode'),
+        qrCodeContainer: $('qrCodeContainer'),
+        copyRoomCodeBtn: $('copyRoomCodeBtn'),
+        copyRoomLinkBtn: $('copyRoomLinkBtn'),
+        modalPlayersCount: $('modalPlayersCount'),
+        roomPlayersList: $('roomPlayersList'),
+        leaveRoomBtn: $('leaveRoomBtn'),
+        displayUserId: $('displayUserId'),
+        // Physical Modal
+        physicalModal: $('physicalModal'),
+        physicalModalSubtitle: $('physicalModalSubtitle'),
+        closePhysicalModalBtn: $('closePhysicalModalBtn'),
+        physicalLabelInput: $('physicalLabelInput'),
+        physicalRowsContainer: $('physicalRowsContainer'),
+        savePhysicalToLibraryToggle: $('savePhysicalToLibraryToggle'),
+        cancelPhysicalBtn: $('cancelPhysicalBtn'),
+        savePhysicalCardBtn: $('savePhysicalCardBtn'),
+        // Config Modal
+        configModal: $('configModal'),
+        closeConfigModalBtn: $('closeConfigModalBtn'),
+        maxBallSelect: $('maxBallSelect'),
+        cardRowsInput: $('cardRowsInput'),
+        cardPerRowInput: $('cardPerRowInput'),
+        playWithLineToggle: $('playWithLineToggle'),
+        cancelConfigBtn: $('cancelConfigBtn'),
+        saveConfigBtn: $('saveConfigBtn'),
+        // Verifier Modal
+        verifierModal: $('verifierModal'),
+        closeVerifierModalBtn: $('closeVerifierModalBtn'),
+        verifierInput: $('verifierInput'),
+        verifierSummary: $('verifierSummary'),
+        verifierChips: $('verifierChips'),
+        clearVerifierBtn: $('clearVerifierBtn'),
+        closeVerifierFooterBtn: $('closeVerifierFooterBtn'),
       };
 
       // =========================================================================
-      // UTILIDADES: TOAST, PORTAPAPELES, ESTADO VISUAL
+      // UTILIDADES: NOTIFICACIONES, PORTAPAPELES Y SONIDO
       // =========================================================================
-      function showToast(message, tone = 'info') {
-        const toneClasses = {
-          info: 'bg-slate-800/95 text-slate-100 border-slate-600',
-          success: 'bg-emerald-950/95 text-emerald-200 border-emerald-500/60',
-          warning: 'bg-amber-950/95 text-amber-200 border-amber-400/70',
-          error: 'bg-rose-950/95 text-rose-200 border-rose-500/70',
+      function showToast(message, type = 'info', duration = 3400) {
+        const colors = {
+          info: 'bg-slate-900/95 border-sky-400/50 text-sky-100',
+          success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+          warning: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+          error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
         };
         const toast = document.createElement('div');
-        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${toneClasses[tone] || toneClasses.info}`;
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold text-center backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
         toast.textContent = message;
         el.toastContainer.appendChild(toast);
         setTimeout(() => {
-          toast.classList.add('opacity-0', '-translate-y-2');
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
           setTimeout(() => toast.remove(), 300);
-        }, 3200);
+        }, duration);
       }
 
-      function copyToClipboard(text, successMsg) {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
+      function copyTextToClipboard(text, successMsg) {
         try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
           document.execCommand('copy');
-          showToast(successMsg, 'success');
+          document.body.removeChild(textarea);
+          showToast(successMsg || 'Copiado al portapapeles', 'success');
         } catch (err) {
-          showToast('No se pudo copiar automáticamente.', 'error');
-        } finally {
-          document.body.removeChild(temp);
+          showToast('No se pudo copiar automáticamente', 'warning');
         }
       }
 
-      function setStatus(label, type = 'ready') {
-        el.statusBadge.textContent = label;
-        const styles = {
-          ready: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-          auto: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-          mixing: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
-          paused: 'bg-orange-500/20 text-orange-300 border-orange-400/50',
-          done: 'bg-rose-500/20 text-rose-300 border-rose-400/50',
-        };
-        el.statusBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${styles[type] || styles.ready}`;
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
       }
 
-      function shuffle(arr) {
-        const copy = [...arr];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
+      function playBallPopSound() {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch (_) {}
+      }
+
+      function playFanfareSound(isBingo = true) {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const notes = isBingo ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+          const now = ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.11 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.45);
+          });
+        } catch (_) {}
+      }
+
+      function playDrumMixSound(durationMs = 5000) {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const totalClicks = Math.floor(durationMs / 85);
+          const now = ctx.currentTime;
+          for (let i = 0; i < totalClicks; i++) {
+            const t = now + (i * 0.085) + (Math.random() * 0.035);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const baseFreq = 260 + Math.random() * 340;
+            osc.frequency.setValueAtTime(baseFreq, t);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, t + 0.035);
+            const env = i > totalClicks - 8 ? (totalClicks - i) / 8 : 1;
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.09 * env, t + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.042);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.045);
+          }
+        } catch (_) {}
       }
 
       // =========================================================================
-      // FÍSICA VISUAL DE LAS BOLAS REBOTANDO EN EL BOMBO (CANVAS)
+      // LOCUCIÓN DE VOZ (SIN "EL" Y PAUSA DE 850 MS ANTES DE DÍGITOS)
+      // =========================================================================
+      let digitRepeatTimeout = null;
+
+      function populateVoiceList() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const spanish = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+        const others = voices.filter((v) => !v.lang || !v.lang.toLowerCase().startsWith('es'));
+        const ordered = [...spanish, ...others];
+
+        const prevValue = state.selectedVoiceURI || el.voiceSelect.value;
+        el.voiceSelect.innerHTML = '<option value="">Voz predeterminada (Español)</option>';
+        ordered.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          el.voiceSelect.appendChild(opt);
+        });
+
+        if (prevValue && ordered.some((v) => v.voiceURI === prevValue)) {
+          el.voiceSelect.value = prevValue;
+          state.selectedVoiceURI = prevValue;
+        }
+      }
+
+      function createUtterance(text) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES';
+        u.rate = state.voiceRate;
+        u.pitch = 1.0;
+        if (state.selectedVoiceURI) {
+          const match = (window.speechSynthesis.getVoices() || []).find((v) => v.voiceURI === state.selectedVoiceURI);
+          if (match) u.voice = match;
+        }
+        return u;
+      }
+
+      function speakText(text) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          if (digitRepeatTimeout) {
+            clearTimeout(digitRepeatTimeout);
+            digitRepeatTimeout = null;
+          }
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(createUtterance(text));
+        } catch (_) {}
+      }
+
+      function speakBallNumber(num) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window) || num == null) return;
+        try {
+          if (digitRepeatTimeout) {
+            clearTimeout(digitRepeatTimeout);
+            digitRepeatTimeout = null;
+          }
+          window.speechSynthesis.cancel();
+
+          const mainUtterance = createUtterance(String(num));
+          if (state.repeatDigits && num >= 10) {
+            const digitsText = String(num).split('').join(', ');
+            mainUtterance.onend = () => {
+              digitRepeatTimeout = setTimeout(() => {
+                try {
+                  window.speechSynthesis.speak(createUtterance(digitsText));
+                } catch (_) {}
+              }, 850);
+            };
+          }
+          window.speechSynthesis.speak(mainUtterance);
+        } catch (_) {}
+      }
+
+      // =========================================================================
+      // SIMULACIÓN FÍSICA DEL BOMBO EN CANVAS
       // =========================================================================
       const drumBalls = [];
-      let drumCanvasSize = 220;
+      const DRUM_COLORS = ['#fbbf24', '#38bdf8', '#fb7185', '#a3e635', '#c084fc', '#fb923c', '#34d399'];
 
       function initDrumBalls() {
+        drumBalls.length = 0;
+        const count = 24;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.random() * 52;
+          drumBalls.push({
+            x: 112 + Math.cos(angle) * dist,
+            y: 112 + Math.sin(angle) * dist,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: (Math.random() - 0.5) * 1.4,
+            r: 8 + Math.random() * 3,
+            color: DRUM_COLORS[i % DRUM_COLORS.length],
+            num: Math.floor(Math.random() * state.maxBall) + 1,
+          });
+        }
+      }
+
+      function resizeDrumCanvas() {
         const canvas = el.drumCanvas;
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const size = Math.max(180, Math.round(rect.width || 220));
-        drumCanvasSize = size;
-        canvas.width = size;
-        canvas.height = size;
-
-        const colors = ['#fbbf24', '#38bdf8', '#34d399', '#fb7185', '#a78bfa', '#f97316', '#facc15'];
-        drumBalls.length = 0;
-        const center = size / 2;
-        const maxR = size / 2 - 14;
-
-        for (let i = 0; i < 24; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = Math.random() * (maxR * 0.78);
-          drumBalls.push({
-            x: center + Math.cos(angle) * dist,
-            y: center + Math.sin(angle) * dist,
-            vx: (Math.random() - 0.5) * 1.4,
-            vy: (Math.random() - 0.5) * 1.4,
-            r: 7 + Math.random() * 4.5,
-            color: colors[i % colors.length],
-          });
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = Math.round(rect.width);
+          canvas.height = Math.round(rect.height);
         }
       }
 
       function startDrumSimulationLoop() {
-        const canvas = el.drumCanvas;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
+        resizeDrumCanvas();
+        window.addEventListener('resize', resizeDrumCanvas);
 
-        function step() {
-          const size = drumCanvasSize;
-          const cx = size / 2;
-          const cy = size / 2;
-          const drumRadius = size / 2 - 4;
+        function tick() {
+          const canvas = el.drumCanvas;
+          if (canvas && canvas.width > 0 && canvas.height > 0) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxR = Math.min(w, h) / 2 - 6;
 
-          ctx.clearRect(0, 0, size, size);
+            ctx.clearRect(0, 0, w, h);
 
-          const gravity = state.isMixing ? 0.14 : 0.24;
-          const bounce = state.isMixing ? 0.88 : 0.62;
-          const damping = state.isMixing ? 0.992 : 0.96;
+            // Rejilla sutil del bombo
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
 
-          for (let i = 0; i < drumBalls.length; i++) {
-            const b = drumBalls[i];
-            if (state.isMixing) {
-              // Fuerza centrífuga/tangencial + impulsos aleatorios simulando giro del bombo
+            const speedBoost = state.isMixing ? 4.2 : 0.65;
+            const gravity = state.isMixing ? 0.04 : 0.14;
+
+            for (let i = 0; i < drumBalls.length; i++) {
+              const b = drumBalls[i];
+              if (state.isMixing) {
+                const dx = b.x - cx;
+                const dy = b.y - cy;
+                b.vx += (-dy * 0.008) + (Math.random() - 0.5) * 1.25;
+                b.vy += (dx * 0.008) + (Math.random() - 0.5) * 1.25;
+              } else {
+                b.vy += gravity;
+                b.vx *= 0.985;
+                b.vy *= 0.985;
+              }
+
+              const maxVel = state.isMixing ? 8.5 : 2.2;
+              const speed = Math.hypot(b.vx, b.vy);
+              if (speed > maxVel) {
+                b.vx = (b.vx / speed) * maxVel;
+                b.vy = (b.vy / speed) * maxVel;
+              }
+
+              b.x += b.vx * (state.isMixing ? 1 : speedBoost);
+              b.y += b.vy * (state.isMixing ? 1 : speedBoost);
+
+              // Colisión con la circunferencia del bombo
               const dx = b.x - cx;
               const dy = b.y - cy;
-              const dist = Math.hypot(dx, dy) || 1;
-              b.vx += (-dy / dist) * 0.48 + (Math.random() - 0.5) * 0.85;
-              b.vy += (dx / dist) * 0.48 + (Math.random() - 0.5) * 0.85;
-            } else {
-              b.vy += gravity;
+              const dist = Math.hypot(dx, dy);
+              if (dist + b.r > maxR && dist > 0) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                b.x = cx + nx * (maxR - b.r);
+                b.y = cy + ny * (maxR - b.r);
+                const dot = b.vx * nx + b.vy * ny;
+                b.vx = (b.vx - 2 * dot * nx) * 0.85;
+                b.vy = (b.vy - 2 * dot * ny) * 0.85;
+              }
+
+              // Dibujar bola
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+              ctx.fillStyle = b.color;
+              ctx.globalAlpha = state.isMixing ? 0.9 : 0.52;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
             }
-
-            b.vx *= damping;
-            b.vy *= damping;
-
-            // Limitar velocidad máxima
-            const speed = Math.hypot(b.vx, b.vy);
-            const maxSpeed = state.isMixing ? 8.5 : 3.2;
-            if (speed > maxSpeed) {
-              b.vx = (b.vx / speed) * maxSpeed;
-              b.vy = (b.vy / speed) * maxSpeed;
-            }
-
-            b.x += b.vx;
-            b.y += b.vy;
-
-            // Colisión con pared circular del bombo
-            const dx = b.x - cx;
-            const dy = b.y - cy;
-            const dist = Math.hypot(dx, dy);
-            const limit = drumRadius - b.r;
-            if (dist > limit && dist > 0) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              b.x = cx + nx * limit;
-              b.y = cy + ny * limit;
-              const dot = b.vx * nx + b.vy * ny;
-              b.vx = (b.vx - 2 * dot * nx) * bounce;
-              b.vy = (b.vy - 2 * dot * ny) * bounce;
-            }
-
-            // Dibujar bola con brillo
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-            ctx.fillStyle = b.color;
-            ctx.globalAlpha = 0.82;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = 0.55;
-            ctx.fill();
-            ctx.globalAlpha = 1;
           }
-
-          requestAnimationFrame(step);
+          requestAnimationFrame(tick);
         }
 
-        requestAnimationFrame(step);
+        requestAnimationFrame(tick);
       }
 
       // =========================================================================
-      // SÍNTESIS DE AUDIO REALISTA PARA REMOVER EL BOMBO (WEB AUDIO API)
-      // =========================================================================
-      function ensureAudioContext() {
-        if (!state.audioCtx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) state.audioCtx = new AudioCtx();
-        }
-        if (state.audioCtx && state.audioCtx.state === 'suspended') {
-          state.audioCtx.resume().catch(() => {});
-        }
-        return state.audioCtx;
-      }
-
-      function playDrumRattleSound(durationMs = 5000) {
-        try {
-          const ctx = ensureAudioContext();
-          if (!ctx) return;
-
-          const now = ctx.currentTime;
-          const durSec = durationMs / 1000;
-
-          // 1. Rumor continuo del giro metálico (ruido filtrado)
-          const bufferSize = Math.floor(ctx.sampleRate * durSec);
-          const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-          const output = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            output[i] = Math.random() * 2 - 1;
-          }
-
-          const noise = ctx.createBufferSource();
-          noise.buffer = noiseBuffer;
-
-          const bandpass = ctx.createBiquadFilter();
-          bandpass.type = 'bandpass';
-          bandpass.frequency.setValueAtTime(520, now);
-          bandpass.Q.setValueAtTime(1.4, now);
-
-          const noiseGain = ctx.createGain();
-          noiseGain.gain.setValueAtTime(0.001, now);
-          noiseGain.gain.linearRampToValueAtTime(0.08, now + 0.35);
-          noiseGain.gain.setValueAtTime(0.075, now + Math.max(0.4, durSec - 0.6));
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + durSec);
-
-          noise.connect(bandpass);
-          bandpass.connect(noiseGain);
-          noiseGain.connect(ctx.destination);
-          noise.start(now);
-          noise.stop(now + durSec);
-
-          // 2. Impactos irregulares de bolas chocando dentro de la jaula
-          let t = 0.08;
-          while (t < durSec - 0.12) {
-            const clickTime = now + t;
-            const osc = ctx.createOscillator();
-            const clickGain = ctx.createGain();
-            const filter = ctx.createBiquadFilter();
-
-            osc.type = 'triangle';
-            const baseFreq = 650 + Math.random() * 950;
-            osc.frequency.setValueAtTime(baseFreq, clickTime);
-            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.42, clickTime + 0.032);
-
-            filter.type = 'highpass';
-            filter.frequency.setValueAtTime(380, clickTime);
-
-            // Atenuación natural al principio y al final del giro
-            const progress = t / durSec;
-            const envelope = progress < 0.12 ? progress / 0.12 : progress > 0.82 ? (1 - progress) / 0.18 : 1;
-            const vol = (0.04 + Math.random() * 0.07) * envelope;
-
-            clickGain.gain.setValueAtTime(vol, clickTime);
-            clickGain.gain.exponentialRampToValueAtTime(0.0008, clickTime + 0.038);
-
-            osc.connect(filter);
-            filter.connect(clickGain);
-            clickGain.connect(ctx.destination);
-
-            osc.start(clickTime);
-            osc.stop(clickTime + 0.042);
-
-            t += 0.035 + Math.random() * 0.075;
-          }
-        } catch (err) {
-          console.warn('Error reproduciendo sonido de bombo:', err);
-        }
-      }
-
-      // =========================================================================
-      // SÍNTESIS DE VOZ (SIN "EL", CON PAUSA NATURAL ANTES DE DÍGITOS)
-      // =========================================================================
-      function populateVoices() {
-        if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices() || [];
-        if (voices.length === 0) return;
-
-        const sorted = [...voices].sort((a, b) => {
-          const aEs = a.lang.toLowerCase().startsWith('es') ? 0 : 1;
-          const bEs = b.lang.toLowerCase().startsWith('es') ? 0 : 1;
-          if (aEs !== bEs) return aEs - bEs;
-          return a.name.localeCompare(b.name);
-        });
-
-        const currentVal = state.selectedVoiceURI || el.voiceSelect.value;
-        el.voiceSelect.innerHTML = sorted
-          .map((v) => `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`)
-          .join('');
-
-        if (currentVal && sorted.some((v) => v.voiceURI === currentVal)) {
-          el.voiceSelect.value = currentVal;
-          state.selectedVoiceURI = currentVal;
-        } else {
-          const defaultEs = sorted.find((v) => v.lang.toLowerCase().startsWith('es')) || sorted[0];
-          if (defaultEs) {
-            el.voiceSelect.value = defaultEs.voiceURI;
-            state.selectedVoiceURI = defaultEs.voiceURI;
-          }
-        }
-      }
-
-      function getSelectedVoice() {
-        if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        return (
-          voices.find((v) => v.voiceURI === state.selectedVoiceURI) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('es')) ||
-          null
-        );
-      }
-
-      function cancelPendingSpeech() {
-        if (state.digitSpeechTimer) {
-          clearTimeout(state.digitSpeechTimer);
-          state.digitSpeechTimer = null;
-        }
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      }
-
-      function speakPhrase(text, rateOverride = null) {
-        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
-        cancelPendingSpeech();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'es-ES';
-        utter.rate = rateOverride || state.voiceRate;
-        const voice = getSelectedVoice();
-        if (voice) utter.voice = voice;
-        window.speechSynthesis.speak(utter);
-      }
-
-      function speakBallNumber(num) {
-        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
-        cancelPendingSpeech();
-
-        // Canta el número directamente sin la palabra "el"
-        const mainUtter = new SpeechSynthesisUtterance(String(num));
-        mainUtter.lang = 'es-ES';
-        mainUtter.rate = state.voiceRate;
-        const voice = getSelectedVoice();
-        if (voice) mainUtter.voice = voice;
-
-        if (state.repeatDigits && num >= 10) {
-          const digitsText = String(num).split('').join(', ');
-          mainUtter.onend = () => {
-            // Pausa de 850 ms para que se entienda con claridad antes de repetir dígitos
-            state.digitSpeechTimer = setTimeout(() => {
-              if (!state.voiceEnabled) return;
-              const digitsUtter = new SpeechSynthesisUtterance(digitsText);
-              digitsUtter.lang = 'es-ES';
-              digitsUtter.rate = Math.max(0.75, state.voiceRate * 0.92);
-              if (voice) digitsUtter.voice = voice;
-              window.speechSynthesis.speak(digitsUtter);
-            }, 850);
-          };
-        }
-
-        window.speechSynthesis.speak(mainUtter);
-      }
-
-      // =========================================================================
-      // LÓGICA DEL BOMBO: INICIALIZAR, REMOVER, SACAR BOLA, AUTO Y PAUSA
+      // LÓGICA DEL BOMBO Y EXTRACCIÓN
       // =========================================================================
       function initPool() {
-        const nums = [];
-        for (let i = 1; i <= state.maxBall; i++) nums.push(i);
-        state.pool = shuffle(nums);
-        state.drawn = [];
-        state.drawsSinceMix = 0;
-        state.isMixing = false;
+        state.pool = [];
+        for (let i = 1; i <= state.maxBall; i++) {
+          state.pool.push(i);
+        }
+        shuffleArray(state.pool);
+        state.drawnBalls = [];
+        state.currentBall = null;
+        state.ballsSinceMix = 0;
       }
 
-      function mixDrum(durationMs = 5000, manualTrigger = false) {
-        if (state.isMixing || state.role === 'player') return Promise.resolve();
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+
+      function isGuestPlayer() {
+        return state.roomCode && state.roomRole === 'player';
+      }
+
+      function setStatusBadge(text, variant = 'ready') {
+        const styles = {
+          ready: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          auto: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          mixing: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
+          paused: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        };
+        el.statusBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${styles[variant] || styles.ready}`;
+        el.statusBadge.textContent = text;
+      }
+
+      function mixDrum(durationMs = 5000, onComplete = null, fromRemote = false) {
+        if (state.isMixing) return;
         state.isMixing = true;
-        state.drawsSinceMix = 0;
-        state.pool = shuffle(state.pool);
-
+        state.ballsSinceMix = 0;
         el.drumOuterRing.classList.add('drum-ring-spinning');
-        setStatus('Removiendo bombo...', 'mixing');
-        playDrumRattleSound(durationMs);
-        syncHostState({ isMixing: true, status: 'mixing' });
+        setStatusBadge('Removiendo bombo...', 'mixing');
+        shuffleArray(state.pool);
+        playDrumMixSound(durationMs);
 
-        if (manualTrigger) {
-          showToast('Removiendo las bolas del bombo...', 'info');
+        if (!fromRemote && state.roomCode && state.roomRole === 'host') {
+          syncRoomState({ lastMixTriggerId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}` });
         }
 
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            state.isMixing = false;
-            el.drumOuterRing.classList.remove('drum-ring-spinning');
-            if (state.pool.length === 0) {
-              setStatus('Finalizado', 'done');
-            } else if (state.autoRunning) {
-              setStatus(state.autoPaused ? 'En pausa' : 'Automático', state.autoPaused ? 'paused' : 'auto');
-            } else {
-              setStatus('Listo', 'ready');
-            }
-            syncHostState({ isMixing: false });
-            resolve();
-          }, durationMs);
-        });
+        setTimeout(() => {
+          state.isMixing = false;
+          el.drumOuterRing.classList.remove('drum-ring-spinning');
+          setStatusBadge(state.autoRunning ? 'Automático activo' : 'Listo', state.autoRunning ? 'auto' : 'ready');
+          if (typeof onComplete === 'function') onComplete();
+        }, durationMs);
       }
 
-      async function drawNextBall(fromAuto = false) {
-        if (state.role === 'player' || state.drawLocked || state.isMixing) return;
+      function drawNextBall() {
+        if (isGuestPlayer()) return;
+        if (state.isMixing) return;
         if (state.pool.length === 0) {
-          stopAuto();
-          setStatus('Todas las bolas han salido', 'done');
-          showToast('Ya han salido todas las bolas del bombo.', 'warning');
+          stopAutoMode();
+          showToast('¡Ya han salido todas las bolas del bombo!', 'warning');
           return;
         }
 
-        state.drawLocked = true;
         const ball = state.pool.pop();
-        state.drawn.push(ball);
-        state.drawsSinceMix += 1;
+        state.currentBall = ball;
+        state.drawnBalls.push(ball);
+        state.ballsSinceMix += 1;
 
-        // Auto-marcar cartones si está activado
-        if (state.autoMarkCards) {
-          state.cards.forEach((card) => {
-            if (card.rows.flat().includes(ball) && !card.marked.includes(ball)) {
-              card.marked.push(ball);
-            }
-          });
-        }
+        playBallPopSound();
+        speakBallNumber(ball);
 
-        renderAll();
+        // Animar bola actual
         el.currentBallDisplay.classList.remove('ball-pop');
         void el.currentBallDisplay.offsetWidth;
         el.currentBallDisplay.classList.add('ball-pop');
 
-        speakBallNumber(ball);
-        syncHostState();
+        autoMarkNumberOnCards(ball);
+        renderAll();
 
-        if (state.pool.length === 0) {
-          stopAuto();
-          setStatus('Partida completa', 'done');
-        }
-
-        setTimeout(() => {
-          state.drawLocked = false;
-        }, 350);
-
-        // Mezcla automática tras tirada manual si corresponde
-        if (!fromAuto && state.autoMixEvery > 0 && state.drawsSinceMix >= state.autoMixEvery && state.pool.length > 0) {
-          setTimeout(() => {
-            if (!state.isMixing && !state.autoRunning) {
-              mixDrum(4200, false);
-            }
-          }, 1600);
+        if (state.roomCode && state.roomRole === 'host') {
+          syncRoomState();
         }
       }
 
-      function scheduleNextAutoTick() {
-        if (!state.autoRunning || state.autoPaused) return;
-        clearTimeout(state.autoTimer);
+      function scheduleNextAutoStep() {
+        if (!state.autoRunning) return;
+        clearTimeout(state.autoTimerId);
 
-        state.autoTimer = setTimeout(async () => {
-          if (!state.autoRunning || state.autoPaused) return;
-          if (state.pool.length === 0) {
-            stopAuto();
-            return;
-          }
+        if (state.pool.length === 0) {
+          stopAutoMode();
+          showToast('Partida finalizada: no quedan bolas en el bombo.', 'info');
+          return;
+        }
 
-          if (state.autoMixEvery > 0 && state.drawsSinceMix >= state.autoMixEvery) {
-            await mixDrum(4800, false);
-            if (!state.autoRunning || state.autoPaused) return;
-          }
-
-          await drawNextBall(true);
-          if (state.autoRunning && !state.autoPaused && state.pool.length > 0) {
-            scheduleNextAutoTick();
+        state.autoTimerId = setTimeout(() => {
+          if (!state.autoRunning) return;
+          if (state.autoMixEvery > 0 && state.ballsSinceMix >= state.autoMixEvery) {
+            mixDrum(5000, () => {
+              if (!state.autoRunning) return;
+              drawNextBall();
+              scheduleNextAutoStep();
+            });
+          } else {
+            drawNextBall();
+            scheduleNextAutoStep();
           }
         }, state.autoIntervalSec * 1000);
       }
 
-      function startAuto() {
-        if (state.role === 'player') return;
+      function startAutoMode() {
+        if (isGuestPlayer()) return;
         if (state.pool.length === 0) {
-          showToast('Reinicia la partida para volver a jugar.', 'warning');
+          showToast('No quedan bolas. Reinicia la partida para empezar una nueva.', 'warning');
           return;
         }
         state.autoRunning = true;
-        state.autoPaused = false;
-        el.startAutoBtn.textContent = 'Detener Auto';
-        el.startAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-500 hover:bg-rose-400 text-white transition';
+        el.startAutoBtn.disabled = true;
+        el.startAutoBtn.classList.add('opacity-50');
         el.pauseAutoBtn.disabled = false;
-        el.pauseAutoBtn.textContent = 'Pausar';
-        el.pauseAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition';
-        setStatus('Automático', 'auto');
-        syncHostState({ status: 'auto' });
+        el.pauseAutoBtn.classList.remove('text-slate-400');
+        el.pauseAutoBtn.classList.add('bg-amber-400', 'text-slate-950');
+        setStatusBadge('Automático activo', 'auto');
 
-        drawNextBall(true);
-        scheduleNextAutoTick();
-      }
-
-      function togglePauseAuto() {
-        if (!state.autoRunning) return;
-        state.autoPaused = !state.autoPaused;
-        if (state.autoPaused) {
-          clearTimeout(state.autoTimer);
-          el.pauseAutoBtn.textContent = 'Reanudar';
-          el.pauseAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition';
-          setStatus('En pausa', 'paused');
-          syncHostState({ status: 'paused' });
-          showToast('Partida en pausa.', 'warning');
-        } else {
-          el.pauseAutoBtn.textContent = 'Pausar';
-          el.pauseAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition';
-          setStatus('Automático', 'auto');
-          syncHostState({ status: 'auto' });
-          showToast('Partida reanudada.', 'success');
-          scheduleNextAutoTick();
+        if (!state.isMixing) {
+          drawNextBall();
+          scheduleNextAutoStep();
         }
       }
 
-      function stopAuto() {
+      function stopAutoMode(silent = false) {
         state.autoRunning = false;
-        state.autoPaused = false;
-        clearTimeout(state.autoTimer);
-        el.startAutoBtn.textContent = 'Iniciar Auto';
-        el.startAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition';
+        clearTimeout(state.autoTimerId);
+        state.autoTimerId = null;
+        el.startAutoBtn.disabled = false;
+        el.startAutoBtn.classList.remove('opacity-50');
         el.pauseAutoBtn.disabled = true;
-        el.pauseAutoBtn.textContent = 'Pausar';
-        el.pauseAutoBtn.className = 'py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-slate-400 border border-slate-700 disabled:opacity-50 transition';
-      }
-
-      // =========================================================================
-      // AVISOS DE ¡BINGO! Y ¡LÍNEA! + COMPROBADOR RÁPIDO
-      // =========================================================================
-      function announceBingo() {
-        if (state.role === 'player' && state.roomCode && state.user && db) {
-          const ref = getRoomDocRef(state.roomCode);
-          updateDoc(ref, {
-            bingoAlert: {
-              by: state.playerName || 'Un jugador',
-              at: Date.now(),
-            },
-          })
-            .then(() => showToast('¡Aviso de Bingo enviado al anfitrión!', 'warning'))
-            .catch(() => showToast('No se pudo enviar el aviso de Bingo.', 'error'));
-          return;
-        }
-
-        if (state.autoRunning && !state.autoPaused) {
-          togglePauseAuto();
-        }
-        setStatus('¡Bingo cantado!', 'done');
-        showToast('¡Han cantado Bingo! Partida en pausa para comprobar.', 'warning');
-        speakPhrase('Han cantado Bingo', Math.max(0.85, state.voiceRate * 0.95));
-
-        if (state.role === 'host') {
-          const now = Date.now();
-          state.lastHandledBingoAt = now;
-          syncHostState({
-            status: 'paused',
-            bingoAlert: { by: state.playerName || 'Anfitrión', at: now },
-          });
+        el.pauseAutoBtn.classList.remove('bg-amber-400', 'text-slate-950');
+        el.pauseAutoBtn.classList.add('text-slate-400');
+        if (!state.isMixing) {
+          setStatusBadge(silent ? 'Listo' : 'Pausado', silent ? 'ready' : 'paused');
         }
       }
 
-      function announceLine() {
-        if (!state.playWithLine) return;
-
-        if (state.role === 'player' && state.roomCode && state.user && db) {
-          const ref = getRoomDocRef(state.roomCode);
-          updateDoc(ref, {
-            lineAlert: {
-              by: state.playerName || 'Un jugador',
-              at: Date.now(),
-            },
-          })
-            .then(() => showToast('¡Aviso de Línea enviado al anfitrión!', 'success'))
-            .catch(() => showToast('No se pudo enviar el aviso de Línea.', 'error'));
-          return;
-        }
-
-        if (state.autoRunning && !state.autoPaused) {
-          togglePauseAuto();
-        }
-        setStatus('¡Línea cantada!', 'paused');
-        showToast('¡Han cantado Línea! Partida en pausa para comprobar.', 'success');
-        speakPhrase('Han cantado Línea', Math.max(0.85, state.voiceRate * 0.95));
-
-        if (state.role === 'host') {
-          const now = Date.now();
-          state.lastHandledLineAt = now;
-          syncHostState({
-            status: 'paused',
-            lineAlert: { by: state.playerName || 'Anfitrión', at: now },
-          });
-        }
-      }
-
-      function runCardVerifier() {
-        const raw = el.verifierInput.value || '';
-        const matches = raw.match(/\d+/g);
-        if (!matches || matches.length === 0) {
-          el.verifierSummary.classList.add('hidden');
-          el.verifierChips.innerHTML = '';
-          return;
-        }
-
-        const uniqueNums = Array.from(
-          new Set(matches.map((m) => parseInt(m, 10)).filter((n) => n >= 1 && n <= state.maxBall))
-        );
-        if (uniqueNums.length === 0) {
-          el.verifierSummary.classList.add('hidden');
-          el.verifierChips.innerHTML = '';
-          return;
-        }
-
-        const drawnSet = new Set(state.drawn);
-        const hits = uniqueNums.filter((n) => drawnSet.has(n));
-        const missing = uniqueNums.filter((n) => !drawnSet.has(n));
-
-        el.verifierSummary.classList.remove('hidden');
-        if (missing.length === 0) {
-          el.verifierSummary.className = 'rounded-2xl p-3.5 border text-sm font-bold bg-emerald-500/15 text-emerald-200 border-emerald-500/40';
-          el.verifierSummary.textContent = `¡VÁLIDO! Todos los números comprobados (${hits.length}) ya han salido.`;
-        } else {
-          el.verifierSummary.className = 'rounded-2xl p-3.5 border text-sm font-bold bg-rose-500/15 text-rose-200 border-rose-500/40';
-          el.verifierSummary.textContent = `Faltan ${missing.length} de ${uniqueNums.length} números por salir.`;
-        }
-
-        el.verifierChips.innerHTML = uniqueNums
-          .map((n) => {
-            const ok = drawnSet.has(n);
-            const cls = ok
-              ? 'bg-emerald-400/20 text-emerald-200 border-emerald-400/50'
-              : 'bg-rose-500/20 text-rose-200 border-rose-500/50';
-            return `<span class="px-3 py-1.5 rounded-xl border text-xs font-black ${cls}">${n} ${ok ? '✓' : '✕'}</span>`;
-          })
-          .join('');
-      }
-
-      // =========================================================================
-      // CARTONES VIRTUALES, FÍSICOS Y BIBLIOTECA GUARDADA
-      // =========================================================================
-      const CARD_THEMES = [
-        { key: 'blue',   name: 'Azul',    primary: '#0284c7', fill: '#0ea5e9', soft: '#e0f2fe', dauber: 'rgba(2, 132, 199, 0.34)' },
-        { key: 'pink',   name: 'Magenta', primary: '#db2777', fill: '#ec4899', soft: '#fce7f3', dauber: 'rgba(219, 39, 119, 0.34)' },
-        { key: 'green',  name: 'Verde',   primary: '#15803d', fill: '#16a34a', soft: '#dcfce7', dauber: 'rgba(22, 163, 74, 0.34)' },
-        { key: 'orange', name: 'Naranja', primary: '#ea580c', fill: '#f97316', soft: '#ffedd5', dauber: 'rgba(234, 88, 12, 0.34)' },
-        { key: 'purple', name: 'Morado',  primary: '#7e22ce', fill: '#9333ea', soft: '#f3e8ff', dauber: 'rgba(147, 51, 234, 0.34)' },
-        { key: 'amber',  name: 'Amarillo',primary: '#ca8a04', fill: '#eab308', soft: '#fef9c3', dauber: 'rgba(202, 138, 4, 0.36)' },
-      ];
-
-      function getCardTheme(themeKey) {
-        return CARD_THEMES.find((t) => t.key === themeKey) || CARD_THEMES[0];
-      }
-
-      function nextCardThemeKey(index = state.cards.length) {
-        return CARD_THEMES[index % CARD_THEMES.length].key;
-      }
-
-      function generateCardSerial() {
-        return String(100000 + Math.floor(Math.random() * 899999));
-      }
-
-      // Genera un cartón clásico de 90 bolas (3 filas × 5 números en 9 columnas por decenas)
-      function generateClassic90Rows() {
-        // 1. Repartir 15 números en las 9 columnas (cada columna tiene entre 1 y 3 números)
-        const colCounts = new Array(9).fill(1);
-        let remaining = 15 - 9;
-        while (remaining > 0) {
-          const c = Math.floor(Math.random() * 9);
-          if (colCounts[c] < 3) {
-            colCounts[c] += 1;
-            remaining -= 1;
+      function resetGame(fromRemote = false) {
+        stopAutoMode(true);
+        initPool();
+        // Limpiar marcados en los cartones actuales
+        state.cards.forEach((card) => {
+          card.marked = [];
+          card.announcedLine = false;
+          card.announcedBingo = false;
+        });
+        renderAll();
+        if (!fromRemote) {
+          showToast('Bombo reiniciado. ¡Nueva partida lista!', 'info');
+          if (state.roomCode && state.roomRole === 'host') {
+            syncRoomState({ lastClaim: null });
           }
         }
+      }
 
-        // 2. Elegir los números de cada decena y ordenarlos de menor a mayor
-        const colNumbers = colCounts.map((count, col) => {
-          const min = col === 0 ? 1 : col * 10;
-          const max = col === 8 ? 90 : col * 10 + 9;
-          const nums = [];
-          for (let n = min; n <= max; n++) nums.push(n);
-          return shuffle(nums).slice(0, count).sort((a, b) => a - b);
-        });
+      function triggerClaim(type) {
+        if (type === 'line' && !state.playWithLine) return;
+        stopAutoMode(false);
+        const callerName = (state.playerName || (state.roomRole === 'host' ? 'Anfitrión' : 'Un jugador')).trim();
+        const label = type === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
 
-        // 3. Asignar cada columna a filas asegurando exactamente 5 números por fila
-        const grid = Array.from({ length: 3 }, () => new Array(9).fill(null));
-        const rowTotals = [0, 0, 0];
+        playFanfareSound(type === 'bingo');
+        showToast(`${label} cantado por ${callerName}. Juego en pausa para comprobar.`, 'warning', 6000);
+        speakText(type === 'bingo' ? `¡Atención! ${callerName} ha cantado bingo.` : `¡Atención! ${callerName} ha cantado línea.`);
 
-        // Primero columnas con 3 números (ocupan las 3 filas)
-        for (let c = 0; c < 9; c++) {
-          if (colCounts[c] === 3) {
-            for (let r = 0; r < 3; r++) {
-              grid[r][c] = colNumbers[c][r];
-              rowTotals[r] += 1;
+        if (state.roomCode && state.db) {
+          const claimId = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          state.lastClaimId = claimId;
+          const roomRef = doc(state.db, 'artifacts', activeAppId, 'public', 'data', 'bingoRooms', state.roomCode);
+          updateDoc(roomRef, {
+            lastClaim: { id: claimId, type, by: callerName, at: Date.now() },
+          }).catch((e) => console.warn('Error enviando aviso:', e));
+        }
+      }
+
+      // =========================================================================
+      // GENERADOR Y GESTIÓN DE CARTONES REALISTAS
+      // =========================================================================
+      function generateSerialNumber() {
+        return String(Math.floor(100000 + Math.random() * 899999));
+      }
+
+      function getColumnIndexFor90(num) {
+        if (num <= 9) return 0;
+        if (num >= 80) return 8;
+        return Math.floor(num / 10);
+      }
+
+      function generateAuthentic90CardGrid() {
+        // Genera una cuadrícula oficial de 3x9 con 5 números por fila y 15 números sin repetir
+        for (let attempt = 0; attempt < 60; attempt++) {
+          const colCounts = new Array(9).fill(1);
+          let remaining = 15 - 9;
+          while (remaining > 0) {
+            const c = Math.floor(Math.random() * 9);
+            if (colCounts[c] < 3) {
+              colCounts[c]++;
+              remaining--;
             }
           }
-        }
 
-        // Luego columnas con 2 números (priorizando las filas menos llenas)
-        for (let c = 0; c < 9; c++) {
-          if (colCounts[c] === 2) {
-            const candidateRows = [0, 1, 2].sort((a, b) => rowTotals[a] - rowTotals[b] || Math.random() - 0.5);
-            const chosen = candidateRows.slice(0, 2).sort((a, b) => a - b);
-            chosen.forEach((r, idx) => {
-              grid[r][c] = colNumbers[c][idx];
-              rowTotals[r] += 1;
+          const grid = Array.from({ length: 3 }, () => new Array(9).fill(null));
+          const rowCounts = [0, 0, 0];
+          const colsOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => colCounts[b] - colCounts[a]);
+          let ok = true;
+
+          for (const c of colsOrder) {
+            const minVal = c === 0 ? 1 : c * 10;
+            const maxVal = c === 8 ? 90 : c * 10 + 9;
+            const nums = [];
+            for (let n = minVal; n <= maxVal; n++) nums.push(n);
+            shuffleArray(nums);
+            const chosen = nums.slice(0, colCounts[c]).sort((a, b) => a - b);
+
+            const availableRows = [0, 1, 2].filter((r) => rowCounts[r] < 5);
+            if (availableRows.length < colCounts[c]) {
+              ok = false;
+              break;
+            }
+            // Priorizar filas con menos números para cuadrar exactamente 5 por fila
+            availableRows.sort((a, b) => (rowCounts[a] - rowCounts[b]) || (Math.random() - 0.5));
+            const targetRows = availableRows.slice(0, colCounts[c]).sort((a, b) => a - b);
+
+            targetRows.forEach((r, idx) => {
+              grid[r][c] = chosen[idx];
+              rowCounts[r]++;
             });
           }
-        }
 
-        // Finalmente columnas con 1 número (completando hasta 5 por fila)
-        for (let c = 0; c < 9; c++) {
-          if (colCounts[c] === 1) {
-            const candidateRows = [0, 1, 2].filter((r) => rowTotals[r] < 5);
-            const chosenRow = candidateRows[Math.floor(Math.random() * candidateRows.length)];
-            grid[chosenRow][c] = colNumbers[c][0];
-            rowTotals[chosenRow] += 1;
+          if (ok && rowCounts.every((rc) => rc === 5)) {
+            return grid;
           }
         }
 
-        return grid.map((row) => row.filter((n) => n !== null));
+        // Respaldo seguro
+        const nums = Array.from({ length: 90 }, (_, i) => i + 1);
+        shuffleArray(nums);
+        const picked = nums.slice(0, 15).sort((a, b) => a - b);
+        return buildRowsFromFlatNumbers(picked, 3, 5, 90);
       }
 
-      // Convierte las filas de números en una cuadrícula de 9 columnas (con huecos null) si encaja en el formato de 90 bolas
-      function buildCardDisplayGrid(card) {
-        if (state.maxBall === 90 && card.rows.length > 0 && card.rows.every((r) => r.length <= 9)) {
-          const grid = [];
-          let fitsIn9Cols = true;
-
-          for (const row of card.rows) {
-            const cols = new Array(9).fill(null);
-            for (const num of row) {
-              const colIdx = Math.min(8, Math.max(0, num === 90 ? 8 : Math.floor(num / 10)));
-              if (cols[colIdx] !== null) {
-                fitsIn9Cols = false;
-                break;
-              }
-              cols[colIdx] = num;
-            }
-            if (!fitsIn9Cols) break;
-            grid.push(cols);
-          }
-
-          if (fitsIn9Cols) return { grid, colCount: 9 };
+      function buildRowsFromFlatNumbers(numbers, rows, perRow, maxBall) {
+        const result = [];
+        for (let r = 0; r < rows; r++) {
+          const slice = numbers.slice(r * perRow, (r + 1) * perRow).sort((a, b) => a - b);
+          result.push(slice);
         }
+        return result;
+      }
 
-        const maxCols = Math.max(...card.rows.map((r) => r.length), 1);
-        const fallbackGrid = card.rows.map((r) => {
-          const padded = [...r];
-          while (padded.length < maxCols) padded.push(null);
-          return padded;
+      function mapRowTo9Columns(rowNumbers) {
+        const cols = new Array(9).fill(null);
+        const overflow = [];
+        rowNumbers.forEach((n) => {
+          const idx = getColumnIndexFor90(n);
+          if (cols[idx] === null) {
+            cols[idx] = n;
+          } else {
+            overflow.push(n);
+          }
         });
-        return { grid: fallbackGrid, colCount: maxCols };
+        overflow.forEach((n) => {
+          const emptyIdx = cols.findIndex((v) => v === null);
+          if (emptyIdx !== -1) cols[emptyIdx] = n;
+        });
+        return cols;
       }
 
-      function generateVirtualCard(index) {
-        let rows;
-        if (state.maxBall === 90 && state.cardRows === 3 && state.cardPerRow === 5) {
-          rows = generateClassic90Rows();
+      function generateVirtualCard(indexNumber = null) {
+        const idx = indexNumber || state.cards.length + 1;
+        const theme = CARD_THEMES[(idx - 1) % CARD_THEMES.length].id;
+        const isClassic90 = state.maxBall === 90 && state.cardRows === 3 && state.cardPerRow === 5;
+        let grid;
+        if (isClassic90) {
+          grid = generateAuthentic90CardGrid();
         } else {
-          const totalNeeded = state.cardRows * state.cardPerRow;
-          const pool = [];
-          for (let i = 1; i <= state.maxBall; i++) pool.push(i);
-          const picked = shuffle(pool).slice(0, Math.min(totalNeeded, state.maxBall)).sort((a, b) => a - b);
-
-          rows = Array.from({ length: state.cardRows }, () => []);
-          picked.forEach((num, idx) => {
-            rows[idx % state.cardRows].push(num);
-          });
-          rows.forEach((r) => r.sort((a, b) => a - b));
+          const total = Math.min(state.maxBall, state.cardRows * state.cardPerRow);
+          const pool = Array.from({ length: state.maxBall }, (_, i) => i + 1);
+          shuffleArray(pool);
+          const chosen = pool.slice(0, total);
+          grid = buildRowsFromFlatNumbers(chosen, state.cardRows, state.cardPerRow, state.maxBall);
         }
 
-        const flatNums = rows.flat();
-        const marked = state.autoMarkCards
-          ? flatNums.filter((n) => state.drawn.includes(n))
-          : [];
-
-        return {
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          label: `Cartón Virtual #${index}`,
+        const card = {
+          id: `card_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: `Cartón Virtual #${idx}`,
           type: 'virtual',
-          theme: nextCardThemeKey(index - 1),
-          serial: generateCardSerial(),
-          rows,
-          marked,
+          theme,
+          serial: generateSerialNumber(),
+          is9Col: isClassic90,
+          grid,
+          marked: [],
+          announcedLine: false,
+          announcedBingo: false,
         };
+
+        if (state.autoMarkCards) {
+          const drawnSet = new Set(state.drawnBalls);
+          getCardNumbers(card).forEach((n) => {
+            if (drawnSet.has(n)) card.marked.push(n);
+          });
+        }
+        return card;
       }
 
-      function buildPhysicalModalInputs() {
-        el.physicalModalSubtitle.textContent = `Introduce los números de tu cartón (${state.cardRows} filas × ${state.cardPerRow} números, rango 1–${state.maxBall})`;
-        el.physicalRowsContainer.innerHTML = '';
-
-        for (let r = 0; r < state.cardRows; r++) {
-          const rowDiv = document.createElement('div');
-          rowDiv.className = 'bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-2';
-          let inputsHtml = '';
-          for (let c = 0; c < state.cardPerRow; c++) {
-            inputsHtml += `<input type="number" min="1" max="${state.maxBall}" data-row="${r}" data-col="${c}" placeholder="#" class="phys-num-input w-full py-2 px-1 text-center rounded-xl bg-slate-900 border border-slate-700 text-sm font-extrabold text-white focus:outline-none focus:border-sky-400" />`;
-          }
-          rowDiv.innerHTML = `
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Fila ${r + 1}</div>
-            <div class="grid gap-2" style="grid-template-columns: repeat(${state.cardPerRow}, minmax(0, 1fr));">
-              ${inputsHtml}
-            </div>
-          `;
-          el.physicalRowsContainer.appendChild(rowDiv);
-        }
-      }
-
-      function savePhysicalCardFromModal() {
-        const inputs = Array.from(el.physicalRowsContainer.querySelectorAll('.phys-num-input'));
-        const rows = Array.from({ length: state.cardRows }, () => []);
-        const seen = new Set();
-
-        for (const inp of inputs) {
-          const val = parseInt(inp.value, 10);
-          const r = parseInt(inp.dataset.row, 10);
-          if (isNaN(val) || val < 1 || val > state.maxBall) {
-            showToast(`Todos los números deben estar entre 1 y ${state.maxBall}.`, 'error');
-            inp.focus();
-            return;
-          }
-          if (seen.has(val)) {
-            showToast(`El número ${val} está repetido en el cartón.`, 'error');
-            inp.focus();
-            return;
-          }
-          seen.add(val);
-          rows[r].push(val);
-        }
-
-        rows.forEach((r) => r.sort((a, b) => a - b));
-        const label = el.physicalLabelInput.value.trim() || `Cartón Físico #${state.cards.length + 1}`;
-        const marked = state.autoMarkCards
-          ? rows.flat().filter((n) => state.drawn.includes(n))
-          : [];
-
-        state.cards.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          label,
-          type: 'physical',
-          theme: nextCardThemeKey(state.cards.length),
-          serial: generateCardSerial(),
-          rows,
-          marked,
+      function getCardNumbers(card) {
+        const nums = [];
+        card.grid.forEach((row) => {
+          row.forEach((cell) => {
+            if (typeof cell === 'number') nums.push(cell);
+          });
         });
-
-        if (el.savePhysicalToLibraryToggle && el.savePhysicalToLibraryToggle.checked) {
-          saveCardToLibrary(label, rows, state.maxBall);
-        }
-
-        el.physicalModal.classList.add('hidden');
-        el.physicalLabelInput.value = '';
-        renderAll();
-        showToast('Cartón físico añadido a tu partida.', 'success');
+        return nums;
       }
 
-      // Persistencia local de respaldo para la biblioteca de cartones
+      function autoMarkNumberOnCards(num) {
+        if (!state.autoMarkCards) return;
+        state.cards.forEach((card) => {
+          const allNums = getCardNumbers(card);
+          if (allNums.includes(num) && !card.marked.includes(num)) {
+            card.marked.push(num);
+            checkCardWinStatus(card);
+          }
+        });
+      }
+
+      function checkCardWinStatus(card) {
+        const markedSet = new Set(card.marked);
+        const allNums = getCardNumbers(card);
+        const hasBingo = allNums.length > 0 && allNums.every((n) => markedSet.has(n));
+        if (hasBingo && !card.announcedBingo) {
+          card.announcedBingo = true;
+          playFanfareSound(true);
+          showToast(`🎉 ¡BINGO en "${card.label}"!`, 'success', 5500);
+          return;
+        }
+
+        if (state.playWithLine && !card.announcedLine) {
+          const hasLine = card.grid.some((row) => {
+            const rowNums = row.filter((v) => typeof v === 'number');
+            return rowNums.length > 0 && rowNums.every((n) => markedSet.has(n));
+          });
+          if (hasLine) {
+            card.announcedLine = true;
+            playFanfareSound(false);
+            showToast(`✨ ¡LÍNEA en "${card.label}"!`, 'success', 4500);
+          }
+        }
+      }
+
+      function toggleCardNumberMark(cardId, num) {
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!card) return;
+        const idx = card.marked.indexOf(num);
+        if (idx >= 0) {
+          card.marked.splice(idx, 1);
+        } else {
+          card.marked.push(num);
+          checkCardWinStatus(card);
+        }
+        renderCards();
+      }
+
+      function cycleCardTheme(cardId) {
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!card) return;
+        const curIdx = CARD_THEMES.findIndex((t) => t.id === card.theme);
+        card.theme = CARD_THEMES[(curIdx + 1) % CARD_THEMES.length].id;
+        renderCards();
+      }
+
+      function removeCard(cardId) {
+        state.cards = state.cards.filter((c) => c.id !== cardId);
+        renderCards();
+      }
+
+      // =========================================================================
+      // BIBLIOTECA DE CARTONES FÍSICOS GUARDADOS (LOCAL + FIRESTORE)
+      // =========================================================================
+      const LOCAL_SAVED_KEY = 'bingolivo_saved_cards_v1';
+
       function loadLocalSavedCards() {
         try {
-          const raw = localStorage.getItem('bingo_club_saved_cards_v1');
+          const raw = localStorage.getItem(LOCAL_SAVED_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              state.savedCards = parsed;
-              renderSavedCards();
-            }
+            if (Array.isArray(parsed)) state.savedCards = parsed;
           }
-        } catch (err) {
-          console.warn('No se pudo leer localStorage:', err);
-        }
+        } catch (_) {}
       }
 
       function persistLocalSavedCards() {
         try {
-          localStorage.setItem('bingo_club_saved_cards_v1', JSON.stringify(state.savedCards));
-        } catch (err) {
-          console.warn('No se pudo guardar en localStorage:', err);
-        }
+          localStorage.setItem(LOCAL_SAVED_KEY, JSON.stringify(state.savedCards));
+        } catch (_) {}
       }
 
-      // =========================================================================
-      // MULTIJUGADOR EN TIEMPO REAL + BIBLIOTECA EN FIRESTORE
-      // =========================================================================
-      function getRoomDocRef(code) {
-        return doc(db, 'artifacts', appId, 'public', 'data', 'bingoRooms', code);
-      }
-
-      function getSavedCardsColRef() {
-        return collection(db, 'artifacts', appId, 'users', state.user.uid, 'savedCards');
-      }
-
-      async function initMultiplayerService() {
-        loadLocalSavedCards();
-        try {
-          const hasPreviewConfig = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
-          const config = hasPreviewConfig ? JSON.parse(__firebase_config) : customFirebaseConfig;
-
-          if (!config) {
-            el.roomConnectionStatus.textContent = 'Modo local activo (sin servidor Firebase configurado).';
-            el.roomConnectionStatus.className = 'text-xs font-semibold text-amber-300';
-            return;
-          }
-
-          fbApp = initializeApp(config);
-          auth = getAuth(fbApp);
-          db = getFirestore(fbApp);
-
-          let cred;
-          if (hasPreviewConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            cred = await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            cred = await signInAnonymously(auth);
-          }
-
-          state.user = cred.user;
-          state.cloudReady = true;
-          el.displayUserId.textContent = state.user.uid;
-          el.roomConnectionStatus.textContent = 'Conectado al servicio en tiempo real.';
-          el.roomConnectionStatus.className = 'text-xs font-semibold text-emerald-300';
-          el.savedCardsSubtitle.textContent = 'Tus cartones físicos habituales se sincronizan en este dispositivo y en la nube.';
-
-          subscribeSavedCards();
-
-          // Detectar si llegó desde un código QR o enlace con ?room=CODIGO
-          const params = new URLSearchParams(window.location.search);
-          const urlRoom = (params.get('room') || params.get('sala') || '').trim().toUpperCase();
-          if (urlRoom && urlRoom.length >= 4) {
-            const cleanCode = urlRoom.slice(0, 6);
-            el.joinRoomCodeInput.value = cleanCode;
-            el.joinRoomCodeInput.readOnly = true;
-            el.lockedRoomCodeValue.textContent = cleanCode;
-            el.lockedRoomCodeBanner.classList.remove('hidden');
-            el.joinCodeInputWrapper.classList.add('hidden');
-            el.qrInviteBadge.classList.remove('hidden');
-            el.createRoomSection.classList.add('hidden');
-            el.showCreateRoomFallbackBtn.classList.remove('hidden');
-
-            // Destacar claramente el único campo editable: el nombre del jugador
-            el.playerNameLabel.textContent = 'Escribe aquí tu nombre para entrar';
-            el.playerNameLabel.className = 'block text-sm font-black text-sky-300 mb-2';
-            el.playerNameWrapper.className = 'p-3.5 rounded-2xl bg-sky-500/15 border-2 border-sky-400 shadow-lg shadow-sky-500/20 transition-all';
-            el.playerNameInput.className = 'w-full px-4 py-3.5 rounded-xl bg-white text-slate-950 placeholder-slate-400 border-2 border-sky-400 text-lg font-extrabold shadow-md focus:outline-none focus:ring-4 focus:ring-sky-400/40 transition';
-
-            el.roomModal.classList.remove('hidden');
-            setTimeout(() => el.playerNameInput.focus(), 120);
-            showToast(`Sala ${cleanCode} vinculada. Escribe tu nombre y pulsa Unirse.`, 'info');
-          }
-        } catch (err) {
-          console.error('Error iniciando Firebase:', err);
-          const code = err?.code || err?.message || 'desconocido';
-          let hint = '';
-          if (String(code).includes('permission-denied-on-the-service') || String(code).includes('referer') || String(code).includes('blocked')) {
-            hint = ' — Revisa en Google Cloud (Credenciales → Browser key) que no haya restricciones de API o sitio web bloqueando Authentication.';
-          } else if (String(code).includes('operation-not-allowed') || String(code).includes('configuration-not-found')) {
-            hint = ' — Activa "Anónimo" en Firebase Authentication.';
-          }
-          el.roomConnectionStatus.textContent = `Error Firebase (${code})${hint}`;
-          el.roomConnectionStatus.className = 'text-xs font-semibold text-rose-300';
-        }
-      }
-
-      function subscribeSavedCards() {
-        if (!state.cloudReady || !state.user || !db) return;
-        if (state.savedCardsUnsubscribe) state.savedCardsUnsubscribe();
-
-        state.savedCardsUnsubscribe = onSnapshot(
-          getSavedCardsColRef(),
-          (snapshot) => {
-            const cloudCards = [];
-            snapshot.forEach((docSnap) => {
-              const data = docSnap.data();
-              let rows = data.rows;
-              if (typeof rows === 'string') {
-                try { rows = JSON.parse(rows); } catch { rows = []; }
-              }
-              if (Array.isArray(rows) && rows.length > 0) {
-                cloudCards.push({
-                  id: docSnap.id,
-                  label: data.label || 'Cartón guardado',
-                  maxBall: data.maxBall || 90,
-                  theme: data.theme || 'blue',
-                  rows,
-                  createdAt: data.createdAt || 0,
-                  source: 'cloud',
-                });
-              }
-            });
-            cloudCards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (cloudCards.length > 0 || state.savedCards.every((c) => c.source === 'cloud')) {
-              state.savedCards = cloudCards;
-              persistLocalSavedCards();
-              renderSavedCards();
-            }
-          },
-          (err) => {
-            console.warn('No se pudo sincronizar biblioteca en la nube:', err);
-          }
-        );
-      }
-
-      async function saveCardToLibrary(label, rows, maxBall = 90, theme = 'blue') {
-        const cleanCard = {
-          id: 'local-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-          label,
-          maxBall,
-          theme,
-          rows,
+      async function saveCardToLibrary(cardObj) {
+        const entry = {
+          id: `saved_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: cardObj.label,
+          theme: cardObj.theme || 'sky',
+          serial: cardObj.serial || generateSerialNumber(),
+          is9Col: Boolean(cardObj.is9Col),
+          rowsData: cardObj.grid.map((row) => row.filter((v) => typeof v === 'number')),
+          maxBall: state.maxBall,
           createdAt: Date.now(),
-          source: 'local',
         };
 
-        if (state.cloudReady && state.user && db) {
+        state.savedCards.unshift(entry);
+        persistLocalSavedCards();
+        renderSavedCards();
+
+        if (state.firebaseReady && state.db && state.userId) {
           try {
-            await addDoc(getSavedCardsColRef(), {
-              label,
-              maxBall,
-              theme,
-              rows: JSON.stringify(rows),
-              createdAt: Date.now(),
+            const colRef = collection(state.db, 'artifacts', activeAppId, 'users', state.userId, 'savedCards');
+            await addDoc(colRef, {
+              label: entry.label,
+              theme: entry.theme,
+              serial: entry.serial,
+              is9Col: entry.is9Col,
+              rowsJson: JSON.stringify(entry.rowsData),
+              maxBall: entry.maxBall,
+              createdAt: entry.createdAt,
             });
-            showToast(`"${label}" guardado en tu biblioteca.`, 'success');
-            return;
           } catch (err) {
-            console.warn('Guardado en nube fallido, usando respaldo local:', err);
+            console.warn('Guardado solo en local:', err);
           }
         }
-
-        state.savedCards.unshift(cleanCard);
-        persistLocalSavedCards();
-        renderSavedCards();
-        showToast(`"${label}" guardado en tu dispositivo.`, 'success');
+        showToast(`"${entry.label}" guardado en tu biblioteca`, 'success');
       }
 
-      async function deleteSavedCard(cardId) {
-        const target = state.savedCards.find((c) => c.id === cardId);
-        if (!target) return;
+      async function deleteSavedCard(savedId, cloudDocId = null) {
+        state.savedCards = state.savedCards.filter((c) => c.id !== savedId && c.cloudDocId !== cloudDocId);
+        persistLocalSavedCards();
+        renderSavedCards();
 
-        if (target.source === 'cloud' && state.cloudReady && state.user && db) {
+        if (cloudDocId && state.firebaseReady && state.db && state.userId) {
           try {
-            await deleteDoc(doc(db, 'artifacts', appId, 'users', state.user.uid, 'savedCards', cardId));
-            showToast('Cartón eliminado de tu biblioteca.', 'info');
-            return;
-          } catch (err) {
-            console.warn('Error borrando de nube:', err);
-          }
+            await deleteDoc(doc(state.db, 'artifacts', activeAppId, 'users', state.userId, 'savedCards', cloudDocId));
+          } catch (_) {}
         }
-
-        state.savedCards = state.savedCards.filter((c) => c.id !== cardId);
-        persistLocalSavedCards();
-        renderSavedCards();
-        showToast('Cartón eliminado de tu biblioteca.', 'info');
+        showToast('Cartón eliminado de la biblioteca', 'info');
       }
 
-      function loadSavedCardIntoGame(savedCard) {
-        const flatNums = savedCard.rows.flat();
-        const marked = state.autoMarkCards
-          ? flatNums.filter((n) => state.drawn.includes(n))
-          : [];
+      function loadSavedCardIntoRound(savedCard) {
+        const isClassic90 = (savedCard.maxBall || 90) === 90 && savedCard.rowsData.every((r) => r.length <= 9);
+        const grid = isClassic90
+          ? savedCard.rowsData.map((r) => mapRowTo9Columns(r))
+          : savedCard.rowsData.map((r) => [...r]);
 
-        state.cards.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        const card = {
+          id: `card_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           label: savedCard.label,
           type: 'physical',
-          theme: savedCard.theme || nextCardThemeKey(state.cards.length),
-          serial: generateCardSerial(),
-          rows: savedCard.rows.map((r) => [...r]),
-          marked,
-        });
+          theme: savedCard.theme || 'sky',
+          serial: savedCard.serial || generateSerialNumber(),
+          is9Col: isClassic90,
+          grid,
+          marked: [],
+          announcedLine: false,
+          announcedBingo: false,
+        };
 
-        renderAll();
-        showToast(`"${savedCard.label}" cargado en la ronda actual.`, 'success');
+        if (state.autoMarkCards) {
+          const drawnSet = new Set(state.drawnBalls);
+          getCardNumbers(card).forEach((n) => {
+            if (drawnSet.has(n)) card.marked.push(n);
+          });
+        }
+
+        state.cards.push(card);
+        renderCards();
+        showToast(`Cartón "${card.label}" cargado en la ronda`, 'success');
+      }
+
+      // =========================================================================
+      // RENDERIZADO DE LA INTERFAZ
+      // =========================================================================
+      function renderAll() {
+        renderDrumSection();
+        renderBoard();
+        renderCards();
+        renderSavedCards();
+        updateLineButtonsVisibility();
+      }
+
+      function updateLineButtonsVisibility() {
+        const showLine = Boolean(state.playWithLine);
+        el.callLineBtn.classList.toggle('hidden', !showLine);
+        el.playerCallLineBtn.classList.toggle('hidden', !showLine);
+        el.cardsCallLineBtn.classList.toggle('hidden', !showLine);
+        el.activeCardFormatText.textContent = `${state.cardRows} filas × ${state.cardPerRow} números (1–${state.maxBall}) · ${showLine ? 'Con Línea y Bingo' : 'Solo Bingo'}`;
+      }
+
+      function renderDrumSection() {
+        const drawnCount = state.drawnBalls.length;
+        const remaining = Math.max(0, state.maxBall - drawnCount);
+        el.drumCounterText.textContent = `${drawnCount} extraídas · ${remaining} restantes`;
+        el.tabPanelCount.textContent = `(${drawnCount}/${state.maxBall})`;
+        el.currentBallNumber.textContent = state.currentBall != null ? state.currentBall : '--';
+
+        const recent = state.drawnBalls.slice(-6).reverse();
+        if (recent.length === 0) {
+          el.recentBallsContainer.innerHTML = '<span class="text-xs text-slate-500">Aún no ha salido ninguna bola</span>';
+        } else {
+          el.recentBallsContainer.innerHTML = recent.map((num, idx) => {
+            const isLatest = idx === 0;
+            const cls = isLatest
+              ? 'w-10 h-10 rounded-full bg-amber-400 text-slate-950 font-black text-base shadow-md shadow-amber-500/30 ring-2 ring-white/80 flex items-center justify-center'
+              : 'w-9 h-9 rounded-full bg-slate-800 text-slate-100 border border-slate-700 font-extrabold text-sm flex items-center justify-center';
+            return `<span class="${cls}">${num}</span>`;
+          }).join('');
+        }
+      }
+
+      function renderBoard() {
+        const drawnSet = new Set(state.drawnBalls);
+        const drawnCount = drawnSet.size;
+        const remaining = Math.max(0, state.maxBall - drawnCount);
+        el.panelStatsText.textContent = `${drawnCount} han salido · ${remaining} faltan por salir`;
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 1; i <= state.maxBall; i++) {
+          const isLatest = state.currentBall === i;
+          const isDrawn = drawnSet.has(i);
+          const cell = document.createElement('div');
+          let cls = 'aspect-square rounded-2xl flex items-center justify-center text-lg sm:text-xl font-black transition-all select-none border ';
+          if (isLatest) {
+            cls += 'bg-amber-400 text-slate-950 border-white scale-105 board-cell-latest z-10';
+          } else if (isDrawn) {
+            cls += 'bg-emerald-500/25 text-emerald-100 border-emerald-400/60 shadow-inner';
+          } else {
+            cls += 'bg-slate-950/80 text-slate-600 border-slate-800/80';
+          }
+          cell.className = cls;
+          cell.textContent = i;
+          fragment.appendChild(cell);
+        }
+        el.boardGrid.innerHTML = '';
+        el.boardGrid.appendChild(fragment);
+      }
+
+      function renderCards() {
+        el.tabCardsCount.textContent = `(${state.cards.length})`;
+
+        if (state.cards.length === 0) {
+          el.cardsContainer.innerHTML = `
+            <div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-800 rounded-2xl">
+              Todavía no tienes cartones activos. Genera un <strong>cartón virtual</strong> o transcribe tu <strong>cartón físico</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const drawnSet = new Set(state.drawnBalls);
+        el.cardsContainer.innerHTML = '';
+
+        state.cards.forEach((card) => {
+          const theme = CARD_THEMES.find((t) => t.id === card.theme) || CARD_THEMES[0];
+          const allNums = getCardNumbers(card);
+          const markedSet = new Set(card.marked);
+          const hits = allNums.filter((n) => markedSet.has(n)).length;
+          const missing = Math.max(0, allNums.length - hits);
+          const colsCount = card.is9Col ? 9 : Math.max(1, card.grid[0]?.length || state.cardPerRow);
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'bingo-paper-card rounded-2xl p-3 sm:p-3.5 text-slate-900 relative overflow-hidden border-2';
+          wrapper.style.borderColor = theme.hex;
+
+          // Cabecera estilo cartón impreso
+          const headerHtml = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-action="cycle-color" data-card-id="${card.id}" title="Cambiar color del cartón"
+                  class="w-6 h-6 rounded-full border-2 border-white shadow-md shrink-0 transition active:scale-90"
+                  style="background:${theme.hex};"></button>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-black truncate" style="color:${theme.border};">${escapeHtml(card.label)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-white shrink-0" style="background:${theme.hex};">
+                      ${hits}/${allNums.length}
+                    </span>
+                  </div>
+                  <div class="text-[10px] font-semibold text-slate-500">
+                    ${missing === 0 ? '¡CARTÓN COMPLETO!' : `Faltan ${missing} número${missing === 1 ? '' : 's'}`} · Serie ${card.serial}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="bingo-barcode hidden sm:block" aria-hidden="true"></div>
+                ${card.type === 'physical' ? `
+                  <button type="button" data-action="save-library" data-card-id="${card.id}" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                    Guardar
+                  </button>` : ''}
+                <button type="button" data-action="remove-card" data-card-id="${card.id}" title="Quitar cartón" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 font-black text-xs transition">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+
+          // Cuadrícula impresa
+          let gridHtml = `<div class="rounded-xl p-1 border-2" style="border-color:${theme.hex}; background:${theme.light};">`;
+          gridHtml += `<div class="grid gap-1" style="grid-template-columns: repeat(${colsCount}, minmax(0, 1fr));">`;
+
+          card.grid.forEach((row) => {
+            row.forEach((cellVal) => {
+              if (cellVal === null || cellVal === undefined) {
+                gridHtml += `
+                  <div class="aspect-[4/5] sm:aspect-square rounded-md flex items-center justify-center overflow-hidden" style="background:${theme.hex};">
+                    <span class="bingo-empty-logo text-white/90 text-[11px] sm:text-xs">go!</span>
+                  </div>
+                `;
+              } else {
+                const isMarked = markedSet.has(cellVal);
+                const hasBeenDrawn = drawnSet.has(cellVal);
+                const ringHint = !isMarked && hasBeenDrawn ? 'ring-2 ring-amber-400' : '';
+                gridHtml += `
+                  <button type="button" data-action="toggle-cell" data-card-id="${card.id}" data-num="${cellVal}"
+                    class="relative aspect-[4/5] sm:aspect-square rounded-md bg-white border flex items-center justify-center font-black text-slate-950 transition active:scale-95 ${ringHint}"
+                    style="border-color:${theme.hex}55;">
+                    <span class="absolute top-0.5 left-1 text-[8px] sm:text-[9px] font-bold text-slate-400 leading-none">${cellVal}</span>
+                    <span class="text-sm sm:text-lg leading-none mt-1">${cellVal}</span>
+                    ${isMarked ? `<span class="bingo-dauber" style="background:${theme.dauber};"></span>` : ''}
+                  </button>
+                `;
+              }
+            });
+          });
+
+          gridHtml += '</div></div>';
+          wrapper.innerHTML = headerHtml + gridHtml;
+          el.cardsContainer.appendChild(wrapper);
+        });
       }
 
       function renderSavedCards() {
@@ -1892,344 +1916,490 @@
         }
 
         el.savedCardsContainer.innerHTML = '';
-        state.savedCards.forEach((saved) => {
-          const theme = getCardTheme(saved.theme);
-          const div = document.createElement('div');
-          div.className = 'bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between gap-3';
-          const previewNums = saved.rows.map((r) => r.join(' · ')).join(' / ');
-          div.innerHTML = `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-white truncate">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${theme.fill};"></span>
-                  <span class="truncate">${escapeHtml(saved.label)}</span>
-                </span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">1–${saved.maxBall || 90}</span>
+        state.savedCards.forEach((sc) => {
+          const theme = CARD_THEMES.find((t) => t.id === sc.theme) || CARD_THEMES[0];
+          const flat = (sc.rowsData || []).flat();
+          const item = document.createElement('div');
+          item.className = 'bg-slate-950/85 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2.5';
+          item.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${theme.hex};"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white truncate">${escapeHtml(sc.label)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${flat.slice(0, 8).join(', ')}${flat.length > 8 ? '...' : ''}</div>
+                </div>
               </div>
-              <p class="text-[11px] text-slate-400 font-mono line-clamp-2">${escapeHtml(previewNums)}</p>
+              <button type="button" data-saved-delete="${sc.id}" data-cloud-id="${sc.cloudDocId || ''}" class="text-slate-500 hover:text-rose-400 text-xs font-bold px-1.5">✕</button>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-action="load" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
-                Usar en partida
-              </button>
-              <button type="button" data-action="delete" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition" title="Eliminar">
-                ✕
-              </button>
-            </div>
+            <button type="button" data-saved-load="${sc.id}" class="w-full py-2 rounded-xl text-xs font-extrabold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">
+              Cargar en esta partida
+            </button>
           `;
-
-          div.querySelector('[data-action="load"]').addEventListener('click', () => loadSavedCardIntoGame(saved));
-          div.querySelector('[data-action="delete"]').addEventListener('click', () => deleteSavedCard(saved.id));
-          el.savedCardsContainer.appendChild(div);
+          el.savedCardsContainer.appendChild(item);
         });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[ch]));
+      }
+
+      // =========================================================================
+      // MODAL: TRANSCRIBIR CARTÓN FÍSICO
+      // =========================================================================
+      function openPhysicalModal() {
+        el.physicalModalSubtitle.textContent = `Introduce los números de tu cartón (${state.cardRows} filas × ${state.cardPerRow} números, del 1 al ${state.maxBall})`;
+        el.physicalLabelInput.value = `Cartón Físico #${state.cards.filter((c) => c.type === 'physical').length + 1}`;
+        el.physicalRowsContainer.innerHTML = '';
+
+        for (let r = 0; r < state.cardRows; r++) {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'bg-slate-950/70 border border-slate-800 rounded-2xl p-3';
+          let inputsHtml = `<div class="text-[11px] font-bold text-slate-400 mb-2">Fila ${r + 1}</div><div class="grid gap-2" style="grid-template-columns: repeat(${state.cardPerRow}, minmax(0, 1fr));">`;
+          for (let c = 0; c < state.cardPerRow; c++) {
+            inputsHtml += `<input type="number" min="1" max="${state.maxBall}" data-phys-row="${r}" placeholder="-" class="phys-num-input w-full py-2 px-1 text-center rounded-xl bg-slate-900 border border-slate-700 text-sm font-black text-white focus:outline-none focus:border-sky-400" />`;
+          }
+          inputsHtml += '</div>';
+          rowDiv.innerHTML = inputsHtml;
+          el.physicalRowsContainer.appendChild(rowDiv);
+        }
+
+        el.physicalModal.classList.remove('hidden');
+      }
+
+      function savePhysicalCardFromModal() {
+        const rows = [];
+        const seen = new Set();
+
+        for (let r = 0; r < state.cardRows; r++) {
+          const inputs = Array.from(el.physicalRowsContainer.querySelectorAll(`input[data-phys-row="${r}"]`));
+          const rowNums = [];
+          for (const inp of inputs) {
+            const val = parseInt(inp.value, 10);
+            if (isNaN(val) || val < 1 || val > state.maxBall) {
+              showToast(`Revisa la Fila ${r + 1}: todos los números deben estar entre 1 y ${state.maxBall}.`, 'error');
+              inp.focus();
+              return;
+            }
+            if (seen.has(val)) {
+              showToast(`El número ${val} está repetido en el cartón.`, 'error');
+              inp.focus();
+              return;
+            }
+            seen.add(val);
+            rowNums.push(val);
+          }
+          rowNums.sort((a, b) => a - b);
+          rows.push(rowNums);
+        }
+
+        const label = (el.physicalLabelInput.value || '').trim() || `Cartón Físico #${state.cards.length + 1}`;
+        const isClassic90 = state.maxBall === 90 && state.cardPerRow <= 9;
+        const grid = isClassic90 ? rows.map((r) => mapRowTo9Columns(r)) : rows;
+        const theme = CARD_THEMES[state.cards.length % CARD_THEMES.length].id;
+
+        const card = {
+          id: `card_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label,
+          type: 'physical',
+          theme,
+          serial: generateSerialNumber(),
+          is9Col: isClassic90,
+          grid,
+          marked: [],
+          announcedLine: false,
+          announcedBingo: false,
+        };
+
+        if (state.autoMarkCards) {
+          const drawnSet = new Set(state.drawnBalls);
+          getCardNumbers(card).forEach((n) => {
+            if (drawnSet.has(n)) card.marked.push(n);
+          });
+        }
+
+        state.cards.push(card);
+        if (el.savePhysicalToLibraryToggle.checked) {
+          saveCardToLibrary(card);
+        }
+        el.physicalModal.classList.add('hidden');
+        renderCards();
+        showToast(`Cartón "${label}" añadido a la ronda`, 'success');
+      }
+
+      // =========================================================================
+      // MODAL: COMPROBADOR RÁPIDO DE CARTÓN
+      // =========================================================================
+      function runQuickVerifier() {
+        const raw = el.verifierInput.value || '';
+        const matches = raw.match(/\d+/g) || [];
+        const uniqueNums = Array.from(new Set(matches.map((n) => parseInt(n, 10)).filter((n) => n >= 1 && n <= state.maxBall)));
+
+        if (uniqueNums.length === 0) {
+          el.verifierSummary.classList.add('hidden');
+          el.verifierChips.innerHTML = '';
+          return;
+        }
+
+        const drawnSet = new Set(state.drawnBalls);
+        let hits = 0;
+        let misses = 0;
+
+        el.verifierChips.innerHTML = uniqueNums.map((num) => {
+          const ok = drawnSet.has(num);
+          if (ok) hits++;
+          else misses++;
+          return ok
+            ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-sm">✓ ${num}</span>`
+            : `<span class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 font-black text-sm">✕ ${num}</span>`;
+        }).join('');
+
+        el.verifierSummary.classList.remove('hidden');
+        if (misses === 0) {
+          el.verifierSummary.className = 'rounded-2xl p-3.5 border text-sm font-extrabold bg-emerald-500/15 border-emerald-400/50 text-emerald-200';
+          el.verifierSummary.textContent = `✓ ¡VÁLIDO! Los ${hits} números comprobados ya han salido.`;
+        } else {
+          el.verifierSummary.className = 'rounded-2xl p-3.5 border text-sm font-extrabold bg-rose-500/15 border-rose-400/50 text-rose-200';
+          el.verifierSummary.textContent = `✕ Faltan ${misses} número(s) por salir (${hits} aciertos de ${uniqueNums.length}).`;
+        }
+      }
+
+      // =========================================================================
+      // MULTIJUGADOR EN TIEMPO REAL (FIREBASE FIRESTORE + QR)
+      // =========================================================================
+      async function initMultiplayerService() {
+        loadLocalSavedCards();
+        renderSavedCards();
+        checkUrlRoomInvite();
+
+        try {
+          const configToUse = isPreviewHost ? JSON.parse(__firebase_config) : customFirebaseConfig;
+          if (!configToUse || !configToUse.apiKey) {
+            el.roomConnectionStatus.textContent = 'Servicio en vivo no configurado (modo local).';
+            return;
+          }
+
+          const app = initializeApp(configToUse);
+          state.auth = getAuth(app);
+          state.db = getFirestore(app);
+
+          let cred;
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            cred = await signInWithCustomToken(state.auth, __initial_auth_token);
+          } else {
+            cred = await signInAnonymously(state.auth);
+          }
+
+          state.userId = cred.user.uid;
+          state.firebaseReady = true;
+          el.displayUserId.textContent = state.userId;
+          el.roomConnectionStatus.textContent = 'Conectado al servicio en tiempo real.';
+          el.roomConnectionStatus.className = 'text-xs font-semibold text-emerald-400';
+          el.roomBtnDot.classList.remove('bg-slate-400');
+          el.roomBtnDot.classList.add('bg-emerald-400');
+
+          subscribeCloudSavedCards();
+        } catch (err) {
+          console.error('Error conectando Firebase:', err);
+          const code = err?.code || err?.message || 'desconocido';
+          let hint = '';
+          if (String(code).includes('permission-denied-on-the-service')) {
+            hint = ' — Revisa en Google Cloud (Credenciales → Browser key) que no haya restricciones de API o sitio web bloqueando Authentication.';
+          }
+          el.roomConnectionStatus.textContent = `Error Firebase (${code})${hint}`;
+          el.roomConnectionStatus.className = 'text-xs font-bold text-rose-400';
+        }
+      }
+
+      function subscribeCloudSavedCards() {
+        if (!state.firebaseReady || !state.db || !state.userId) return;
+        try {
+          const colRef = collection(state.db, 'artifacts', activeAppId, 'users', state.userId, 'savedCards');
+          state.savedCardsUnsubscribe = onSnapshot(colRef, (snap) => {
+            const cloudList = [];
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              let rowsData = [];
+              try { rowsData = JSON.parse(d.rowsJson || '[]'); } catch (_) {}
+              cloudList.push({
+                id: docSnap.id,
+                cloudDocId: docSnap.id,
+                label: d.label || 'Cartón guardado',
+                theme: d.theme || 'sky',
+                serial: d.serial || generateSerialNumber(),
+                is9Col: Boolean(d.is9Col),
+                rowsData,
+                maxBall: d.maxBall || 90,
+                createdAt: d.createdAt || 0,
+              });
+            });
+            if (cloudList.length > 0) {
+              cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              state.savedCards = cloudList;
+              persistLocalSavedCards();
+              renderSavedCards();
+            }
+          }, () => {});
+        } catch (_) {}
+      }
+
+      function checkUrlRoomInvite() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const code = (params.get('room') || '').trim().toUpperCase();
+          if (code && code.length >= 4) {
+            state.invitedRoomCode = code;
+            state.roomCodeLockedByQr = true;
+            el.joinRoomCodeInput.value = code;
+            applyQrInviteModalUI(true);
+            openRoomModal();
+          }
+        } catch (_) {}
+      }
+
+      function applyQrInviteModalUI(isLockedQr) {
+        state.roomCodeLockedByQr = isLockedQr;
+        if (isLockedQr && state.invitedRoomCode) {
+          el.qrInviteBadge.classList.remove('hidden');
+          el.lockedRoomCodeBanner.classList.remove('hidden');
+          el.lockedRoomCodeValue.textContent = state.invitedRoomCode;
+          el.joinCodeInputWrapper.classList.add('hidden');
+          el.createRoomSection.classList.add('hidden');
+          el.showCreateRoomFallbackBtn.classList.remove('hidden');
+          el.playerNameWrapper.className = 'rounded-2xl p-3 bg-sky-500/15 border-2 border-sky-400 shadow-lg shadow-sky-500/15 transition-all';
+          el.playerNameLabel.textContent = 'Escribe aquí tu nombre para entrar';
+          el.playerNameLabel.className = 'block text-xs font-black text-sky-300 uppercase tracking-wide mb-1.5';
+        } else {
+          el.qrInviteBadge.classList.add('hidden');
+          el.lockedRoomCodeBanner.classList.add('hidden');
+          el.joinCodeInputWrapper.classList.remove('hidden');
+          el.createRoomSection.classList.remove('hidden');
+          el.showCreateRoomFallbackBtn.classList.add('hidden');
+          el.playerNameWrapper.className = 'rounded-2xl transition-all';
+          el.playerNameLabel.textContent = 'Tu nombre en la mesa';
+          el.playerNameLabel.className = 'block text-xs font-extrabold text-slate-200 mb-1.5';
+        }
       }
 
       function generateRoomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let code = '';
-        for (let i = 0; i < 6; i++) {
-          code += chars[Math.floor(Math.random() * chars.length)];
-        }
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
         return code;
       }
 
-      function getRoomShareUrl(code) {
+      function buildRoomInviteUrl(code) {
         const base = window.location.origin + window.location.pathname;
         return `${base}?room=${encodeURIComponent(code)}`;
       }
 
-      function renderRoomQrCode(code) {
-        if (!code || !el.qrCodeContainer) return;
-        if (state.lastRenderedQrCode === code && el.qrCodeContainer.childElementCount > 0) return;
-
+      function renderRoomQR(code) {
         el.qrCodeContainer.innerHTML = '';
-        state.lastRenderedQrCode = code;
-        const shareUrl = getRoomShareUrl(code);
-
+        const url = buildRoomInviteUrl(code);
         if (typeof QRCode !== 'undefined') {
-          try {
-            new QRCode(el.qrCodeContainer, {
-              text: shareUrl,
-              width: 176,
-              height: 176,
-              colorDark: '#0f172a',
-              colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.M,
-            });
-          } catch (err) {
-            el.qrCodeContainer.innerHTML = `<p class="text-xs text-slate-700 p-2 font-bold">Código: ${code}</p>`;
-          }
-        } else {
-          el.qrCodeContainer.innerHTML = `<p class="text-xs text-slate-700 p-2 font-bold">Código: ${code}</p>`;
-        }
-      }
-
-      async function syncHostState(extra = {}) {
-        if (state.role !== 'host' || !state.roomCode || !state.cloudReady || !db) return;
-        try {
-          const ref = getRoomDocRef(state.roomCode);
-          await updateDoc(ref, {
-            maxBall: state.maxBall,
-            cardRows: state.cardRows,
-            cardPerRow: state.cardPerRow,
-            playWithLine: state.playWithLine,
-            drawn: state.drawn,
-            isMixing: state.isMixing,
-            status: state.autoRunning ? (state.autoPaused ? 'paused' : 'auto') : (state.pool.length === 0 ? 'done' : 'ready'),
-            updatedAt: Date.now(),
-            ...extra,
+          new QRCode(el.qrCodeContainer, {
+            text: url,
+            width: 176,
+            height: 176,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M,
           });
-        } catch (err) {
-          console.warn('Error sincronizando estado del anfitrión:', err);
+        } else {
+          el.qrCodeContainer.innerHTML = `<div class="p-4 text-xs font-bold text-slate-900">Código: ${code}</div>`;
         }
       }
 
-      async function createRoom() {
-        if (!state.cloudReady || !state.user || !db) {
+      async function createLiveRoom() {
+        if (!state.firebaseReady || !state.db) {
           showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
           return;
         }
-
-        const name = el.playerNameInput.value.trim() || 'Anfitrión';
+        const name = (el.playerNameInput.value || '').trim() || 'Anfitrión';
         state.playerName = name;
-        const code = generateRoomCode();
+        localStorage.setItem('bingolivo_player_name', name);
 
+        const code = generateRoomCode();
+        const roomRef = doc(state.db, 'artifacts', activeAppId, 'public', 'data', 'bingoRooms', code);
         try {
-          const ref = getRoomDocRef(code);
-          await setDoc(ref, {
+          await setDoc(roomRef, {
             code,
-            hostUid: state.user.uid,
-            hostName: name,
+            hostId: state.userId,
             maxBall: state.maxBall,
-            cardRows: state.cardRows,
-            cardPerRow: state.cardPerRow,
             playWithLine: state.playWithLine,
-            drawn: state.drawn,
-            isMixing: state.isMixing,
-            status: state.autoRunning ? (state.autoPaused ? 'paused' : 'auto') : 'ready',
-            players: {
-              [state.user.uid]: { name, role: 'host', joinedAt: Date.now() },
-            },
-            bingoAlert: null,
-            lineAlert: null,
-            createdAt: Date.now(),
+            drawnBalls: state.drawnBalls,
+            currentBall: state.currentBall,
+            players: { [state.userId]: { name, role: 'host', joinedAt: Date.now() } },
+            lastClaim: null,
+            lastMixTriggerId: null,
             updatedAt: Date.now(),
           });
 
-          state.role = 'host';
           state.roomCode = code;
-          state.lastHandledBingoAt = Date.now();
-          state.lastHandledLineAt = Date.now();
+          state.roomRole = 'host';
           subscribeToRoom(code);
           updateRoomUI();
-          renderRoomQrCode(code);
-          showToast(`Sala ${code} creada. ¡Comparte el QR con los jugadores!`, 'success');
+          renderRoomQR(code);
+          showToast(`Sala ${code} creada. ¡Comparte el QR!`, 'success');
         } catch (err) {
-          console.error('Error creando sala:', err);
-          showToast('No se pudo crear la sala. Revisa las reglas de Firestore.', 'error');
+          console.error(err);
+          showToast('No se pudo crear la sala. Revisa tu conexión.', 'error');
         }
       }
 
-      async function joinRoom(rawCode) {
-        if (!state.cloudReady || !state.user || !db) {
+      async function joinLiveRoom() {
+        if (!state.firebaseReady || !state.db) {
           showToast('El modo multijugador necesita conexión a Firebase.', 'warning');
           return;
         }
-
-        const code = (rawCode || '').trim().toUpperCase();
-        if (code.length < 4) {
+        const code = (state.roomCodeLockedByQr && state.invitedRoomCode ? state.invitedRoomCode : el.joinRoomCodeInput.value || '').trim().toUpperCase();
+        if (!code || code.length < 4) {
           showToast('Introduce un código de sala válido.', 'warning');
+          el.joinRoomCodeInput.focus();
           return;
         }
-
-        const name = el.playerNameInput.value.trim() || 'Jugador';
+        const name = (el.playerNameInput.value || '').trim() || 'Jugador';
         state.playerName = name;
+        localStorage.setItem('bingolivo_player_name', name);
 
+        const roomRef = doc(state.db, 'artifacts', activeAppId, 'public', 'data', 'bingoRooms', code);
         try {
-          const ref = getRoomDocRef(code);
-          const snap = await getDoc(ref);
+          const snap = await getDoc(roomRef);
           if (!snap.exists()) {
             showToast(`No existe ninguna sala activa con el código ${code}.`, 'error');
             return;
           }
-
-          stopAuto();
-          await updateDoc(ref, {
-            [`players.${state.user.uid}`]: { name, role: 'player', joinedAt: Date.now() },
+          await updateDoc(roomRef, {
+            [`players.${state.userId}`]: { name, role: 'player', joinedAt: Date.now() },
+            updatedAt: Date.now(),
           });
 
-          state.role = 'player';
           state.roomCode = code;
-          state.lastHandledBingoAt = Date.now();
-          state.lastHandledLineAt = Date.now();
+          state.roomRole = 'player';
+          stopAutoMode(true);
 
-          // Silenciar voz local por defecto para evitar eco en la sala
+          // Silenciar voz por defecto en móviles invitados para evitar eco
           state.voiceEnabled = false;
           el.voiceEnabledToggle.checked = false;
 
           subscribeToRoom(code);
           updateRoomUI();
-          renderRoomQrCode(code);
+          renderRoomQR(code);
           el.roomModal.classList.add('hidden');
-          showToast(`Conectado a la sala ${code}. Voz local silenciada para evitar eco.`, 'success');
+          showToast(`Conectado a la sala ${code} como ${name}`, 'success');
         } catch (err) {
-          console.error('Error uniéndose a sala:', err);
-          showToast('No se pudo unir a la sala.', 'error');
+          console.error(err);
+          showToast('Error al unirse a la sala.', 'error');
         }
       }
 
       function subscribeToRoom(code) {
-        if (state.roomUnsubscribe) state.roomUnsubscribe();
-        const ref = getRoomDocRef(code);
-
-        state.roomUnsubscribe = onSnapshot(
-          ref,
-          (snap) => {
-            if (!snap.exists()) {
-              showToast('La sala ha sido cerrada.', 'warning');
-              leaveRoom();
-              return;
-            }
-
-            const data = snap.data();
-            state.roomPlayers = data.players || {};
-            renderRoomPlayers();
-
-            // Avisos remotos de ¡Bingo!
-            if (data.bingoAlert && data.bingoAlert.at && data.bingoAlert.at > state.lastHandledBingoAt) {
-              state.lastHandledBingoAt = data.bingoAlert.at;
-              const callerName = data.bingoAlert.by || 'Un jugador';
-              if (state.role === 'host') {
-                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
-                setStatus('¡Bingo cantado!', 'done');
-                speakPhrase('Han cantado Bingo', Math.max(0.85, state.voiceRate * 0.95));
-              }
-              showToast(`¡${callerName} ha cantado BINGO!`, 'warning');
-            }
-
-            // Avisos remotos de ¡Línea!
-            if (data.playWithLine && data.lineAlert && data.lineAlert.at && data.lineAlert.at > state.lastHandledLineAt) {
-              state.lastHandledLineAt = data.lineAlert.at;
-              const callerName = data.lineAlert.by || 'Un jugador';
-              if (state.role === 'host') {
-                if (state.autoRunning && !state.autoPaused) togglePauseAuto();
-                setStatus('¡Línea cantada!', 'paused');
-                speakPhrase('Han cantado Línea', Math.max(0.85, state.voiceRate * 0.95));
-              }
-              showToast(`¡${callerName} ha cantado LÍNEA!`, 'success');
-            }
-
-            if (state.role === 'player') {
-              const prevDrawnLen = state.drawn.length;
-              const incomingDrawn = Array.isArray(data.drawn) ? data.drawn : [];
-
-              state.maxBall = data.maxBall || 90;
-              state.cardRows = data.cardRows || 3;
-              state.cardPerRow = data.cardPerRow || 5;
-              state.playWithLine = Boolean(data.playWithLine);
-              state.drawn = incomingDrawn;
-
-              // Recalcular pool restante para el contador
-              const drawnSet = new Set(incomingDrawn);
-              const remaining = [];
-              for (let i = 1; i <= state.maxBall; i++) {
-                if (!drawnSet.has(i)) remaining.push(i);
-              }
-              state.pool = remaining;
-
-              // Si reiniciaron la partida en el anfitrión, limpiar marcas de cartones
-              if (incomingDrawn.length === 0 && prevDrawnLen > 0) {
-                state.cards.forEach((c) => { c.marked = []; });
-                showToast('El anfitrión ha reiniciado la partida.', 'info');
-              }
-
-              // Si salió una nueva bola, animar y auto-marcar
-              if (incomingDrawn.length > prevDrawnLen) {
-                const lastBall = incomingDrawn[incomingDrawn.length - 1];
-                if (state.autoMarkCards) {
-                  state.cards.forEach((card) => {
-                    if (card.rows.flat().includes(lastBall) && !card.marked.includes(lastBall)) {
-                      card.marked.push(lastBall);
-                    }
-                  });
-                }
-                el.currentBallDisplay.classList.remove('ball-pop');
-                void el.currentBallDisplay.offsetWidth;
-                el.currentBallDisplay.classList.add('ball-pop');
-                if (state.voiceEnabled) speakBallNumber(lastBall);
-              }
-
-              // Sincronizar giro del bombo
-              const remoteMixing = Boolean(data.isMixing);
-              state.isMixing = remoteMixing;
-              if (remoteMixing) {
-                el.drumOuterRing.classList.add('drum-ring-spinning');
-                if (!state.lastRemoteMixState) playDrumRattleSound(4200);
-              } else {
-                el.drumOuterRing.classList.remove('drum-ring-spinning');
-              }
-              state.lastRemoteMixState = remoteMixing;
-
-              // Estado visual
-              if (remoteMixing) setStatus('Removiendo bombo...', 'mixing');
-              else if (data.status === 'auto') setStatus('En vivo · Auto', 'auto');
-              else if (data.status === 'paused') setStatus('En pausa', 'paused');
-              else if (data.status === 'done') setStatus('Partida completa', 'done');
-              else setStatus('En vivo', 'ready');
-
-              renderAll();
-            }
-          },
-          (err) => {
-            console.error('Error escuchando la sala:', err);
-          }
-        );
-      }
-
-      function leaveRoom() {
         if (state.roomUnsubscribe) {
           state.roomUnsubscribe();
           state.roomUnsubscribe = null;
         }
-        const prevRole = state.role;
-        state.role = 'local';
-        state.roomCode = null;
-        state.roomPlayers = {};
-        state.lastRenderedQrCode = null;
-        state.isMixing = false;
-        el.drumOuterRing.classList.remove('drum-ring-spinning');
+        const roomRef = doc(state.db, 'artifacts', activeAppId, 'public', 'data', 'bingoRooms', code);
+        state.roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
 
-        if (prevRole === 'player') {
-          state.voiceEnabled = true;
-          el.voiceEnabledToggle.checked = true;
-          setStatus('Listo', 'ready');
+          // Lista de jugadores
+          state.roomPlayers = data.players || {};
+          renderRoomPlayersList();
+
+          // Sincronización de avisos de Línea / Bingo
+          if (data.lastClaim && data.lastClaim.id && data.lastClaim.id !== state.lastClaimId) {
+            state.lastClaimId = data.lastClaim.id;
+            stopAutoMode(false);
+            const isBingo = data.lastClaim.type === 'bingo';
+            playFanfareSound(isBingo);
+            showToast(`${isBingo ? '¡BINGO!' : '¡LÍNEA!'} cantado por ${data.lastClaim.by || 'un jugador'}`, 'warning', 6500);
+            if (state.roomRole === 'host') {
+              speakText(isBingo ? `¡Atención! ${data.lastClaim.by} ha cantado bingo.` : `¡Atención! ${data.lastClaim.by} ha cantado línea.`);
+            }
+          }
+
+          // Si somos jugador conectado, aplicamos el estado del anfitrión
+          if (state.roomRole === 'player') {
+            if (data.maxBall && data.maxBall !== state.maxBall) {
+              state.maxBall = data.maxBall;
+            }
+            if (typeof data.playWithLine === 'boolean') {
+              state.playWithLine = data.playWithLine;
+            }
+            if (data.lastMixTriggerId && data.lastMixTriggerId !== state.lastMixTriggerId) {
+              state.lastMixTriggerId = data.lastMixTriggerId;
+              mixDrum(5000, null, true);
+            }
+
+            const remoteDrawn = Array.isArray(data.drawnBalls) ? data.drawnBalls : [];
+            const prevLen = state.drawnBalls.length;
+
+            if (remoteDrawn.length === 0 && prevLen > 0) {
+              resetGame(true);
+            } else if (remoteDrawn.length !== prevLen || data.currentBall !== state.currentBall) {
+              state.drawnBalls = [...remoteDrawn];
+              state.currentBall = data.currentBall ?? null;
+              if (remoteDrawn.length > prevLen && state.currentBall != null) {
+                playBallPopSound();
+                el.currentBallDisplay.classList.remove('ball-pop');
+                void el.currentBallDisplay.offsetWidth;
+                el.currentBallDisplay.classList.add('ball-pop');
+                autoMarkNumberOnCards(state.currentBall);
+                if (state.voiceEnabled) speakBallNumber(state.currentBall);
+              }
+              renderAll();
+            } else {
+              updateLineButtonsVisibility();
+            }
+          }
+        }, (err) => console.warn('Error en suscripción de sala:', err));
+      }
+
+      function syncRoomState(extra = {}) {
+        if (!state.roomCode || state.roomRole !== 'host' || !state.db) return;
+        const roomRef = doc(state.db, 'artifacts', activeAppId, 'public', 'data', 'bingoRooms', state.roomCode);
+        updateDoc(roomRef, {
+          maxBall: state.maxBall,
+          playWithLine: state.playWithLine,
+          drawnBalls: state.drawnBalls,
+          currentBall: state.currentBall,
+          updatedAt: Date.now(),
+          ...extra,
+        }).catch((e) => console.warn('Error sincronizando sala:', e));
+      }
+
+      function leaveLiveRoom() {
+        if (state.roomUnsubscribe) {
+          state.roomUnsubscribe();
+          state.roomUnsubscribe = null;
         }
-
+        state.roomCode = null;
+        state.roomRole = null;
+        state.roomPlayers = {};
         updateRoomUI();
-        renderAll();
         showToast('Has salido de la sala en vivo.', 'info');
       }
 
-      function renderRoomPlayers() {
-        const playersArr = Object.values(state.roomPlayers || {});
-        const count = Math.max(1, playersArr.length);
-        el.bannerPlayersCount.textContent = String(count);
-        el.modalPlayersCount.textContent = String(count);
+      function renderRoomPlayersList() {
+        const list = Object.values(state.roomPlayers || {});
+        const count = Math.max(1, list.length);
+        el.bannerPlayersCount.textContent = count;
+        el.modalPlayersCount.textContent = count;
 
-        el.roomPlayersList.innerHTML = playersArr
-          .map((p) => {
-            const isHost = p.role === 'host';
-            const badgeCls = isHost
-              ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
-              : 'bg-slate-800 text-slate-200 border-slate-700';
-            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(p.name || 'Jugador')}${isHost ? ' ★' : ''}</span>`;
-          })
-          .join('');
+        el.roomPlayersList.innerHTML = list.map((p) => {
+          const isHost = p.role === 'host';
+          return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${isHost ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-200 border border-slate-700'}">
+            ${escapeHtml(p.name || 'Jugador')}${isHost ? ' ★' : ''}
+          </span>`;
+        }).join('');
       }
 
       function updateRoomUI() {
-        const inRoom = state.role === 'host' || state.role === 'player';
-        const isPlayer = state.role === 'player';
+        const inRoom = Boolean(state.roomCode);
+        const isPlayer = state.roomRole === 'player';
 
         el.activeRoomBanner.classList.toggle('hidden', !inRoom);
         el.roomSetupView.classList.toggle('hidden', inRoom);
@@ -2238,235 +2408,39 @@
         el.hostControlsPanel.classList.toggle('hidden', isPlayer);
         el.playerControlsPanel.classList.toggle('hidden', !isPlayer);
         el.cardsPlayerActions.classList.toggle('hidden', !isPlayer);
-        el.openConfigBtn.classList.toggle('hidden', isPlayer);
         el.resetGameBtn.classList.toggle('hidden', isPlayer);
+        el.openConfigBtn.classList.toggle('hidden', isPlayer);
 
         if (inRoom) {
-          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-          el.roomBtnText.textContent = `Sala ${state.roomCode}`;
           el.bannerRoomCode.textContent = state.roomCode;
           el.modalRoomCode.textContent = state.roomCode;
+          el.roomBtnText.textContent = `Sala ${state.roomCode}`;
           el.roomRoleBadge.textContent = isPlayer ? 'JUGADOR' : 'ANFITRIÓN';
           el.roomRoleBadge.className = isPlayer
             ? 'px-2.5 py-1 rounded-full font-extrabold bg-sky-400 text-slate-950'
             : 'px-2.5 py-1 rounded-full font-extrabold bg-amber-400 text-slate-950';
         } else {
-          el.roomBtnDot.className = 'w-2 h-2 rounded-full bg-slate-400';
           el.roomBtnText.textContent = 'Sala en vivo';
         }
+        updateLineButtonsVisibility();
+      }
 
-        updateLineModeUI();
+      function openRoomModal() {
+        if (state.playerName && !el.playerNameInput.value) {
+          el.playerNameInput.value = state.playerName;
+        }
+        el.roomModal.classList.remove('hidden');
+        if (!state.roomCode && state.roomCodeLockedByQr) {
+          setTimeout(() => el.playerNameInput.focus(), 120);
+        }
       }
 
       // =========================================================================
-      // RENDERIZADO: BOMBO, PANEL GENERAL Y CARTONES REALISTAS
-      // =========================================================================
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function updateLineModeUI() {
-        el.callLineBtn.classList.toggle('hidden', !state.playWithLine);
-        el.playerCallLineBtn.classList.toggle('hidden', !state.playWithLine);
-        el.cardsCallLineBtn.classList.toggle('hidden', !state.playWithLine);
-        const modeLabel = state.playWithLine ? 'Línea y Bingo' : 'Solo Bingo';
-        el.activeCardFormatText.textContent = `${state.cardRows} filas × ${state.cardPerRow} números (1–${state.maxBall}) · ${modeLabel}`;
-      }
-
-      function renderDrum() {
-        const drawnCount = state.drawn.length;
-        const remainingCount = Math.max(0, state.maxBall - drawnCount);
-        const lastBall = drawnCount > 0 ? state.drawn[drawnCount - 1] : null;
-
-        el.currentBallNumber.textContent = lastBall !== null ? String(lastBall) : '--';
-        el.drumCounterText.textContent = `${drawnCount} extraídas · ${remainingCount} restantes`;
-        el.tabPanelCount.textContent = `(${drawnCount}/${state.maxBall})`;
-        el.tabCardsCount.textContent = `(${state.cards.length})`;
-        el.panelStatsText.textContent = `${drawnCount} han salido · ${remainingCount} faltan por salir`;
-
-        if (drawnCount === 0) {
-          el.recentBallsContainer.innerHTML = '<span class="text-xs text-slate-500">Aún no ha salido ninguna bola</span>';
-          return;
-        }
-
-        const recent = state.drawn.slice(-6).reverse();
-        el.recentBallsContainer.innerHTML = recent
-          .map((n, idx) => {
-            const cls = idx === 0
-              ? 'w-11 h-11 bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 font-black text-lg ring-2 ring-white/80 shadow-lg'
-              : 'w-9 h-9 bg-slate-800 text-slate-100 font-extrabold text-sm border border-slate-700';
-            return `<span class="rounded-full flex items-center justify-center ${cls}">${n}</span>`;
-          })
-          .join('');
-      }
-
-      function renderBoard() {
-        const drawnSet = new Set(state.drawn);
-        const lastBall = state.drawn.length > 0 ? state.drawn[state.drawn.length - 1] : null;
-        const frag = document.createDocumentFragment();
-
-        for (let i = 1; i <= state.maxBall; i++) {
-          const cell = document.createElement('div');
-          const isLatest = i === lastBall;
-          const isDrawn = drawnSet.has(i);
-
-          let cls = 'h-12 sm:h-14 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl tracking-tight select-none transition-all duration-200 ';
-          if (isLatest) {
-            cls += 'bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 scale-105 z-10 board-cell-latest border-2 border-white';
-          } else if (isDrawn) {
-            cls += 'bg-gradient-to-br from-emerald-500/35 to-teal-600/30 text-emerald-100 border border-emerald-400/60 shadow-inner';
-          } else {
-            cls += 'bg-slate-950/85 text-slate-600 border border-slate-800/90';
-          }
-
-          cell.className = cls;
-          cell.textContent = String(i);
-          frag.appendChild(cell);
-        }
-
-        el.boardGrid.innerHTML = '';
-        el.boardGrid.appendChild(frag);
-      }
-
-      function renderCards() {
-        if (state.cards.length === 0) {
-          el.cardsContainer.innerHTML = `
-            <div class="col-span-full text-center py-10 text-slate-400 text-sm border border-dashed border-slate-800 rounded-2xl">
-              Todavía no tienes cartones activos. Genera un <strong>cartón virtual</strong> o transcribe tu <strong>cartón físico</strong>.
-            </div>
-          `;
-          return;
-        }
-
-        el.cardsContainer.innerHTML = '';
-        const drawnSet = new Set(state.drawn);
-
-        state.cards.forEach((card) => {
-          const theme = getCardTheme(card.theme);
-          const markedSet = new Set(card.marked || []);
-          const allNums = card.rows.flat();
-          const hasBingo = allNums.length > 0 && allNums.every((n) => markedSet.has(n));
-          const hasLine = state.playWithLine && card.rows.some((r) => r.length > 0 && r.every((n) => markedSet.has(n)));
-
-          const { grid, colCount } = buildCardDisplayGrid(card);
-
-          const wrapper = document.createElement('div');
-          wrapper.className = 'bingo-paper-card rounded-2xl p-3 sm:p-3.5 text-slate-900 relative overflow-hidden';
-
-          // Cabecera impresa del cartón
-          const statusChip = hasBingo
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow">¡BINGO!</span>`
-            : hasLine
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow">¡LÍNEA!</span>`
-            : `<span class="text-[10px] font-bold text-slate-500">${markedSet.size}/${allNums.length}</span>`;
-
-          const saveBtnHtml = card.type === 'physical'
-            ? `<button type="button" data-action="save-lib" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" title="Guardar en biblioteca">Guardar</button>`
-            : '';
-
-          let gridHtml = '';
-          grid.forEach((row) => {
-            row.forEach((num) => {
-              if (num === null) {
-                gridHtml += `
-                  <div class="aspect-[4/5] sm:aspect-square rounded-lg flex items-center justify-center overflow-hidden" style="background:${theme.fill};">
-                    <span class="bingo-empty-logo text-white/90 text-[10px] sm:text-xs">go!</span>
-                  </div>
-                `;
-              } else {
-                const isMarked = markedSet.has(num);
-                const isDrawn = drawnSet.has(num);
-                const ringStyle = isDrawn && !isMarked ? `box-shadow: inset 0 0 0 2px ${theme.primary};` : '';
-                gridHtml += `
-                  <button type="button" data-num="${num}" class="card-num-cell relative aspect-[4/5] sm:aspect-square rounded-lg bg-white border flex items-center justify-center font-black text-base sm:text-xl text-slate-900 active:scale-95 transition" style="border-color:${theme.fill}55; ${ringStyle}">
-                    <span class="absolute top-0.5 left-1 text-[8px] font-bold leading-none opacity-45">${num}</span>
-                    <span class="relative z-10 leading-none">${num}</span>
-                    ${isMarked ? `<span class="bingo-dauber" style="background:${theme.dauber}; border: 2px solid ${theme.primary};"></span>` : ''}
-                  </button>
-                `;
-              }
-            });
-          });
-
-          wrapper.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button type="button" data-action="cycle-theme" class="w-5 h-5 rounded-full border-2 border-white shadow shrink-0 transition hover:scale-110" style="background:${theme.fill};" title="Cambiar color del cartón"></button>
-                <span class="font-black text-xs sm:text-sm truncate" style="color:${theme.primary};">${escapeHtml(card.label)}</span>
-                ${statusChip}
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <div class="bingo-barcode hidden sm:block"></div>
-                ${saveBtnHtml}
-                <button type="button" data-action="remove" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-xs font-black transition" title="Quitar cartón">✕</button>
-              </div>
-            </div>
-
-            <div class="flex items-stretch gap-1.5">
-              <div class="hidden sm:flex items-center justify-center w-3.5 shrink-0">
-                <span class="text-[8px] font-mono font-bold text-slate-400 tracking-wider" style="writing-mode: vertical-rl; transform: rotate(180deg);">${card.serial || '158522'}</span>
-              </div>
-              <div class="flex-1 p-1.5 rounded-xl border-2" style="border-color:${theme.fill}; background:${theme.soft};">
-                <div class="grid gap-1" style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));">
-                  ${gridHtml}
-                </div>
-              </div>
-            </div>
-          `;
-
-          // Cambiar tema de color del cartón
-          wrapper.querySelector('[data-action="cycle-theme"]').addEventListener('click', () => {
-            const idx = CARD_THEMES.findIndex((t) => t.key === card.theme);
-            card.theme = CARD_THEMES[(idx + 1) % CARD_THEMES.length].key;
-            renderCards();
-          });
-
-          // Guardar cartón físico en biblioteca
-          const saveBtn = wrapper.querySelector('[data-action="save-lib"]');
-          if (saveBtn) {
-            saveBtn.addEventListener('click', () => {
-              saveCardToLibrary(card.label, card.rows, state.maxBall, card.theme);
-            });
-          }
-
-          // Eliminar cartón de la ronda
-          wrapper.querySelector('[data-action="remove"]').addEventListener('click', () => {
-            state.cards = state.cards.filter((c) => c.id !== card.id);
-            renderAll();
-          });
-
-          // Marcar / desmarcar número manualmente
-          wrapper.querySelectorAll('.card-num-cell').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const num = parseInt(btn.dataset.num, 10);
-              const pos = card.marked.indexOf(num);
-              if (pos >= 0) card.marked.splice(pos, 1);
-              else card.marked.push(num);
-              renderCards();
-            });
-          });
-
-          el.cardsContainer.appendChild(wrapper);
-        });
-      }
-
-      function renderAll() {
-        renderDrum();
-        renderBoard();
-        renderCards();
-        updateLineModeUI();
-      }
-
-      // =========================================================================
-      // PANTALLA ACTIVA (WAKE LOCK) Y REINICIO DE PARTIDA
+      // PANTALLA ACTIVA (SCREEN WAKE LOCK)
       // =========================================================================
       async function toggleWakeLock() {
         if (!('wakeLock' in navigator)) {
-          showToast('Tu navegador no soporta el bloqueo de pantalla activa.', 'warning');
+          showToast('Tu navegador no admite bloqueo de pantalla automático.', 'warning');
           return;
         }
         try {
@@ -2474,106 +2448,82 @@
             await state.wakeLock.release();
             state.wakeLock = null;
             el.wakeLockBtn.textContent = 'Pantalla activa: OFF';
-            el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
-            showToast('Bloqueo de pantalla desactivado.', 'info');
+            el.wakeLockBtn.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
           } else {
             state.wakeLock = await navigator.wakeLock.request('screen');
             el.wakeLockBtn.textContent = 'Pantalla activa: ON';
-            el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition';
+            el.wakeLockBtn.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
             state.wakeLock.addEventListener('release', () => {
               state.wakeLock = null;
               el.wakeLockBtn.textContent = 'Pantalla activa: OFF';
-              el.wakeLockBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition';
+              el.wakeLockBtn.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40');
             });
-            showToast('La pantalla permanecerá encendida durante la partida.', 'success');
           }
-        } catch (err) {
+        } catch (_) {
           showToast('No se pudo activar el bloqueo de pantalla.', 'warning');
         }
       }
 
-      function resetGame() {
-        if (state.role === 'player') return;
-        stopAuto();
-        cancelPendingSpeech();
-        initPool();
-        state.cards.forEach((c) => { c.marked = []; });
-        setStatus('Listo', 'ready');
-        renderAll();
-        syncHostState({ status: 'ready', isMixing: false, bingoAlert: null, lineAlert: null });
-        showToast('Nueva partida lista. ¡Suerte a todos!', 'success');
+      // =========================================================================
+      // ENLACE DE EVENTOS (UI)
+      // =========================================================================
+      function switchTab(tabName) {
+        el.tabButtons.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-amber-400', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('shadow', active);
+          btn.classList.toggle('text-slate-300', !active);
+          btn.classList.toggle('hover:bg-slate-800', !active);
+        });
+        el.tabSections.forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+        });
+        if (tabName === 'bombo') {
+          setTimeout(resizeDrumCanvas, 50);
+        }
       }
 
-      // =========================================================================
-      // EVENTOS DE INTERFAZ Y MODALES
-      // =========================================================================
       function bindEvents() {
-        // Pestañas
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const target = btn.dataset.tab;
-            document.querySelectorAll('.tab-btn').forEach((b) => {
-              const active = b.dataset.tab === target;
-              b.className = active
-                ? 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-amber-400 text-slate-950 shadow'
-                : 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-slate-300 hover:bg-slate-800';
-            });
-            document.querySelectorAll('.tab-section').forEach((sec) => {
-              sec.classList.toggle('hidden', sec.id !== `tab-${target}`);
-            });
-            if (target === 'bombo') initDrumBalls();
-          });
+        // Navegación por pestañas
+        el.tabButtons.forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Bombo y controles principales
-        el.drawBallBtn.addEventListener('click', () => drawNextBall(false));
-        el.mixDrumBtn.addEventListener('click', () => mixDrum(5000, true));
-        el.startAutoBtn.addEventListener('click', () => {
-          if (state.autoRunning) {
-            stopAuto();
-            setStatus('Listo', 'ready');
-            syncHostState({ status: 'ready' });
-            showToast('Modo automático detenido.', 'info');
-          } else {
-            startAuto();
-          }
-        });
-        el.pauseAutoBtn.addEventListener('click', togglePauseAuto);
+        // Controles del bombo
+        el.drawBallBtn.addEventListener('click', drawNextBall);
+        el.mixDrumBtn.addEventListener('click', () => mixDrum(5000));
+        el.startAutoBtn.addEventListener('click', startAutoMode);
+        el.pauseAutoBtn.addEventListener('click', () => stopAutoMode(false));
 
         el.autoIntervalRange.addEventListener('input', (e) => {
           state.autoIntervalSec = parseFloat(e.target.value);
           el.autoIntervalLabel.textContent = `Cada ${state.autoIntervalSec.toFixed(1)} s`;
         });
-        el.autoMixEverySelect.addEventListener('change', (e) => {
-          state.autoMixEvery = parseInt(e.target.value, 10);
-        });
 
-        el.callBingoBtn.addEventListener('click', announceBingo);
-        el.playerCallBingoBtn.addEventListener('click', announceBingo);
-        el.cardsCallBingoBtn.addEventListener('click', announceBingo);
-        el.callLineBtn.addEventListener('click', announceLine);
-        el.playerCallLineBtn.addEventListener('click', announceLine);
-        el.cardsCallLineBtn.addEventListener('click', announceLine);
+        el.autoMixEverySelect.addEventListener('change', (e) => {
+          state.autoMixEvery = parseInt(e.target.value, 10) || 0;
+        });
 
         el.repeatVoiceBtn.addEventListener('click', () => {
-          if (state.drawn.length === 0) {
+          if (state.currentBall != null) {
+            speakBallNumber(state.currentBall);
+          } else {
             showToast('Todavía no ha salido ninguna bola.', 'info');
-            return;
           }
-          speakBallNumber(state.drawn[state.drawn.length - 1]);
         });
 
-        el.resetGameBtn.addEventListener('click', resetGame);
-        el.wakeLockBtn.addEventListener('click', toggleWakeLock);
+        // Avisos de Línea y Bingo
+        el.callLineBtn.addEventListener('click', () => triggerClaim('line'));
+        el.callBingoBtn.addEventListener('click', () => triggerClaim('bingo'));
+        el.playerCallLineBtn.addEventListener('click', () => triggerClaim('line'));
+        el.playerCallBingoBtn.addEventListener('click', () => triggerClaim('bingo'));
+        el.cardsCallLineBtn.addEventListener('click', () => triggerClaim('line'));
+        el.cardsCallBingoBtn.addEventListener('click', () => triggerClaim('bingo'));
 
-        // Voz
+        // Voz y audio
         el.voiceEnabledToggle.addEventListener('change', (e) => {
           state.voiceEnabled = e.target.checked;
-          if (!state.voiceEnabled) cancelPendingSpeech();
-        });
-        el.voiceSelect.addEventListener('change', (e) => {
-          state.selectedVoiceURI = e.target.value;
-          speakPhrase('Prueba de voz');
         });
         el.repeatDigitsToggle.addEventListener('change', (e) => {
           state.repeatDigits = e.target.checked;
@@ -2582,36 +2532,75 @@
           state.voiceRate = parseFloat(e.target.value);
           el.voiceRateLabel.textContent = `${state.voiceRate.toFixed(2)}x`;
         });
+        el.voiceSelect.addEventListener('change', (e) => {
+          state.selectedVoiceURI = e.target.value;
+        });
+        if ('speechSynthesis' in window) {
+          populateVoiceList();
+          window.speechSynthesis.onvoiceschanged = populateVoiceList;
+        }
+
+        // Cabecera
+        el.wakeLockBtn.addEventListener('click', toggleWakeLock);
+        el.resetGameBtn.addEventListener('click', () => resetGame(false));
 
         // Cartones
         el.autoMarkCardsToggle.addEventListener('change', (e) => {
           state.autoMarkCards = e.target.checked;
           if (state.autoMarkCards) {
+            const drawnSet = new Set(state.drawnBalls);
             state.cards.forEach((card) => {
-              card.rows.flat().forEach((n) => {
-                if (state.drawn.includes(n) && !card.marked.includes(n)) card.marked.push(n);
+              getCardNumbers(card).forEach((n) => {
+                if (drawnSet.has(n) && !card.marked.includes(n)) card.marked.push(n);
               });
             });
             renderCards();
           }
         });
-
         el.addVirtualCardBtn.addEventListener('click', () => {
-          state.cards.push(generateVirtualCard(state.cards.length + 1));
-          renderAll();
-          showToast('Cartón virtual añadido.', 'success');
+          state.cards.push(generateVirtualCard());
+          renderCards();
+        });
+        el.openPhysicalModalBtn.addEventListener('click', openPhysicalModal);
+
+        // Delegación de eventos en cartones activos
+        el.cardsContainer.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-action]');
+          if (!target) return;
+          const action = target.dataset.action;
+          const cardId = target.dataset.cardId;
+          if (action === 'toggle-cell') {
+            toggleCardNumberMark(cardId, parseInt(target.dataset.num, 10));
+          } else if (action === 'cycle-color') {
+            cycleCardTheme(cardId);
+          } else if (action === 'remove-card') {
+            removeCard(cardId);
+          } else if (action === 'save-library') {
+            const card = state.cards.find((c) => c.id === cardId);
+            if (card) saveCardToLibrary(card);
+          }
         });
 
-        // Modal Cartón Físico
-        el.openPhysicalModalBtn.addEventListener('click', () => {
-          buildPhysicalModalInputs();
-          el.physicalModal.classList.remove('hidden');
+        // Delegación de eventos en biblioteca de cartones guardados
+        el.savedCardsContainer.addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('[data-saved-load]');
+          if (loadBtn) {
+            const sc = state.savedCards.find((c) => c.id === loadBtn.dataset.savedLoad);
+            if (sc) loadSavedCardIntoRound(sc);
+            return;
+          }
+          const delBtn = e.target.closest('[data-saved-delete]');
+          if (delBtn) {
+            deleteSavedCard(delBtn.dataset.savedDelete, delBtn.dataset.cloudId || null);
+          }
         });
-        document.getElementById('closePhysicalModalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
-        document.getElementById('cancelPhysicalBtn').addEventListener('click', () => el.physicalModal.classList.add('hidden'));
-        document.getElementById('savePhysicalCardBtn').addEventListener('click', savePhysicalCardFromModal);
 
-        // Modal Ajustes
+        // Modal físico
+        el.closePhysicalModalBtn.addEventListener('click', () => el.physicalModal.classList.add('hidden'));
+        el.cancelPhysicalBtn.addEventListener('click', () => el.physicalModal.classList.add('hidden'));
+        el.savePhysicalCardBtn.addEventListener('click', savePhysicalCardFromModal);
+
+        // Modal ajustes
         el.openConfigBtn.addEventListener('click', () => {
           el.maxBallSelect.value = String(state.maxBall);
           el.cardRowsInput.value = String(state.cardRows);
@@ -2619,103 +2608,87 @@
           el.playWithLineToggle.checked = state.playWithLine;
           el.configModal.classList.remove('hidden');
         });
-        document.getElementById('closeConfigModalBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
-        document.getElementById('cancelConfigBtn').addEventListener('click', () => el.configModal.classList.add('hidden'));
-        document.getElementById('saveConfigBtn').addEventListener('click', () => {
+        el.closeConfigModalBtn.addEventListener('click', () => el.configModal.classList.add('hidden'));
+        el.cancelConfigBtn.addEventListener('click', () => el.configModal.classList.add('hidden'));
+        el.saveConfigBtn.addEventListener('click', () => {
           const newMax = parseInt(el.maxBallSelect.value, 10) || 90;
           const newRows = Math.max(1, Math.min(6, parseInt(el.cardRowsInput.value, 10) || 3));
           const newPerRow = Math.max(3, Math.min(9, parseInt(el.cardPerRowInput.value, 10) || 5));
           const newPlayLine = el.playWithLineToggle.checked;
 
-          const maxChanged = newMax !== state.maxBall;
+          const needReset = newMax !== state.maxBall;
           state.maxBall = newMax;
           state.cardRows = newRows;
           state.cardPerRow = newPerRow;
           state.playWithLine = newPlayLine;
 
-          if (maxChanged) {
-            stopAuto();
-            initPool();
-            state.cards = [generateVirtualCard(1)];
-            setStatus('Listo', 'ready');
+          if (needReset) {
+            resetGame(false);
+          } else {
+            updateLineButtonsVisibility();
+            if (state.roomCode && state.roomRole === 'host') syncRoomState();
           }
-
           el.configModal.classList.add('hidden');
-          renderAll();
-          syncHostState();
-          showToast('Ajustes guardados correctamente.', 'success');
+          showToast('Ajustes guardados correctamente', 'success');
         });
 
-        // Modal Comprobador
+        // Modal comprobador rápido
         const openVerifier = () => {
           el.verifierModal.classList.remove('hidden');
-          runCardVerifier();
-          el.verifierInput.focus();
+          runQuickVerifier();
+          setTimeout(() => el.verifierInput.focus(), 80);
         };
         el.openVerifierBtn.addEventListener('click', openVerifier);
         el.panelVerifierBtn.addEventListener('click', openVerifier);
-        document.getElementById('closeVerifierModalBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
-        document.getElementById('closeVerifierFooterBtn').addEventListener('click', () => el.verifierModal.classList.add('hidden'));
-        document.getElementById('clearVerifierBtn').addEventListener('click', () => {
+        el.closeVerifierModalBtn.addEventListener('click', () => el.verifierModal.classList.add('hidden'));
+        el.closeVerifierFooterBtn.addEventListener('click', () => el.verifierModal.classList.add('hidden'));
+        el.clearVerifierBtn.addEventListener('click', () => {
           el.verifierInput.value = '';
-          runCardVerifier();
+          runQuickVerifier();
           el.verifierInput.focus();
         });
-        el.verifierInput.addEventListener('input', runCardVerifier);
+        el.verifierInput.addEventListener('input', runQuickVerifier);
 
-        // Modal Sala en Vivo
-        const openRoomModal = () => {
-          if (state.roomCode) renderRoomQrCode(state.roomCode);
-          el.roomModal.classList.remove('hidden');
-        };
+        // Modal sala en vivo
         el.openRoomBtn.addEventListener('click', openRoomModal);
-        el.bannerShowQrBtn.addEventListener('click', openRoomModal);
-        document.getElementById('closeRoomModalBtn').addEventListener('click', () => el.roomModal.classList.add('hidden'));
-        el.createRoomBtn.addEventListener('click', createRoom);
+        el.bannerShowQrBtn.addEventListener('click', () => {
+          if (state.roomCode) renderRoomQR(state.roomCode);
+          openRoomModal();
+        });
+        el.closeRoomModalBtn.addEventListener('click', () => el.roomModal.classList.add('hidden'));
+        el.createRoomBtn.addEventListener('click', createLiveRoom);
+        el.joinRoomBtn.addEventListener('click', joinLiveRoom);
+        el.playerNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && (state.roomCodeLockedByQr || (el.joinRoomCodeInput.value || '').trim().length >= 4)) {
+            joinLiveRoom();
+          }
+        });
+        el.unlockRoomCodeBtn.addEventListener('click', () => {
+          applyQrInviteModalUI(false);
+          el.joinRoomCodeInput.focus();
+        });
         el.showCreateRoomFallbackBtn.addEventListener('click', () => {
           el.createRoomSection.classList.remove('hidden');
           el.showCreateRoomFallbackBtn.classList.add('hidden');
         });
-        el.unlockRoomCodeBtn.addEventListener('click', () => {
-          el.joinRoomCodeInput.readOnly = false;
-          el.lockedRoomCodeBanner.classList.add('hidden');
-          el.joinCodeInputWrapper.classList.remove('hidden');
-          el.joinRoomCodeInput.focus();
-          el.joinRoomCodeInput.select();
-        });
-        el.joinRoomBtn.addEventListener('click', () => joinRoom(el.joinRoomCodeInput.value));
-        el.playerNameInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && el.joinRoomCodeInput.value.trim().length >= 4) {
-            joinRoom(el.joinRoomCodeInput.value);
-          }
-        });
-        el.joinRoomCodeInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') joinRoom(el.joinRoomCodeInput.value);
-        });
         el.copyRoomCodeBtn.addEventListener('click', () => {
-          if (state.roomCode) copyToClipboard(state.roomCode, `Código ${state.roomCode} copiado.`);
+          if (state.roomCode) copyTextToClipboard(state.roomCode, `Código ${state.roomCode} copiado`);
         });
         el.copyRoomLinkBtn.addEventListener('click', () => {
-          if (state.roomCode) copyToClipboard(getRoomShareUrl(state.roomCode), 'Enlace de invitación copiado.');
+          if (state.roomCode) copyTextToClipboard(buildRoomInviteUrl(state.roomCode), 'Enlace de invitación copiado');
         });
         el.leaveRoomBtn.addEventListener('click', () => {
-          leaveRoom();
+          leaveLiveRoom();
           el.roomModal.classList.add('hidden');
         });
-        el.bannerLeaveRoomBtn.addEventListener('click', leaveRoom);
-
-        // Voces y redimensionado del canvas
-        if ('speechSynthesis' in window) {
-          populateVoices();
-          window.speechSynthesis.onvoiceschanged = populateVoices;
-        }
-        window.addEventListener('resize', initDrumBalls);
+        el.bannerLeaveRoomBtn.addEventListener('click', leaveLiveRoom);
       }
 
       // =========================================================================
       // ARRANQUE INICIAL
       // =========================================================================
       function bootstrap() {
+        setupAppIconsAndManifest();
         initPool();
         state.cards = [generateVirtualCard(1)];
         bindEvents();
