@@ -360,16 +360,6 @@
 
     <!-- SECCIÓN 3: CARTONES (VIRTUALES, FÍSICOS Y BIBLIOTECA) -->
     <section id="tab-cartones" class="tab-section hidden space-y-4">
-      <!-- Acceso rápido para cantar Bingo / Línea desde Cartones (solo jugadores conectados) -->
-      <div id="cardsPlayerActions" class="hidden flex flex-col sm:flex-row gap-2">
-        <button id="cardsCallLineBtn" type="button" class="hidden flex-1 py-3.5 px-4 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition">
-          ¡CANTAR LÍNEA!
-        </button>
-        <button id="cardsCallBingoBtn" type="button" class="flex-1 py-4 px-4 rounded-2xl text-base font-black bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 hover:brightness-110 text-slate-950 shadow-lg shadow-rose-500/25 active:scale-[0.99] transition">
-          ¡CANTAR BINGO!
-        </button>
-      </div>
-
       <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -396,6 +386,16 @@
             Todavía no tienes cartones activos. Genera un <strong>cartón virtual</strong> o transcribe tu <strong>cartón físico</strong>.
           </div>
         </div>
+      </div>
+
+      <!-- Acceso rápido para cantar Bingo / Línea desde Cartones (solo jugadores conectados) -->
+      <div id="cardsPlayerActions" class="hidden flex flex-col sm:flex-row gap-2">
+        <button id="cardsCallLineBtn" type="button" class="hidden flex-1 py-3.5 px-4 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition">
+          ¡CANTAR LÍNEA!
+        </button>
+        <button id="cardsCallBingoBtn" type="button" class="flex-1 py-4 px-4 rounded-2xl text-base font-black bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 hover:brightness-110 text-slate-950 shadow-lg shadow-rose-500/25 active:scale-[0.99] transition">
+          ¡CANTAR BINGO!
+        </button>
       </div>
 
       <!-- Biblioteca de cartones físicos guardados -->
