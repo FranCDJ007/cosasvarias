@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Marcador Escala 40</title>
+    <!-- Configuración para modo app nativa en móvil (iOS y Android) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Escala 40">
+    <meta id="meta-theme-color" name="theme-color" content="#ffffff">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='system-ui,-apple-system,sans-serif' font-weight='800' font-size='250' letter-spacing='-10'%3E40%3C/text%3E%3C/svg%3E">
+    <link id="png-icon" rel="icon" type="image/png" sizes="512x512" href="icon.png">
+    <!-- En iOS (iPhone), Safari exige un archivo PNG real en la misma carpeta -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon.png">
+    <link id="app-manifest" rel="manifest">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        felt: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ajustes sutiles para sensación de app móvil nativa */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        /* Respeta el área segura inferior en móviles sin botones físicos */
+        .safe-bottom {
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        }
+        /* Ocultar flechas en inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        .slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-felt-500 selection:text-white">
+
+    <!-- Barra Superior (Header) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-felt-500 to-felt-700 text-white flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight">
+                    40
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight tracking-tight">Escala 40</h1>
+                    <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Configurar partida</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Botón Guía de valores -->
+                <button onclick="openModal('rules-modal')" title="Valores de cartas" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+                <!-- Botón Modo Oscuro -->
+                <button onclick="toggleDarkMode()" title="Cambiar tema" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+                <!-- Botón Menú de partida (visible solo durante la partida) -->
+                <button id="btn-game-menu" onclick="openModal('menu-modal')" title="Opciones de partida" class="hidden p-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 py-5 pb-28">
+
+        <!-- VISTA 1: CONFIGURACIÓN DE NUEVA PARTIDA -->
+        <section id="setup-view" class="space-y-5 fade-in">
+            <!-- Tarjeta de formato de partida -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-felt-50 dark:bg-felt-900/40 text-felt-600 dark:text-felt-400 flex items-center justify-center font-extrabold text-base shrink-0">
+                    10R
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">Partida a 10 rondas</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sin eliminaciones · Gana quien acumule menos puntos al final</p>
+                </div>
+            </div>
+
+            <!-- Tarjeta de jugadores -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200">Jugadores (<span id="setup-player-count">0</span>)</h2>
+                    <span class="text-xs text-slate-400">Mín. 2 jugadores</span>
+                </div>
+
+                <!-- Input para añadir jugador -->
+                <form onsubmit="addSetupPlayer(event)" class="flex gap-2 mb-4">
+                    <input id="new-player-name" type="text" maxlength="18" placeholder="Nombre del jugador..." autocomplete="off" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-felt-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm active:scale-95 transition-transform">
+                        Añadir
+                    </button>
+                </form>
+
+                <!-- Lista de jugadores añadidos -->
+                <ul id="setup-players-list" class="space-y-2">
+                    <!-- Dinámico -->
+                </ul>
+            </div>
+
+            <!-- Botón Empezar Partida -->
+            <button id="btn-start-game" onclick="startGame()" class="w-full py-4 rounded-2xl bg-felt-600 hover:bg-felt-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-felt-600/25 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+                <span>Comenzar partida</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+        </section>
+
+        <!-- VISTA 2: PARTIDA EN CURSO -->
+        <section id="game-view" class="hidden space-y-5 fade-in">
+
+            <!-- Progreso de rondas -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                    <span class="text-slate-500 dark:text-slate-400">Progreso de la partida</span>
+                    <span id="round-progress-label" class="text-felt-600 dark:text-felt-400">0 / 10 rondas</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="round-progress-bar" class="h-full bg-felt-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Pestañas: Marcador / Manos -->
+            <div class="grid grid-cols-2 p-1 bg-slate-200/70 dark:bg-slate-800/80 rounded-2xl">
+                <button id="tab-board" onclick="switchTab('board')" class="py-2 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+                    Marcador
+                </button>
+                <button id="tab-history" onclick="switchTab('history')" class="py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400">
+                    Manos (<span id="round-count-badge">0</span>/10)
+                </button>
+            </div>
+
+            <!-- Banner de Ganador (al completar las 10 rondas) -->
+            <div id="winner-banner" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+                <div>
+                    <p id="winner-banner-kicker" class="text-xs font-semibold uppercase tracking-wider opacity-90">¡Fin de la partida (10 rondas)!</p>
+                    <p id="winner-banner-text" class="text-lg font-extrabold mt-0.5"></p>
+                </div>
+                <span class="text-3xl">🏆</span>
+            </div>
+
+            <!-- SUBVISTA: MARCADOR -->
+            <div id="panel-board" class="space-y-3">
+                <!-- Tarjetas de jugadores generadas por JS -->
+            </div>
+
+            <!-- SUBVISTA: TABLA DE MANOS -->
+            <div id="panel-history" class="hidden space-y-3">
+                <!-- Tabla generada por JS -->
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Barra Inferior Fija (Solo en partida) -->
+    <div id="bottom-action-bar" class="hidden fixed bottom-0 left-0 right-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-3 safe-bottom">
+        <div class="max-w-lg mx-auto flex gap-2.5">
+            <button id="btn-add-round" onclick="openRoundModal()" class="flex-1 py-3.5 px-5 rounded-2xl bg-felt-600 hover:bg-felt-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-felt-600/25 transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span id="btn-add-round-label">Anotar mano</span>
+            </button>
+            <button id="btn-finish-game" onclick="askConfirmation('finish_game')" class="px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-700 dark:text-slate-200 font-bold text-sm transition-all shrink-0">
+                Terminar
+            </button>
+            <div id="finished-actions" class="hidden flex-1 flex gap-2.5">
+                <button onclick="shareWhatsApp()" class="flex-1 py-3.5 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-[#25D366]/25 transition-all flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.22-1.63a11.93 11.93 0 005.84 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.41zM12.07 21.84h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.22-3.69.97.99-3.6-.24-.37a9.89 9.89 0 01-1.52-5.27c0-5.47 4.45-9.92 9.92-9.92 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 012.91 7.01c0 5.47-4.46 9.87-9.96 9.87zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+                    </svg>
+                    <span>Enviar por WhatsApp</span>
+                </button>
+                <button onclick="askConfirmation('rematch')" class="py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-800 dark:text-slate-100 font-bold text-sm transition-all shrink-0">
+                    Revancha
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ANOTAR / EDITAR MANO -->
+    <div id="round-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl slide-up border border-slate-200 dark:border-slate-800">
+            <!-- Cabecera del Modal -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <h3 id="round-modal-title" class="text-lg font-bold">Mano 1</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Puntos en mano (quien cierra: 5 o menos, 0 si se quedó sin cartas)</p>
+                </div>
+                <button onclick="closeModal('round-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cuerpo con inputs de jugadores -->
+            <form id="round-form" onsubmit="saveRound(event)" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <div id="round-inputs-container" class="space-y-3">
+                    <!-- Inputs dinámicos -->
+                </div>
+
+                <!-- Botón guardar -->
+                <div class="pt-3 sticky bottom-0 bg-white dark:bg-slate-900">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-felt-600 hover:bg-felt-700 active:scale-[0.98] text-white font-bold text-base shadow-md transition-all">
+                        Guardar puntuación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: OPCIONES DE PARTIDA -->
+    <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl slide-up border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="text-lg font-bold">Opciones de partida</h3>
+                <button onclick="closeModal('menu-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <button onclick="openAddMidgamePlayerModal()" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                </span>
+                <div>
+                    <div class="text-sm font-semibold">Añadir jugador</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Se une con la puntuación más alta actual</div>
+                </div>
+            </button>
+
+            <button onclick="copySummary()" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                </span>
+                <div>
+                    <div class="text-sm font-semibold">Copiar resumen</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Para compartir por WhatsApp o notas</div>
+                </div>
+            </button>
+
+            <button id="menu-btn-finish-game" onclick="askConfirmation('finish_game')" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                </span>
+                <div>
+                    <div class="text-sm font-semibold">Terminar partida ahora</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Cerrar el marcador sin llegar a 10 manos</div>
+                </div>
+            </button>
+
+            <button onclick="askConfirmation('rematch')" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-left font-medium transition-colors">
+                <span class="w-9 h-9 rounded-xl bg-felt-100 dark:bg-felt-900/40 text-felt-600 dark:text-felt-400 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                </span>
+                <div>
+                    <div class="text-sm font-semibold">Revancha (mismos jugadores)</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Pone los marcadores a cero</div>
+                </div>
+            </button>
+
+            <button onclick="askConfirmation('new_game')" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50 text-left font-medium transition-colors text-red-600 dark:text-red-400">
+                <span class="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-900/40 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </span>
+                <div>
+                    <div class="text-sm font-semibold">Nueva partida desde cero</div>
+                    <div class="text-xs opacity-80">Cambiar lista de jugadores</div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: GUÍA RÁPIDA DE VALORES -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl slide-up border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">Referencia de valores</h3>
+                <button onclick="closeModal('rules-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Valores habituales al contar puntos en mano (pueden variar según reglas de casa):</p>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 flex justify-between items-center">
+                    <span class="font-medium">Cartas 2 al 10</span>
+                    <span class="font-bold text-felt-600 dark:text-felt-400">Su valor</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 flex justify-between items-center">
+                    <span class="font-medium">Figuras (J, Q, K)</span>
+                    <span class="font-bold text-felt-600 dark:text-felt-400">10 pts</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 flex justify-between items-center">
+                    <span class="font-medium">As (A)</span>
+                    <span class="font-bold text-felt-600 dark:text-felt-400">11 ó 1 pt</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 flex justify-between items-center">
+                    <span class="font-medium">Comodín (Joker)</span>
+                    <span class="font-bold text-felt-600 dark:text-felt-400">20 / 25 pts</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs leading-relaxed">
+                <strong>Vuestras reglas:</strong> Partida a 10 rondas sin eliminaciones. Quien cierra suma 5 puntos o menos (0 si se descarta de todas las cartas). Al terminar la ronda 10, gana quien menos puntos haya acumulado.
+            </div>
+            <button type="button" onclick="downloadAppIcon()" class="w-full py-2.5 px-3 rounded-xl bg-felt-50 dark:bg-felt-900/30 hover:bg-felt-100 dark:hover:bg-felt-900/50 text-felt-700 dark:text-felt-300 font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-felt-200 dark:border-felt-800">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Descargar icono para iPhone (icon.png)</span>
+            </button>
+            <button onclick="closeModal('rules-modal')" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR NOMBRE DE JUGADOR -->
+    <div id="edit-player-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl fade-in border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">Editar nombre</h3>
+                <button onclick="closeModal('edit-player-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form onsubmit="savePlayerName(event)" class="space-y-4">
+                <input id="edit-player-name-input" type="text" maxlength="18" required autocomplete="off" placeholder="Nombre del jugador..." class="w-full px-3.5 py-3 text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-felt-500">
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeModal('edit-player-modal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-felt-600 hover:bg-felt-700 text-white font-semibold text-sm">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AÑADIR JUGADOR CON PARTIDA EMPEZADA -->
+    <div id="add-midgame-player-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl fade-in border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold">Añadir jugador</h3>
+                <button onclick="closeModal('add-midgame-player-modal')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p id="midgame-join-info" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+            <form onsubmit="addMidgamePlayer(event)" class="space-y-4">
+                <input id="midgame-player-name-input" type="text" maxlength="18" required autocomplete="off" placeholder="Nombre del nuevo jugador..." class="w-full px-3.5 py-3 text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-felt-500">
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeModal('add-midgame-player-modal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-felt-600 hover:bg-felt-700 text-white font-semibold text-sm">
+                        Incorporar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN PERSONALIZADA (Sin alert/confirm nativo) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl fade-in border border-slate-200 dark:border-slate-800">
+            <h3 id="confirm-title" class="text-lg font-bold">¿Estás seguro?</h3>
+            <p id="confirm-desc" class="text-sm text-slate-600 dark:text-slate-400"></p>
+            <div class="flex gap-2.5 pt-1">
+                <button onclick="closeModal('confirm-modal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-sm">
+                    Cancelar
+                </button>
+                <button id="confirm-ok-btn" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-sm font-medium shadow-lg whitespace-nowrap">
+        Mensaje
+    </div>
+
+    <script>
+        /* =====================================================================
+           ESTADO DE LA APLICACIÓN Y PERSISTENCIA
+           ===================================================================== */
+        const STORAGE_KEY = 'escala40_scorekeeper_10r_v1';
+        const TOTAL_ROUNDS = 10;
+        const PESETAS_PER_EURO = 166.386;
+
+        let state = {
+            status: 'setup', // 'setup' | 'playing'
+            players: [
+                { id: 'p1', name: 'Jugador 1', initialScore: 0 },
+                { id: 'p2', name: 'Jugador 2', initialScore: 0 }
+            ],
+            rounds: [],      // Array de hasta 10 objetos: { id, scores: { playerId: number } }
+            finishedEarly: false
+        };
+
+        let activeTab = 'board';
+        let editingRoundIndex = null; // null = nueva mano, número = editar mano existente
+        let editingPlayerId = null;   // ID del jugador cuyo nombre se está editando
+        let pendingConfirmAction = null;
+
+        /**
+         * Inicializa el tema claro/oscuro según preferencia guardada o del sistema.
+         */
+        function initTheme() {
+            try {
+                const savedTheme = localStorage.getItem('escala40_theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+                document.documentElement.classList.toggle('dark', isDark);
+                updateThemeUI(isDark);
+            } catch (e) {
+                console.error('Error al inicializar tema:', e);
+            }
+        }
+
+        /**
+         * Alterna entre modo claro y modo oscuro y guarda la preferencia.
+         */
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('escala40_theme', isDark ? 'dark' : 'light');
+            } catch (e) {
+                console.error('Error al guardar tema:', e);
+            }
+            updateThemeUI(isDark);
+        }
+
+        /**
+         * Sincroniza los iconos sol/luna y el color de la barra de estado móvil.
+         */
+        function updateThemeUI(isDark) {
+            const sun = document.getElementById('icon-sun');
+            const moon = document.getElementById('icon-moon');
+            if (sun) sun.classList.toggle('hidden', !isDark);
+            if (moon) moon.classList.toggle('hidden', isDark);
+
+            const themeMeta = document.getElementById('meta-theme-color');
+            if (themeMeta) {
+                themeMeta.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
+            }
+        }
+
+        /**
+         * Guarda el estado actual de la partida en localStorage.
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Error al guardar el estado:', e);
+            }
+        }
+
+        /**
+         * Carga el estado guardado de la partida desde localStorage si existe.
+         */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.players)) {
+                    state = {
+                        status: parsed.status === 'playing' ? 'playing' : 'setup',
+                        players: parsed.players.map(p => ({
+                            id: p.id,
+                            name: p.name,
+                            initialScore: typeof p.initialScore === 'number' ? p.initialScore : 0
+                        })),
+                        rounds: Array.isArray(parsed.rounds) ? parsed.rounds : [],
+                        finishedEarly: Boolean(parsed.finishedEarly)
+                    };
+                }
+            } catch (e) {
+                console.error('Error al cargar el estado:', e);
+            }
+        }
+
+        /**
+         * Indica si la partida ha terminado (por llegar a 10 rondas o cierre manual).
+         */
+        function isGameFinished() {
+            return Boolean(state.finishedEarly) || state.rounds.length >= TOTAL_ROUNDS;
+        }
+
+        /**
+         * Dibuja en un canvas el icono verde "40" y devuelve su imagen PNG.
+         */
+        function generateIconDataUrl() {
+            const size = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Fondo con degradado verde (sin esquinas transparentes para iOS)
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#10b981');
+            grad.addColorStop(1, '#047857');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Detalle sutil de carta en la esquina superior
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.beginPath();
+            ctx.arc(size * 0.85, size * 0.15, 110, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Texto "40" centrado
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 260px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('40', size / 2, size / 2 + 12);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        /**
+         * Configura el manifiesto web para instalación en Android/navegadores compatibles.
+         */
+        function setupMobileAppAssets() {
+            try {
+                const isWebOrigin = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+                const iconUrl = isWebOrigin
+                    ? new URL('icon.png', window.location.href).href
+                    : generateIconDataUrl();
+                const startUrl = isWebOrigin ? window.location.href : './';
+
+                const manifest = {
+                    name: 'Marcador Escala 40',
+                    short_name: 'Escala 40',
+                    start_url: startUrl,
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#059669',
+                    icons: [
+                        { src: iconUrl, sizes: '180x180', type: 'image/png' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestEl = document.getElementById('app-manifest');
+                if (manifestEl) {
+                    manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+                }
+            } catch (e) {
+                console.error('Error al configurar manifiesto:', e);
+            }
+        }
+
+        /**
+         * Descarga el archivo icon.png generado para subirlo junto a index.html (necesario en iPhone).
+         */
+        function downloadAppIcon() {
+            try {
+                const dataUrl = generateIconDataUrl();
+                const link = document.createElement('a');
+                link.download = 'icon.png';
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Icono icon.png descargado');
+            } catch (e) {
+                console.error('Error al descargar icono:', e);
+                showToast('No se pudo descargar el icono');
+            }
+        }
+
+        /* =====================================================================
+           UTILIDADES GENERALES
+           ===================================================================== */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        /* =====================================================================
+           CÁLCULOS DE PUNTUACIÓN Y EUROS
+           ===================================================================== */
+        function getPlayerTotal(playerId) {
+            const player = state.players.find(p => p.id === playerId);
+            const initial = player && typeof player.initialScore === 'number' ? player.initialScore : 0;
+            const roundsSum = state.rounds.reduce((acc, r) => {
+                const val = r.scores && typeof r.scores[playerId] === 'number' ? r.scores[playerId] : 0;
+                return acc + val;
+            }, 0);
+            return initial + roundsSum;
+        }
+
+        function getSortedPlayers() {
+            return [...state.players]
+                .map(p => ({ ...p, total: getPlayerTotal(p.id) }))
+                .sort((a, b) => a.total - b.total);
+        }
+
+        function getLeaderScore() {
+            if (state.players.length === 0) return 0;
+            return Math.min(...state.players.map(p => getPlayerTotal(p.id)));
+        }
+
+        function getMaxScore() {
+            if (state.players.length === 0) return 0;
+            return Math.max(...state.players.map(p => getPlayerTotal(p.id)));
+        }
+
+        function formatEuros(points) {
+            const euros = points / PESETAS_PER_EURO;
+            return euros.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        /* =====================================================================
+           CONFIGURACIÓN INICIAL Y GESTIÓN DE JUGADORES
+           ===================================================================== */
+        function renderSetup() {
+            const list = document.getElementById('setup-players-list');
+            const countEl = document.getElementById('setup-player-count');
+            const startBtn = document.getElementById('btn-start-game');
+
+            countEl.textContent = state.players.length;
+            startBtn.disabled = state.players.length < 2;
+
+            if (state.players.length === 0) {
+                list.innerHTML = '<li class="text-center py-4 text-xs text-slate-400">Añade al menos 2 jugadores para comenzar</li>';
+                return;
+            }
+
+            list.innerHTML = state.players.map((p, idx) => `
+                <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-felt-100 dark:bg-felt-900/50 text-felt-700 dark:text-felt-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="font-medium text-sm truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openEditPlayerModal('${p.id}')" title="Editar nombre" class="p-1.5 rounded-lg text-slate-400 hover:text-felt-600 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </button>
+                        <button type="button" onclick="removeSetupPlayer('${p.id}')" title="Eliminar jugador" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function addSetupPlayer(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-player-name');
+            const name = input.value.trim();
+            if (!name) return;
+
+            state.players.push({
+                id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name,
+                initialScore: 0
+            });
+            input.value = '';
+            saveState();
+            renderSetup();
+        }
+
+        function removeSetupPlayer(playerId) {
+            state.players = state.players.filter(p => p.id !== playerId);
+            saveState();
+            renderSetup();
+        }
+
+        function openEditPlayerModal(playerId) {
+            const player = state.players.find(p => p.id === playerId);
+            if (!player) return;
+            editingPlayerId = playerId;
+            const input = document.getElementById('edit-player-name-input');
+            input.value = player.name;
+            openModal('edit-player-modal');
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 50);
+        }
+
+        function savePlayerName(event) {
+            event.preventDefault();
+            const input = document.getElementById('edit-player-name-input');
+            const newName = input.value.trim();
+            if (!newName || !editingPlayerId) return;
+
+            const player = state.players.find(p => p.id === editingPlayerId);
+            if (player) {
+                player.name = newName;
+                saveState();
+                render();
+                showToast('Nombre actualizado');
+            }
+            editingPlayerId = null;
+            closeModal('edit-player-modal');
+        }
+
+        function openAddMidgamePlayerModal() {
+            closeModal('menu-modal');
+            const maxPts = getMaxScore();
+            const infoEl = document.getElementById('midgame-join-info');
+            infoEl.textContent = `El nuevo jugador se incorporará con ${maxPts} puntos (la puntuación más alta acumulada hasta el momento).`;
+            const input = document.getElementById('midgame-player-name-input');
+            input.value = '';
+            openModal('add-midgame-player-modal');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function addMidgamePlayer(event) {
+            event.preventDefault();
+            const input = document.getElementById('midgame-player-name-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const maxPts = getMaxScore();
+            state.players.push({
+                id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name,
+                initialScore: maxPts
+            });
+
+            saveState();
+            closeModal('add-midgame-player-modal');
+            render();
+            showToast(`${name} añadido con ${maxPts} pts`);
+        }
+
+        function startGame() {
+            if (state.players.length < 2) {
+                showToast('Añade al menos 2 jugadores');
+                return;
+            }
+            state.status = 'playing';
+            state.rounds = [];
+            state.finishedEarly = false;
+            state.players = state.players.map(p => ({ ...p, initialScore: 0 }));
+            activeTab = 'board';
+            saveState();
+            render();
+        }
+
+        /* =====================================================================
+           RENDERIZADO DE PARTIDA (MARCADOR Y TABLA DE MANOS)
+           ===================================================================== */
+        function switchTab(tab) {
+            activeTab = tab;
+            const tabBoard = document.getElementById('tab-board');
+            const tabHistory = document.getElementById('tab-history');
+            const panelBoard = document.getElementById('panel-board');
+            const panelHistory = document.getElementById('panel-history');
+
+            const activeClasses = ['bg-white', 'dark:bg-slate-900', 'text-slate-900', 'dark:text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-slate-600', 'dark:text-slate-400'];
+
+            if (tab === 'board') {
+                tabBoard.classList.add(...activeClasses);
+                tabBoard.classList.remove(...inactiveClasses);
+                tabHistory.classList.remove(...activeClasses);
+                tabHistory.classList.add(...inactiveClasses);
+                panelBoard.classList.remove('hidden');
+                panelHistory.classList.add('hidden');
+            } else {
+                tabHistory.classList.add(...activeClasses);
+                tabHistory.classList.remove(...inactiveClasses);
+                tabBoard.classList.remove(...activeClasses);
+                tabBoard.classList.add(...inactiveClasses);
+                panelHistory.classList.remove('hidden');
+                panelBoard.classList.add('hidden');
+            }
+        }
+
+        function render() {
+            const setupView = document.getElementById('setup-view');
+            const gameView = document.getElementById('game-view');
+            const bottomBar = document.getElementById('bottom-action-bar');
+            const menuBtn = document.getElementById('btn-game-menu');
+            const subtitle = document.getElementById('header-subtitle');
+
+            if (state.status === 'setup') {
+                setupView.classList.remove('hidden');
+                gameView.classList.add('hidden');
+                bottomBar.classList.add('hidden');
+                menuBtn.classList.add('hidden');
+                subtitle.textContent = 'Configurar partida';
+                renderSetup();
+            } else {
+                setupView.classList.add('hidden');
+                gameView.classList.remove('hidden');
+                bottomBar.classList.remove('hidden');
+                menuBtn.classList.remove('hidden');
+                renderGame();
+            }
+        }
+
+        function renderGame() {
+            const finished = isGameFinished();
+            const roundsPlayed = state.rounds.length;
+
+            // Subtítulo y progreso
+            const subtitle = document.getElementById('header-subtitle');
+            subtitle.textContent = finished
+                ? `Finalizada · ${roundsPlayed} ${roundsPlayed === 1 ? 'mano' : 'manos'}`
+                : `Mano ${roundsPlayed} de ${TOTAL_ROUNDS}`;
+
+            const progressPct = finished ? 100 : Math.min(100, (roundsPlayed / TOTAL_ROUNDS) * 100);
+            document.getElementById('round-progress-label').textContent = `${roundsPlayed} / ${TOTAL_ROUNDS} rondas`;
+            document.getElementById('round-progress-bar').style.width = `${progressPct}%`;
+            document.getElementById('round-count-badge').textContent = roundsPlayed;
+
+            // Banner de ganador
+            const winnerBanner = document.getElementById('winner-banner');
+            const winnerKicker = document.getElementById('winner-banner-kicker');
+            const winnerText = document.getElementById('winner-banner-text');
+
+            if (finished && state.players.length > 0) {
+                const sorted = getSortedPlayers();
+                const minScore = sorted[0].total;
+                const winners = sorted.filter(p => p.total === minScore);
+
+                winnerKicker.textContent = state.finishedEarly && roundsPlayed < TOTAL_ROUNDS
+                    ? `¡Partida finalizada (${roundsPlayed} ${roundsPlayed === 1 ? 'mano' : 'manos'})!`
+                    : `¡Fin de la partida (${TOTAL_ROUNDS} rondas)!`;
+
+                if (winners.length === 1) {
+                    winnerText.textContent = `Gana ${winners[0].name} con ${minScore} pts`;
+                } else {
+                    winnerText.textContent = `Empate: ${winners.map(w => w.name).join(' y ')} (${minScore} pts)`;
+                }
+                winnerBanner.classList.remove('hidden');
+            } else {
+                winnerBanner.classList.add('hidden');
+            }
+
+            // Barra inferior y botón terminar en menú
+            const btnAddRound = document.getElementById('btn-add-round');
+            const btnAddRoundLabel = document.getElementById('btn-add-round-label');
+            const btnFinish = document.getElementById('btn-finish-game');
+            const finishedActions = document.getElementById('finished-actions');
+            const menuFinishBtn = document.getElementById('menu-btn-finish-game');
+
+            if (finished) {
+                btnAddRound.classList.add('hidden');
+                btnFinish.classList.add('hidden');
+                finishedActions.classList.remove('hidden');
+                if (menuFinishBtn) menuFinishBtn.classList.add('hidden');
+            } else {
+                btnAddRound.classList.remove('hidden');
+                btnFinish.classList.remove('hidden');
+                finishedActions.classList.add('hidden');
+                btnAddRoundLabel.textContent = `Anotar mano ${roundsPlayed + 1}`;
+                if (menuFinishBtn) menuFinishBtn.classList.remove('hidden');
+            }
+
+            renderBoard();
+            renderHistory();
+            switchTab(activeTab);
+        }
+
+        function renderBoard() {
+            const container = document.getElementById('panel-board');
+            const sorted = getSortedPlayers();
+            const minScore = sorted.length > 0 ? sorted[0].total : 0;
+            const finished = isGameFinished();
+
+            let cardsHtml = sorted.map((p, index) => {
+                const isLeader = p.total === minScore && (state.rounds.length > 0 || finished);
+                const diff = p.total - minScore;
+                const posLabel = `${index + 1}º`;
+                const lastRoundScore = state.rounds.length > 0
+                    ? state.rounds[state.rounds.length - 1].scores[p.id]
+                    : null;
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border ${isLeader ? 'border-felt-400 dark:border-felt-600 ring-1 ring-felt-400/30' : 'border-slate-200/80 dark:border-slate-800'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${isLeader ? 'bg-felt-100 dark:bg-felt-900/50 text-felt-700 dark:text-felt-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                                ${isLeader ? '🏆' : posLabel}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="font-bold text-base truncate">${escapeHtml(p.name)}</h3>
+                                    <button type="button" onclick="openEditPlayerModal('${p.id}')" title="Editar nombre" class="p-1 rounded-lg text-slate-400 hover:text-felt-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                    </button>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    ${diff === 0
+                                        ? (state.rounds.length > 0 ? '<span class="text-felt-600 dark:text-felt-400 font-semibold">Líder</span>' : '<span>Inicio</span>')
+                                        : `<span>+${diff} del líder</span>`
+                                    }
+                                    ${typeof lastRoundScore === 'number' ? `<span class="opacity-60">· Última: +${lastRoundScore}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-2xl font-extrabold tracking-tight ${isLeader ? 'text-felt-600 dark:text-felt-400' : 'text-slate-900 dark:text-white'}">${p.total}</div>
+                            <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">pts</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (!finished) {
+                cardsHtml += `
+                    <button type="button" onclick="openAddMidgamePlayerModal()" class="w-full py-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-felt-600 dark:hover:text-felt-400 hover:border-felt-400 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Añadir jugador a la partida</span>
+                    </button>
+                `;
+            }
+
+            container.innerHTML = cardsHtml;
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('panel-history');
+            const hasInitialScores = state.players.some(p => (p.initialScore || 0) > 0);
+
+            if (state.rounds.length === 0 && !hasInitialScores) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200/80 dark:border-slate-800">
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Todavía no hay manos anotadas</p>
+                        <p class="text-xs text-slate-400 mt-1">Pulsa «Anotar mano» para registrar la primera ronda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const leaderScore = getLeaderScore();
+
+            // Cabecera de jugadores
+            const headerCols = state.players.map(p => `
+                <th class="px-3 py-2.5 text-center text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    ${escapeHtml(p.name)}
+                </th>
+            `).join('');
+
+            // Fila de entrada (si algún jugador se unió a mitad de partida)
+            let bodyRows = '';
+            if (hasInitialScores) {
+                const entryCols = state.players.map(p => {
+                    const init = p.initialScore || 0;
+                    return `<td class="px-3 py-2.5 text-center text-xs font-medium ${init > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-400'}">${init > 0 ? init : '—'}</td>`;
+                }).join('');
+                bodyRows += `
+                    <tr class="border-b border-slate-100 dark:border-slate-800 bg-amber-50/40 dark:bg-amber-950/10">
+                        <td class="px-3 py-2.5 text-xs font-semibold text-amber-700 dark:text-amber-400 whitespace-nowrap">Entrada</td>
+                        ${entryCols}
+                        <td class="px-2 py-2.5"></td>
+                    </tr>
+                `;
+            }
+
+            // Filas de cada mano
+            bodyRows += state.rounds.map((round, idx) => {
+                const cols = state.players.map(p => {
+                    const hasVal = round.scores && typeof round.scores[p.id] === 'number';
+                    if (!hasVal) {
+                        return '<td class="px-3 py-2.5 text-center text-xs text-slate-300 dark:text-slate-600">—</td>';
+                    }
+                    const val = round.scores[p.id];
+                    const isZero = val === 0;
+                    return `
+                        <td class="px-3 py-2.5 text-center text-sm ${isZero ? 'font-extrabold text-felt-600 dark:text-felt-400' : 'font-medium text-slate-700 dark:text-slate-200'}">
+                            ${val}
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                        <td class="px-3 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">M${idx + 1}</td>
+                        ${cols}
+                        <td class="px-2 py-2.5 whitespace-nowrap text-right">
+                            <div class="inline-flex items-center gap-0.5">
+                                <button type="button" onclick="openRoundModal(${idx})" title="Editar mano" class="p-1.5 rounded-lg text-slate-400 hover:text-felt-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                </button>
+                                <button type="button" onclick="askConfirmation('delete_round', ${idx})" title="Borrar mano" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Fila de TOTAL
+            const totalCols = state.players.map(p => {
+                const total = getPlayerTotal(p.id);
+                const isLeader = total === leaderScore;
+                return `
+                    <td class="px-3 py-3 text-center text-sm font-extrabold ${isLeader ? 'text-felt-600 dark:text-felt-400' : 'text-slate-900 dark:text-white'}">
+                        ${total}
+                    </td>
+                `;
+            }).join('');
+
+            // Fila de EUROS (exento quien va en primera posición)
+            const euroCols = state.players.map(p => {
+                const total = getPlayerTotal(p.id);
+                const isLeader = total === leaderScore;
+                return `
+                    <td class="px-3 py-2.5 text-center text-xs font-bold whitespace-nowrap ${isLeader ? 'text-slate-400' : 'text-emerald-700 dark:text-emerald-400'}">
+                        ${isLeader ? '—' : formatEuros(total)}
+                    </td>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                    <th class="px-3 py-2.5 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Mano</th>
+                                    ${headerCols}
+                                    <th class="px-2 py-2.5"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${bodyRows}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-slate-100/90 dark:bg-slate-800/90 border-t-2 border-slate-200 dark:border-slate-700">
+                                    <td class="px-3 py-3 text-xs font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Total</td>
+                                    ${totalCols}
+                                    <td class="px-2 py-3"></td>
+                                </tr>
+                                <tr class="bg-emerald-50/60 dark:bg-emerald-950/20 border-t border-slate-200/80 dark:border-slate-800">
+                                    <td class="px-3 py-2.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">EUROS</td>
+                                    ${euroCols}
+                                    <td class="px-2 py-2.5"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           ANOTAR Y EDITAR MANOS
+           ===================================================================== */
+        function openRoundModal(roundIndex = null) {
+            if (roundIndex === null && isGameFinished()) {
+                showToast('La partida ya ha finalizado');
+                return;
+            }
+            editingRoundIndex = roundIndex;
+            const isEdit = roundIndex !== null;
+            const existingRound = isEdit ? state.rounds[roundIndex] : null;
+
+            const titleEl = document.getElementById('round-modal-title');
+            titleEl.textContent = isEdit ? `Editar mano ${roundIndex + 1}` : `Mano ${state.rounds.length + 1}`;
+
+            const container = document.getElementById('round-inputs-container');
+            container.innerHTML = state.players.map(p => {
+                const val = existingRound && typeof existingRound.scores[p.id] === 'number'
+                    ? existingRound.scores[p.id]
+                    : '';
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+                        <div class="min-w-0 flex-1">
+                            <label for="score-input-${p.id}" class="block font-semibold text-sm truncate">${escapeHtml(p.name)}</label>
+                            <span class="text-[11px] text-slate-400">Acumulado: ${getPlayerTotal(p.id)} pts</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="setQuickScore('${p.id}', 0)" class="px-2.5 py-2 rounded-xl bg-felt-100 dark:bg-felt-900/50 hover:bg-felt-200 dark:hover:bg-felt-900 text-felt-700 dark:text-felt-300 text-xs font-bold active:scale-95 transition-transform">
+                                Cerró (0)
+                            </button>
+                            <input
+                                id="score-input-${p.id}"
+                                data-player-id="${p.id}"
+                                type="number"
+                                inputmode="numeric"
+                                min="0"
+                                step="1"
+                                value="${val}"
+                                placeholder="0"
+                                required
+                                class="round-score-input w-20 px-3 py-2 text-center text-base font-bold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-felt-500"
+                            >
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            openModal('round-modal');
+        }
+
+        function setQuickScore(playerId, value) {
+            const input = document.getElementById(`score-input-${playerId}`);
+            if (input) {
+                input.value = value;
+            }
+        }
+
+        function saveRound(event) {
+            event.preventDefault();
+            const inputs = document.querySelectorAll('.round-score-input');
+            const scores = {};
+
+            for (const input of inputs) {
+                const pid = input.dataset.playerId;
+                const parsed = parseInt(input.value, 10);
+                if (isNaN(parsed) || parsed < 0) {
+                    showToast('Introduce solo puntuaciones válidas (0 o más)');
+                    input.focus();
+                    return;
+                }
+                scores[pid] = parsed;
+            }
+
+            if (editingRoundIndex !== null) {
+                state.rounds[editingRoundIndex].scores = scores;
+                showToast(`Mano ${editingRoundIndex + 1} actualizada`);
+            } else {
+                state.rounds.push({
+                    id: 'r_' + Date.now(),
+                    scores
+                });
+                showToast(state.rounds.length >= TOTAL_ROUNDS ? '¡Partida finalizada!' : `Mano ${state.rounds.length} guardada`);
+            }
+
+            editingRoundIndex = null;
+            saveState();
+            closeModal('round-modal');
+            render();
+        }
+
+        /* =====================================================================
+           CONFIRMACIONES Y ACCIONES DE PARTIDA
+           ===================================================================== */
+        function askConfirmation(action, extra = null) {
+            closeModal('menu-modal');
+            pendingConfirmAction = { action, extra };
+
+            const title = document.getElementById('confirm-title');
+            const desc = document.getElementById('confirm-desc');
+            const okBtn = document.getElementById('confirm-ok-btn');
+
+            // Restaurar estilo base del botón de confirmar
+            okBtn.className = 'flex-1 py-3 rounded-xl text-white font-semibold text-sm transition-colors';
+
+            if (action === 'finish_game') {
+                title.textContent = '¿Terminar la partida ahora?';
+                desc.textContent = `Se cerrará el marcador con ${state.rounds.length} ${state.rounds.length === 1 ? 'mano jugada' : 'manos jugadas'} y se proclamará al ganador actual.`;
+                okBtn.textContent = 'Terminar';
+                okBtn.classList.add('bg-felt-600', 'hover:bg-felt-700');
+            } else if (action === 'rematch') {
+                title.textContent = '¿Empezar revancha?';
+                desc.textContent = 'Se pondrán a cero todas las puntuaciones manteniendo la lista actual de jugadores.';
+                okBtn.textContent = 'Sí, revancha';
+                okBtn.classList.add('bg-felt-600', 'hover:bg-felt-700');
+            } else if (action === 'new_game') {
+                title.textContent = '¿Nueva partida desde cero?';
+                desc.textContent = 'Volverás a la pantalla de configuración y se borrará el progreso actual.';
+                okBtn.textContent = 'Nueva partida';
+                okBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+            } else if (action === 'delete_round') {
+                title.textContent = `¿Borrar la mano ${extra + 1}?`;
+                desc.textContent = 'Los puntos de esta mano se restarán del marcador total.';
+                okBtn.textContent = 'Borrar';
+                okBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+            }
+
+            okBtn.onclick = executePendingConfirmation;
+            openModal('confirm-modal');
+        }
+
+        function executePendingConfirmation() {
+            if (!pendingConfirmAction) return;
+            const { action, extra } = pendingConfirmAction;
+            pendingConfirmAction = null;
+            closeModal('confirm-modal');
+
+            if (action === 'finish_game') {
+                state.finishedEarly = true;
+                saveState();
+                render();
+                showToast('Partida finalizada');
+            } else if (action === 'rematch') {
+                state.rounds = [];
+                state.finishedEarly = false;
+                state.players = state.players.map(p => ({ ...p, initialScore: 0 }));
+                activeTab = 'board';
+                saveState();
+                render();
+                showToast('¡Nueva revancha iniciada!');
+            } else if (action === 'new_game') {
+                state.status = 'setup';
+                state.rounds = [];
+                state.finishedEarly = false;
+                state.players = state.players.map(p => ({ ...p, initialScore: 0 }));
+                saveState();
+                render();
+            } else if (action === 'delete_round' && typeof extra === 'number') {
+                state.rounds.splice(extra, 1);
+                if (state.rounds.length < TOTAL_ROUNDS) {
+                    state.finishedEarly = false;
+                }
+                saveState();
+                render();
+                showToast('Mano eliminada');
+            }
+        }
+
+        /* =====================================================================
+           COMPARTIR RESUMEN (PORTAPAPELES Y WHATSAPP)
+           ===================================================================== */
+        function buildSummaryText() {
+            const sorted = getSortedPlayers();
+            const minScore = sorted.length > 0 ? sorted[0].total : 0;
+            const roundsPlayed = state.rounds.length;
+            const finished = isGameFinished();
+
+            const header = finished
+                ? `🃏 *Escala 40 — Resultado Final (${roundsPlayed} ${roundsPlayed === 1 ? 'mano' : 'manos'})*`
+                : `🃏 *Escala 40 — Marcador (${roundsPlayed}/${TOTAL_ROUNDS} manos)*`;
+
+            const lines = sorted.map((p, idx) => {
+                const isLeader = p.total === minScore;
+                if (isLeader) {
+                    return `${idx + 1}. 🏆 *${p.name}*: ${p.total} pts`;
+                }
+                return `${idx + 1}. ${p.name}: ${p.total} pts (${formatEuros(p.total)})`;
+            });
+
+            return `${header}\n\n${lines.join('\n')}`;
+        }
+
+        function copySummary() {
+            const text = buildSummaryText();
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                closeModal('menu-modal');
+                showToast('Resumen copiado al portapapeles');
+            } catch (e) {
+                console.error('Error al copiar resumen:', e);
+                showToast('No se pudo copiar el resumen');
+            }
+        }
+
+        function shareWhatsApp() {
+            const text = buildSummaryText();
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        /* =====================================================================
+           INICIALIZACIÓN
+           ===================================================================== */
+        window.onload = function () {
+            initTheme();
+            loadState();
+            setupMobileAppAssets();
+            render();
+        };
+    </script>
+</body>
+</html>
