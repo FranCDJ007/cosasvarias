@@ -714,13 +714,29 @@
 
       // Sustituye estos valores por los de tu propio proyecto de Firebase si cambias de cuenta.
       const customFirebaseConfig = {
-        apiKey: "AIzaSyA-ejemplo-bingolivo",
+        apiKey: "AIzaSyB5n2Ya3i2uYAEbKV-NFmlU3eQVWCvm0ko",
         authDomain: "bingolivo.firebaseapp.com",
         projectId: "bingolivo",
         storageBucket: "bingolivo.firebasestorage.app",
         messagingSenderId: "145639012702",
-        appId: "1:145639012702:web:bingolivo",
+        appId: "1:145639012702:web:bf025e4755702b6d27f7cf",
       };
+
+      function getEffectiveFirebaseConfig() {
+        if (isPreviewHost) {
+          return JSON.parse(__firebase_config);
+        }
+        try {
+          const saved = localStorage.getItem('bingolivo_firebase_config_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.apiKey && !String(parsed.apiKey).includes('ejemplo')) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        return customFirebaseConfig;
+      }
 
       const CARD_THEMES = [
         { id: 'sky', name: 'Azul', hex: '#0ea5e9', border: '#0369a1', light: '#e0f2fe', dauber: 'rgba(14, 165, 233, 0.72)' },
@@ -2358,7 +2374,7 @@
         checkUrlRoomInvite();
 
         try {
-          const configToUse = isPreviewHost ? JSON.parse(__firebase_config) : customFirebaseConfig;
+          const configToUse = getEffectiveFirebaseConfig();
           if (!configToUse || !configToUse.apiKey) {
             el.roomConnectionStatus.textContent = 'Servicio en vivo no configurado (modo local).';
             return;
@@ -2388,7 +2404,9 @@
           console.error('Error conectando Firebase:', err);
           const code = err?.code || err?.message || 'desconocido';
           let hint = '';
-          if (String(code).includes('permission-denied-on-the-service')) {
+          if (String(code).includes('api-key-not-valid')) {
+            hint = ' — Sustituye customFirebaseConfig en index.html por la API key real de tu proyecto BingOlivo en Firebase.';
+          } else if (String(code).includes('permission-denied-on-the-service')) {
             hint = ' — Revisa en Google Cloud (Credenciales → Browser key) que no haya restricciones de API o sitio web bloqueando Authentication.';
           }
           el.roomConnectionStatus.textContent = `Error Firebase (${code})${hint}`;
