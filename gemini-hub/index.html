@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gemini Hub — Gestor de Conversaciones</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="application-name" content="Gemini Hub" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gemini Hub" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='50%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 12 Q34.5 29.5 52 32 Q34.5 34.5 32 52 Q29.5 34.5 12 32 Q29.5 29.5 32 12 Z' fill='%23ffffff'/%3E%3Cpath d='M48 12.5 Q48.5 15.5 51.5 16 Q48.5 16.5 48 19.5 Q47.5 16.5 44.5 16 Q47.5 15.5 48 12.5 Z' fill='%23ffffff' opacity='0.85'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2850,7 +2856,107 @@
       document.addEventListener('visibilitychange', onVisibilityOrFocus);
     }
 
+    // Genera iconos PNG al vuelo para pantalla de inicio (iOS/Android) y accesos directos
+    function drawAppIconPng(size, rounded = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#4f46e5');
+      grad.addColorStop(0.5, '#2563eb');
+      grad.addColorStop(1, '#7c3aed');
+
+      ctx.beginPath();
+      if (rounded) {
+        const r = size * 0.24;
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+      } else {
+        ctx.rect(0, 0, size, size);
+      }
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      const s = size / 64;
+
+      // Estrella principal estilo Gemini
+      ctx.beginPath();
+      ctx.moveTo(32 * s, 12 * s);
+      ctx.quadraticCurveTo(34.5 * s, 29.5 * s, 52 * s, 32 * s);
+      ctx.quadraticCurveTo(34.5 * s, 34.5 * s, 32 * s, 52 * s);
+      ctx.quadraticCurveTo(29.5 * s, 34.5 * s, 12 * s, 32 * s);
+      ctx.quadraticCurveTo(29.5 * s, 29.5 * s, 32 * s, 12 * s);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Destello secundario
+      ctx.beginPath();
+      ctx.moveTo(48 * s, 12.5 * s);
+      ctx.quadraticCurveTo(48.5 * s, 15.5 * s, 51.5 * s, 16 * s);
+      ctx.quadraticCurveTo(48.5 * s, 16.5 * s, 48 * s, 19.5 * s);
+      ctx.quadraticCurveTo(47.5 * s, 16.5 * s, 44.5 * s, 16 * s);
+      ctx.quadraticCurveTo(47.5 * s, 15.5 * s, 48 * s, 12.5 * s);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fill();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupAppIcons() {
+      try {
+        const appleIconUrl = drawAppIconPng(180, false);
+        if (appleIconUrl) {
+          let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+          if (!appleLink) {
+            appleLink = document.createElement('link');
+            appleLink.rel = 'apple-touch-icon';
+            appleLink.sizes = '180x180';
+            document.head.appendChild(appleLink);
+          }
+          appleLink.href = appleIconUrl;
+        }
+
+        const icon192 = drawAppIconPng(192, true);
+        const icon512 = drawAppIconPng(512, true);
+        if (icon192 && icon512) {
+          const manifest = {
+            name: 'Gemini Hub — Gestor de Conversaciones',
+            short_name: 'Gemini Hub',
+            start_url: location.href,
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#4f46e5',
+            icons: [
+              { src: icon192, sizes: '192x192', type: 'image/png' },
+              { src: icon512, sizes: '512x512', type: 'image/png' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          let manifestLink = document.querySelector('link[rel="manifest"]');
+          if (!manifestLink) {
+            manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            document.head.appendChild(manifestLink);
+          }
+          manifestLink.href = manifestUrl;
+        }
+      } catch (err) {
+        console.warn('No se pudieron inicializar los iconos de app:', err);
+      }
+    }
+
     function init() {
+      setupAppIcons();
       els.appsScriptPreview.textContent = APPS_SCRIPT_TEMPLATE;
       loadLocalData();
       loadDriveConfig();
