@@ -1,1 +1,2873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Hub — Gestor de Conversaciones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Barras de desplazamiento sutiles */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-800">
 
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Marca y estado de sincronización -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">Gemini Hub</h1>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                  <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span id="syncStatusText">Iniciando...</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 hidden sm:block">Catálogo personal de chats y proyectos Canvas</p>
+            </div>
+          </div>
+
+          <!-- Botón Nueva en móvil -->
+          <button id="btnNewConvMobile" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Nueva</span>
+          </button>
+        </div>
+
+        <!-- Acciones principales -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Botón Google Drive -->
+          <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition shadow-xs cursor-pointer">
+            <span id="driveIndicatorDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 19h20L12 2z" />
+              <path d="M7.5 14h9" />
+            </svg>
+            <span>Google Drive</span>
+          </button>
+
+          <!-- Botón Recargar desde Drive -->
+          <button id="btnDriveRefresh" type="button" title="Recargar datos desde Google Drive" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer">
+            <svg id="iconDriveRefresh" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden sm:inline">Recargar</span>
+          </button>
+
+          <!-- Botón Categorías -->
+          <button id="btnManageCategories" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+            </svg>
+            <span>Categorías</span>
+          </button>
+
+          <!-- Botón Exportar -->
+          <button id="btnExport" type="button" title="Exportar copia de seguridad JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span class="hidden md:inline">Exportar</span>
+          </button>
+
+          <!-- Botón Importar -->
+          <label for="inputImport" title="Importar copia de seguridad JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+            </svg>
+            <span class="hidden md:inline">Importar</span>
+          </label>
+          <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+
+          <!-- Botón Nueva en escritorio -->
+          <button id="btnNewConv" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Nueva conversación</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Aviso compacto si Drive aún no está conectado -->
+    <section id="driveSetupBanner" class="hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold text-emerald-950">Conecta tu Google Drive para sincronizar entre dispositivos</h2>
+          <p class="text-xs text-emerald-800 mt-0.5">Guarda tus conversaciones y categorías en <code class="font-mono bg-white/70 px-1.5 py-0.5 rounded">gemini-hub-data.json</code> y usa el botón de captura rápida desde cualquier chat.</p>
+        </div>
+      </div>
+      <button id="btnBannerConnectDrive" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition shrink-0 cursor-pointer">
+        Configurar Google Drive
+      </button>
+    </section>
+
+    <!-- Aviso automático si existen conversaciones duplicadas -->
+    <section id="duplicatesBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h2 id="duplicatesBannerTitle" class="text-sm font-semibold text-amber-950">Se han detectado conversaciones duplicadas</h2>
+          <p class="text-xs text-amber-800 mt-0.5">Puedes revisar las tarjetas marcadas como «Duplicado» o fusionarlas automáticamente conservando todas sus etiquetas y notas.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnFilterDuplicates" type="button" class="px-3 py-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs font-semibold transition cursor-pointer">
+          Ver solo duplicadas
+        </button>
+        <button id="btnMergeDuplicates" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+          Fusionar duplicadas
+        </button>
+      </div>
+    </section>
+
+    <!-- Tarjetas de resumen -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <button id="statCardTotal" type="button" class="text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-indigo-300 transition cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total</span>
+          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </span>
+        </div>
+        <p id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">0</p>
+      </button>
+
+      <button id="statCardProgress" type="button" class="text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-blue-300 transition cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">En progreso</span>
+          <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <p id="statProgress" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-2">0</p>
+      </button>
+
+      <button id="statCardDone" type="button" class="text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-emerald-300 transition cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Terminadas</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <p id="statDone" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">0</p>
+      </button>
+
+      <button id="statCardFav" type="button" class="text-left bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:border-amber-300 transition cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Favoritas</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </span>
+        </div>
+        <p id="statFav" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-2">0</p>
+      </button>
+    </section>
+
+    <!-- Panel de búsqueda, filtros y nube de etiquetas -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Buscador -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar por título, nota, etiqueta o enlace..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition" />
+        </div>
+
+        <!-- Filtro de categoría -->
+        <div class="md:col-span-3">
+          <select id="filterCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+            <option value="ALL">Todas las categorías</option>
+          </select>
+        </div>
+
+        <!-- Filtro de estado -->
+        <div class="md:col-span-2">
+          <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+            <option value="ALL">Todos los estados</option>
+            <option value="En progreso">En progreso</option>
+            <option value="Terminada">Terminada</option>
+            <option value="Pausada">Pausada</option>
+          </select>
+        </div>
+
+        <!-- Orden -->
+        <div class="md:col-span-2">
+          <select id="sortOrder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+            <option value="updated">Más recientes</option>
+            <option value="created">Fecha creación</option>
+            <option value="title">Título (A-Z)</option>
+            <option value="favorite">Favoritas primero</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Barra secundaria: Solo favoritas + nube de etiquetas + limpiar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <button id="btnFilterFavorites" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 text-slate-600 text-xs font-semibold transition cursor-pointer shrink-0">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>Solo favoritas</span>
+          </button>
+
+          <div id="tagCloudContainer" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <span id="resultsCount" class="text-xs font-medium text-slate-500">0 resultados</span>
+          <button id="btnClearFilters" type="button" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
+            Limpiar filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Listado de tarjetas -->
+    <section id="conversationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Estado vacío -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center max-w-xl mx-auto">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+      </div>
+      <h3 id="emptyStateTitle" class="text-base font-bold text-slate-900">Todavía no has guardado conversaciones</h3>
+      <p id="emptyStateDesc" class="text-sm text-slate-500 mt-1.5">Añade tus chats y proyectos de Canvas más importantes para encontrarlos al instante mediante categorías y etiquetas.</p>
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btnEmptyAdd" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+          Añadir primera conversación
+        </button>
+        <button id="btnEmptyResetFilters" type="button" class="hidden px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">
+          Mostrar todas
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Crear / Editar Conversación -->
+  <div id="convModalOverlay" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl my-auto overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h2 id="convModalTitle" class="text-lg font-bold text-slate-900">Nueva conversación</h2>
+        <button id="btnCloseConvModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="convForm" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input id="convId" type="hidden" />
+
+        <div>
+          <label for="convTitle" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Título *</label>
+          <input id="convTitle" type="text" required placeholder="Ej. App de finanzas personales en Canvas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+        </div>
+
+        <div>
+          <label for="convUrl" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Enlace al chat de Gemini *</label>
+          <input id="convUrl" type="url" required placeholder="https://gemini.google.com/app/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          <div id="convDuplicateAlert" class="hidden mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs text-amber-900 min-w-0">
+              <p class="font-semibold">Esta conversación ya está guardada en tu Hub</p>
+              <p id="convDuplicateTitle" class="text-amber-800 truncate mt-0.5"></p>
+            </div>
+            <button id="btnEditExistingDuplicate" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0 cursor-pointer">
+              Editar la existente
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="convCategory" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Categoría</label>
+              <button id="btnOpenCategoriesFromForm" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">Gestionar</button>
+            </div>
+            <select id="convCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white"></select>
+          </div>
+
+          <div>
+            <label for="convStatus" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Estado</label>
+            <select id="convStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white">
+              <option value="En progreso">En progreso</option>
+              <option value="Terminada">Terminada</option>
+              <option value="Pausada">Pausada</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Etiquetas -->
+        <div>
+          <label for="convTagInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Etiquetas</label>
+          <div class="flex gap-2">
+            <input id="convTagInput" type="text" placeholder="Escribe una etiqueta y pulsa Enter (ej. Canvas, React...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+            <button id="btnAddFormTag" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">Añadir</button>
+          </div>
+          <div id="formTagsList" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+          <div id="formTagSuggestionsWrap" class="hidden mt-2.5">
+            <p class="text-[11px] font-medium text-slate-400 mb-1">Etiquetas existentes (clic para añadir):</p>
+            <div id="formTagSuggestions" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="convNotes" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Notas rápidas</label>
+          <textarea id="convNotes" rows="3" placeholder="Resumen breve, qué queda pendiente o versión actual..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm resize-y"></textarea>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <input id="convFavorite" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-sm font-medium text-slate-700">Marcar como favorita</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <button id="btnCancelConvModal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">Cancelar</button>
+          <button id="btnSaveConv" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">Guardar conversación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Gestor de Categorías -->
+  <div id="categoriesModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg my-auto overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Gestionar categorías</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Crea, renombra o elimina categorías. Si borras una, sus chats pasarán a «Sin categoría».</p>
+        </div>
+        <button id="btnCloseCategoriesModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <form id="addCategoryForm" class="flex gap-2">
+          <input id="newCategoryInput" type="text" placeholder="Nombre de la nueva categoría..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer shrink-0">Crear</button>
+        </form>
+
+        <div id="categoriesList" class="space-y-2 max-h-[48vh] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button id="btnDoneCategoriesModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuración de Google Drive y Captura Rápida -->
+  <div id="driveModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl my-auto overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 19h20L12 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14h9"/></svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sincronización con Google Drive</h2>
+            <p class="text-xs text-slate-500">Guarda y sincroniza tu catálogo en <code class="font-mono text-slate-700">gemini-hub-data.json</code></p>
+          </div>
+        </div>
+        <button id="btnCloseDriveModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Formulario de conexión -->
+        <form id="driveForm" class="space-y-4">
+          <div>
+            <label for="driveUrlInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">URL de la aplicación web (Google Apps Script)</label>
+            <input id="driveUrlInput" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-mono" />
+          </div>
+
+          <div>
+            <label for="driveTokenInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Clave secreta personal (SECRET_TOKEN)</label>
+            <div class="relative">
+              <input id="driveTokenInput" type="password" required placeholder="Tu clave secreta definida en el script" class="w-full px-3.5 py-2.5 pr-20 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+              <button id="btnToggleDriveToken" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer">Mostrar</button>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="driveRememberToken" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs sm:text-sm text-slate-600">Recordar también la clave para reconectar automáticamente en mis dispositivos</span>
+          </label>
+
+          <!-- Caja de error y diagnóstico -->
+          <div id="driveErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 space-y-2">
+            <p id="driveErrorText" class="font-semibold"></p>
+            <ul class="list-disc pl-4 space-y-1 text-rose-700">
+              <li>Asegúrate de que la URL termine en <code class="font-mono font-bold">/exec</code> (no en <code class="font-mono">/dev</code>).</li>
+              <li>En <strong>Implementar → Gestionar implementaciones</strong>, verifica que <em>Quién tiene acceso</em> sea <strong>Cualquier usuario</strong>.</li>
+            </ul>
+            <div class="pt-1">
+              <a id="btnTestDriveUrl" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 font-semibold transition">
+                <span>Probar URL en nueva pestaña</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btnDisconnectDrive" type="button" class="hidden px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              Desconectar Drive
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="btnCancelDriveModal" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">Cerrar</button>
+              <button id="btnConnectDrive" type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">Conectar y sincronizar</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Sección: Captura rápida in situ (1 clic) -->
+        <div id="quickCaptureBox" class="hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/80 to-blue-50/70 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-950">Guardar conversaciones «in situ» (1 clic + IA)</h3>
+              <p class="text-xs text-indigo-800 mt-0.5">Arrastra este botón a tu barra de marcadores. Al pulsarlo dentro de un chat de Gemini, leerá un extracto de la conversación para sugerirte categoría (incluso una nueva si hace falta), etiquetas y notas rápidas.</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 shrink-0">Listo</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a id="bookmarkletLink" href="#" draggable="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm cursor-grab active:cursor-grabbing select-none">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/></svg>
+              <span>✦ Gemini Hub</span>
+            </a>
+
+            <button id="btnCopyBookmarklet" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+              Copiar código del marcador
+            </button>
+
+            <button id="btnCopyMobileQuickLink" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+              Copiar enlace rápido (móvil)
+            </button>
+          </div>
+        </div>
+
+        <!-- Guía desplegable con el código de Google Apps Script -->
+        <details class="rounded-2xl border border-slate-200 bg-slate-50/80 overflow-hidden">
+          <summary class="px-4 py-3 text-sm font-semibold text-slate-800 cursor-pointer select-none hover:bg-slate-100/70 transition flex items-center justify-between">
+            <span>Guía paso a paso y código para Google Apps Script</span>
+            <span class="text-xs font-medium text-indigo-600">Desplegar</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 space-y-3 border-t border-slate-200/70">
+            <ol class="list-decimal pl-5 text-xs text-slate-600 space-y-1.5">
+              <li>Abre <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">script.google.com</a> y abre tu proyecto de Gemini Hub.</li>
+              <li>Pulsa <strong>Copiar código</strong> abajo, pégalo en <code class="font-mono bg-white px-1 py-0.5 rounded">Código.gs</code> y rellena <code class="font-mono bg-white px-1 py-0.5 rounded">SECRET_TOKEN</code> (<strong>línea 2</strong>).</li>
+              <li><em>(Opcional para auto-relleno con IA gratis)</em> Pega tu clave gratuita de <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Groq Console</a> (empieza por <code class="font-mono bg-white px-1 py-0.5 rounded">gsk_</code>) en <code class="font-mono bg-white px-1 py-0.5 rounded">GROQ_API_KEY</code> (<strong>línea 3</strong>).</li>
+              <li>Pulsa <strong>Implementar → Gestionar implementaciones → lápiz → Nueva versión → Implementar</strong> (tipo <strong>Aplicación web</strong>, ejecutar como <strong>Yo</strong>, acceso para <strong>Cualquier usuario</strong>). Si es la primera vez que activas la IA, acepta el permiso de conexión externa.</li>
+            </ol>
+
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Código completo (Drive + JSONP + Captura rápida con IA)</span>
+              <button id="btnCopyAppsScript" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                Copiar código
+              </button>
+            </div>
+            <pre id="appsScriptPreview" class="text-[11px] leading-relaxed font-mono bg-slate-900 text-slate-100 p-3.5 rounded-xl overflow-x-auto max-h-56"></pre>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmación genérica -->
+  <div id="confirmModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="p-6 space-y-3">
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar acción</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">Cancelar</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. CONFIGURACIÓN Y ESTADO GLOBAL
+    // =========================================================================
+
+    // Opcional: si quieres dejar fija tu conexión en el código, pega aquí tu URL y clave
+    const DEFAULT_DRIVE_URL = '';
+    const DEFAULT_DRIVE_TOKEN = '';
+
+    const DEFAULT_CATEGORIES = ['App Canvas', 'Trabajo', 'Estudio', 'Ideas', 'Utilidad', 'Otros'];
+    const UNCATEGORIZED = 'Sin categoría';
+    const TITLE_MARKER = '⟡ ';
+    const STORAGE_KEY_LOCAL_DATA = 'gemini_hub_local_data_v1';
+    const STORAGE_KEY_DRIVE = 'gemini_hub_drive_cfg_v1';
+    const AUTO_REFRESH_INTERVAL_MS = 30000;
+    const FOCUS_REFRESH_COOLDOWN_MS = 5000;
+
+    // Plantilla completa de Google Apps Script (Drive + JSONP + Captura rápida con IA)
+    const APPS_SCRIPT_TEMPLATE = [
+      "// Gemini Hub - Conector para Google Drive + IA (Google Apps Script)",
+      "const SECRET_TOKEN = 'MI_CLAVE_SECRETA'; // Cámbiala por tu clave personal",
+      "const GROQ_API_KEY = ''; // Pega aquí tu clave gratuita de console.groq.com/keys (empieza por gsk_)",
+      "const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'];",
+      "const GEMINI_API_KEY = ''; // Opcional: solo si prefieres usar Google AI Studio en lugar de Groq",
+      "const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];",
+      "const FILE_NAME = 'gemini-hub-data.json';",
+      "const DEFAULT_CATEGORIES = ['App Canvas', 'Trabajo', 'Estudio', 'Ideas', 'Utilidad', 'Otros'];",
+      "",
+      "function getOrCreateDataFile() {",
+      "  const files = DriveApp.getFilesByName(FILE_NAME);",
+      "  if (files.hasNext()) return files.next();",
+      "  const initial = { version: 1, updatedAt: Date.now(), categories: DEFAULT_CATEGORIES, conversations: [] };",
+      "  return DriveApp.createFile(FILE_NAME, JSON.stringify(initial, null, 2), MimeType.PLAIN_TEXT);",
+      "}",
+      "",
+      "function readStoredData() {",
+      "  const files = DriveApp.getFilesByName(FILE_NAME);",
+      "  if (!files.hasNext()) return null;",
+      "  try {",
+      "    const text = files.next().getBlob().getDataAsString('UTF-8');",
+      "    return text ? JSON.parse(text) : null;",
+      "  } catch (err) {",
+      "    return null;",
+      "  }",
+      "}",
+      "",
+      "function writeStoredData(data) {",
+      "  const file = getOrCreateDataFile();",
+      "  const payload = {",
+      "    version: 1,",
+      "    updatedAt: Date.now(),",
+      "    categories: Array.isArray(data.categories) ? data.categories : DEFAULT_CATEGORIES,",
+      "    conversations: Array.isArray(data.conversations) ? data.conversations : []",
+      "  };",
+      "  file.setContent(JSON.stringify(payload, null, 2));",
+      "  return payload;",
+      "}",
+      "",
+      "function jsonResponse(obj, callbackName) {",
+      "  const json = JSON.stringify(obj);",
+      "  if (callbackName) {",
+      "    const safeCb = String(callbackName).replace(/[^a-zA-Z0-9_$.]/g, '');",
+      "    if (safeCb) {",
+      "      return ContentService.createTextOutput(safeCb + '(' + json + ');')",
+      "        .setMimeType(ContentService.MimeType.JAVASCRIPT);",
+      "    }",
+      "  }",
+      "  return ContentService.createTextOutput(json)",
+      "    .setMimeType(ContentService.MimeType.JSON);",
+      "}",
+      "",
+      "function normalizeUrlKey(url) {",
+      "  let clean = String(url || '').trim().toLowerCase().replace(/^https?:\\/\\//i, '');",
+      "  if (!clean) return '';",
+      "  if (clean.indexOf('gemini.google.com/') === 0) {",
+      "    clean = clean.split('#')[0].split('?')[0];",
+      "    clean = clean.replace(/^gemini\\.google\\.com\\/u\\/\\d+\\//i, 'gemini.google.com/');",
+      "  }",
+      "  return clean.replace(/\\/+$/, '');",
+      "}",
+      "",
+      "function stripTitleMarker(title) {",
+      "  return String(title || '').replace(/\\s*[-\\u2013\\u2014|]\\s*(?:Google\\s+)?Gemini\\s*$/i, '').replace(/^(?:Google\\s+)?Gemini\\s*[-\\u2013\\u2014|]\\s*/i, '').replace(/^(?:(?:\\u27E1|\\u2713|\\u2726|🗂️?)\\s*)+/, '').trim();",
+      "}",
+      "",
+      "function doGet(e) {",
+      "  const params = (e && e.parameter) ? e.parameter : {};",
+      "  const token = String(params.token || '');",
+      "  const callback = params.callback || '';",
+      "  if (token !== SECRET_TOKEN) {",
+      "    if (params.mode === 'capture') {",
+      "      return HtmlService.createHtmlOutput('<p style=\"font-family:sans-serif;padding:20px;color:#b91c1c;\">Clave secreta no válida.</p>');",
+      "    }",
+      "    return jsonResponse({ ok: false, error: 'Clave secreta incorrecta' }, callback);",
+      "  }",
+      "  if (params.mode === 'capture') {",
+      "    return buildCaptureHtml(token, params.url || '', params.title || '', params.excerpt || '');",
+      "  }",
+      "  const data = readStoredData() || { version: 1, updatedAt: Date.now(), categories: DEFAULT_CATEGORIES, conversations: [] };",
+      "  return jsonResponse({ ok: true, data: data }, callback);",
+      "}",
+      "",
+      "function doPost(e) {",
+      "  try {",
+      "    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : ((e && e.parameter && e.parameter.payload) ? e.parameter.payload : '');",
+      "    const body = raw ? JSON.parse(raw) : {};",
+      "    if (String(body.token || '') !== SECRET_TOKEN) {",
+      "      return jsonResponse({ ok: false, error: 'Clave secreta incorrecta' });",
+      "    }",
+      "    const saved = writeStoredData(body.data || body);",
+      "    return jsonResponse({ ok: true, updatedAt: saved.updatedAt });",
+      "  } catch (err) {",
+      "    return jsonResponse({ ok: false, error: String(err) });",
+      "  }",
+      "}",
+      "",
+      "function suggestMetadataWithAI(token, payload) {",
+      "  if (String(token || '') !== SECRET_TOKEN) {",
+      "    throw new Error('Clave secreta incorrecta');",
+      "  }",
+      "  const groqKey = String(GROQ_API_KEY || '').trim();",
+      "  const geminiKey = String(GEMINI_API_KEY || '').trim();",
+      "  if (!groqKey && !geminiKey) {",
+      "    return { ok: false, reason: 'no_key', error: 'Añade tu clave gratuita GROQ_API_KEY en la línea 3 de Código.gs para activar el auto-relleno con IA.' };",
+      "  }",
+      "  const stored = readStoredData() || { categories: DEFAULT_CATEGORIES, conversations: [] };",
+      "  const categories = (Array.isArray(stored.categories) && stored.categories.length) ? stored.categories : DEFAULT_CATEGORIES;",
+      "  const conversations = Array.isArray(stored.conversations) ? stored.conversations : [];",
+      "  const tagMap = {};",
+      "  conversations.forEach(function(c) {",
+      "    (c.tags || []).forEach(function(t) {",
+      "      const k = String(t || '').trim();",
+      "      if (k) tagMap[k.toLowerCase()] = k;",
+      "    });",
+      "  });",
+      "  const existingTags = Object.keys(tagMap).map(function(k) { return tagMap[k]; }).sort();",
+      "  const title = stripTitleMarker(payload && payload.title ? payload.title : '');",
+      "  const excerpt = String(payload && payload.excerpt ? payload.excerpt : '').slice(0, 1800).trim();",
+      "  if (!title && !excerpt) {",
+      "    return { ok: false, reason: 'no_content', error: 'No hay suficiente texto de la conversación para analizar.' };",
+      "  }",
+      "  const prompt = [",
+      "    'Analiza esta conversación de Gemini para catalogarla en un gestor personal en español.',",
+      "    'Categorías actuales del usuario: ' + JSON.stringify(categories),",
+      "    'Etiquetas existentes del usuario: ' + JSON.stringify(existingTags.slice(0, 50)),",
+      "    'Título de la conversación: ' + (title || '(sin título)'),",
+      "    'Extracto del contenido: ' + (excerpt || '(no disponible)'),",
+      "    '',",
+      "    'Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:',",
+      "    '{',",
+      "    '  \"category\": \"Nombre de categoría\",',",
+      "    '  \"isNewCategory\": false,',",
+      "    '  \"newCategoryReason\": \"\",',",
+      "    '  \"tags\": [\"etiqueta1\", \"etiqueta2\", \"etiqueta3\"],',",
+      "    '  \"notes\": \"Resumen claro y útil en 1 o 2 frases (máximo 220 caracteres) sobre de qué trata la conversación o qué se ha creado.\"',",
+      "    '}',",
+      "    '',",
+      "    'Reglas importantes:',",
+      "    '1. Para \"category\", elige preferentemente la categoría más adecuada de las categorías actuales del usuario (respetando exactamente su nombre).',",
+      "    '2. SOLO si ninguna de las categorías actuales encaja bien (evita recurrir a \"Otros\" si hay un tema claro y reutilizable), pon \"isNewCategory\": true, propón en \"category\" una categoría nueva corta y reutilizable en español (1 a 3 palabras, inicial en mayúscula) y explica brevemente el motivo en \"newCategoryReason\".',",
+      "    '3. En \"tags\", propón entre 2 y 4 etiquetas cortas sin el símbolo #. Prioriza etiquetas existentes si encajan y añade nuevas solo si aportan valor.',",
+      "    '4. En \"notes\", redacta una nota práctica en español para recordar rápidamente el contenido de este chat.'",
+      "  ].join('\\n');",
+      "  function parseAndFormatSuggestion(rawText, modelName) {",
+      "    const match = String(rawText || '').match(/\\{[\\s\\S]*\\}/);",
+      "    const suggestion = JSON.parse(match ? match[0] : rawText);",
+      "    const suggestedCat = String(suggestion.category || '').trim();",
+      "    let matchedExisting = '';",
+      "    for (let j = 0; j < categories.length; j++) {",
+      "      if (categories[j].toLowerCase() === suggestedCat.toLowerCase()) {",
+      "        matchedExisting = categories[j];",
+      "        break;",
+      "      }",
+      "    }",
+      "    const finalCat = matchedExisting || suggestedCat || categories[0] || 'Sin categoría';",
+      "    const isNew = Boolean(!matchedExisting && suggestedCat && suggestedCat.toLowerCase() !== 'sin categoría');",
+      "    const cleanTags = Array.isArray(suggestion.tags)",
+      "      ? suggestion.tags.map(function(t) { return String(t || '').trim().replace(/^#+/, '').trim(); }).filter(Boolean).slice(0, 5)",
+      "      : [];",
+      "    const cleanNotes = String(suggestion.notes || '').trim();",
+      "    return {",
+      "      ok: true,",
+      "      model: modelName,",
+      "      suggestion: {",
+      "        category: finalCat,",
+      "        isNewCategory: isNew,",
+      "        newCategoryReason: isNew ? String(suggestion.newCategoryReason || '').trim() : '',",
+      "        tags: cleanTags,",
+      "        notes: cleanNotes",
+      "      }",
+      "    };",
+      "  }",
+      "  let lastErr = 'No se pudo contactar con el servicio de IA.';",
+      "  if (groqKey) {",
+      "    for (let i = 0; i < GROQ_MODELS.length; i++) {",
+      "      const model = GROQ_MODELS[i];",
+      "      const groqBody = {",
+      "        model: model,",
+      "        messages: [",
+      "          { role: 'system', content: 'Eres un asistente de catalogación en español. Devuelve exclusivamente un objeto JSON válido.' },",
+      "          { role: 'user', content: prompt }",
+      "        ],",
+      "        temperature: 0.2,",
+      "        max_completion_tokens: 1024,",
+      "        response_format: { type: 'json_object' }",
+      "      };",
+      "      if (model.indexOf('openai/gpt-oss') === 0) {",
+      "        groqBody.reasoning_effort = 'low';",
+      "      }",
+      "      try {",
+      "        const resp = UrlFetchApp.fetch('https://api.groq.com/openai/v1/chat/completions', {",
+      "          method: 'post',",
+      "          contentType: 'application/json',",
+      "          headers: { Authorization: 'Bearer ' + groqKey },",
+      "          payload: JSON.stringify(groqBody),",
+      "          muteHttpExceptions: true",
+      "        });",
+      "        const code = resp.getResponseCode();",
+      "        const bodyText = resp.getContentText();",
+      "        if (code >= 200 && code < 300) {",
+      "          const parsedResp = JSON.parse(bodyText);",
+      "          const msg = parsedResp && parsedResp.choices && parsedResp.choices[0] && parsedResp.choices[0].message;",
+      "          const rawText = msg && msg.content ? String(msg.content) : '';",
+      "          if (rawText) return parseAndFormatSuggestion(rawText, model);",
+      "          lastErr = 'La IA devolvió una respuesta vacía (' + model + ').';",
+      "        } else {",
+      "          let errMsg = 'HTTP ' + code;",
+      "          try {",
+      "            const errJson = JSON.parse(bodyText);",
+      "            if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;",
+      "          } catch (e2) {}",
+      "          lastErr = errMsg;",
+      "          if (code === 401 || code === 403) break;",
+      "        }",
+      "      } catch (err) {",
+      "        lastErr = String(err);",
+      "      }",
+      "    }",
+      "    if (!geminiKey) return { ok: false, reason: 'api_error', error: lastErr };",
+      "  }",
+      "  const requestBody = {",
+      "    contents: [{ parts: [{ text: prompt }] }],",
+      "    generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }",
+      "  };",
+      "  for (let i = 0; i < GEMINI_MODELS.length; i++) {",
+      "    const model = GEMINI_MODELS[i];",
+      "    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(geminiKey);",
+      "    try {",
+      "      const resp = UrlFetchApp.fetch(endpoint, {",
+      "        method: 'post',",
+      "        contentType: 'application/json',",
+      "        payload: JSON.stringify(requestBody),",
+      "        muteHttpExceptions: true",
+      "      });",
+      "      const code = resp.getResponseCode();",
+      "      const bodyText = resp.getContentText();",
+      "      if (code >= 200 && code < 300) {",
+      "        const parsedResp = JSON.parse(bodyText);",
+      "        const cand = parsedResp && parsedResp.candidates && parsedResp.candidates[0];",
+      "        const part = cand && cand.content && cand.content.parts && cand.content.parts[0];",
+      "        const rawText = part && part.text ? String(part.text) : '';",
+      "        if (rawText) return parseAndFormatSuggestion(rawText, model);",
+      "      } else {",
+      "        let errMsg = 'HTTP ' + code;",
+      "        try {",
+      "          const errJson = JSON.parse(bodyText);",
+      "          if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;",
+      "        } catch (e2) {}",
+      "        lastErr = errMsg;",
+      "        if (code === 400 || code === 401 || code === 403) break;",
+      "      }",
+      "    } catch (err) {",
+      "      lastErr = String(err);",
+      "    }",
+      "  }",
+      "  return { ok: false, reason: 'api_error', error: lastErr };",
+      "}",
+      "",
+      "function saveCapturedConversation(token, item) {",
+      "  if (String(token || '') !== SECRET_TOKEN) {",
+      "    throw new Error('Clave secreta incorrecta');",
+      "  }",
+      "  const stored = readStoredData() || { version: 1, updatedAt: Date.now(), categories: DEFAULT_CATEGORIES.slice(), conversations: [] };",
+      "  const categories = Array.isArray(stored.categories) ? stored.categories.slice() : DEFAULT_CATEGORIES.slice();",
+      "  const conversations = Array.isArray(stored.conversations) ? stored.conversations.slice() : [];",
+      "  const now = Date.now();",
+      "  const cleanUrl = String(item.url || '').trim();",
+      "  const cleanTitle = stripTitleMarker(item.title || '') || 'Conversación de Gemini';",
+      "  const category = String(item.category || 'Sin categoría').trim() || 'Sin categoría';",
+      "  if (category !== 'Sin categoría' && categories.indexOf(category) === -1) {",
+      "    categories.push(category);",
+      "  }",
+      "  const tags = Array.isArray(item.tags) ? item.tags.map(function(t) { return String(t || '').trim(); }).filter(Boolean) : [];",
+      "  const status = ['En progreso', 'Terminada', 'Pausada'].indexOf(item.status) >= 0 ? item.status : 'En progreso';",
+      "  const notes = String(item.notes || '').trim();",
+      "  const favorite = Boolean(item.favorite);",
+      "  const key = normalizeUrlKey(cleanUrl);",
+      "  let existingIdx = -1;",
+      "  if (key) {",
+      "    for (let i = 0; i < conversations.length; i++) {",
+      "      if (normalizeUrlKey(conversations[i].url) === key) {",
+      "        existingIdx = i;",
+      "        break;",
+      "      }",
+      "    }",
+      "  }",
+      "  if (existingIdx >= 0) {",
+      "    const prev = conversations[existingIdx];",
+      "    conversations[existingIdx] = {",
+      "      id: prev.id || ('conv_' + now),",
+      "      title: cleanTitle,",
+      "      url: cleanUrl,",
+      "      category: category,",
+      "      status: status,",
+      "      tags: tags,",
+      "      notes: notes,",
+      "      favorite: favorite,",
+      "      createdAt: prev.createdAt || now,",
+      "      updatedAt: now",
+      "    };",
+      "  } else {",
+      "    conversations.unshift({",
+      "      id: 'conv_' + now + '_' + Math.random().toString(36).slice(2, 7),",
+      "      title: cleanTitle,",
+      "      url: cleanUrl,",
+      "      category: category,",
+      "      status: status,",
+      "      tags: tags,",
+      "      notes: notes,",
+      "      favorite: favorite,",
+      "      createdAt: now,",
+      "      updatedAt: now",
+      "    });",
+      "  }",
+      "  writeStoredData({ categories: categories, conversations: conversations });",
+      "  return { ok: true, updated: existingIdx >= 0, title: cleanTitle };",
+      "}",
+      "",
+      "function buildCaptureHtml(token, prefillUrl, prefillTitle, prefillExcerpt) {",
+      "  const stored = readStoredData() || { categories: DEFAULT_CATEGORIES, conversations: [] };",
+      "  const categories = (Array.isArray(stored.categories) && stored.categories.length) ? stored.categories : DEFAULT_CATEGORIES;",
+      "  const conversations = Array.isArray(stored.conversations) ? stored.conversations : [];",
+      "  const cleanUrl = String(prefillUrl || '').trim();",
+      "  const cleanTitle = stripTitleMarker(prefillTitle || '');",
+      "  const cleanExcerpt = String(prefillExcerpt || '').slice(0, 1800).trim();",
+      "  const urlKey = normalizeUrlKey(cleanUrl);",
+      "  let existing = null;",
+      "  if (urlKey) {",
+      "    for (let i = 0; i < conversations.length; i++) {",
+      "      if (normalizeUrlKey(conversations[i].url) === urlKey) {",
+      "        existing = conversations[i];",
+      "        break;",
+      "      }",
+      "    }",
+      "  }",
+      "  const tagMap = {};",
+      "  conversations.forEach(function(c) {",
+      "    (c.tags || []).forEach(function(t) {",
+      "      const k = String(t || '').trim();",
+      "      if (k) tagMap[k.toLowerCase()] = k;",
+      "    });",
+      "  });",
+      "  const initData = {",
+      "    token: token,",
+      "    categories: categories,",
+      "    existingTags: Object.keys(tagMap).map(function(k) { return tagMap[k]; }).sort(),",
+      "    existing: existing,",
+      "    prefillUrl: cleanUrl,",
+      "    prefillTitle: cleanTitle,",
+      "    prefillExcerpt: cleanExcerpt,",
+      "    hasAiKey: Boolean(String(GROQ_API_KEY || '').trim() || String(GEMINI_API_KEY || '').trim())",
+      "  };",
+      "  const safeJson = JSON.stringify(initData).replace(/</g, '\\\\u003c');",
+      "  const html = [",
+      "    '<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\"><title>Guardar en Gemini Hub</title>',",
+      "    '<style>',",
+      "    '*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif}',",
+      "    'body{margin:0;background:#f8fafc;color:#1e293b;padding:16px}',",
+      "    '.card{max-width:480px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(15,23,42,.06)}',",
+      "    '.hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',",
+      "    '.hdr-left{display:flex;align-items:center;gap:10px}',",
+      "    '.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#2563eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}',",
+      "    'h1{margin:0;font-size:16px;color:#0f172a}',",
+      "    '.sub{margin:2px 0 0;font-size:12px;color:#64748b}',",
+      "    '.btn-ai{border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}',",
+      "    '.btn-ai:hover{background:#e0e7ff}',",
+      "    '.btn-ai:disabled{opacity:.6;cursor:wait}',",
+      "    '.ai-bar{display:none;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px;line-height:1.4}',",
+      "    '.ai-loading{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}',",
+      "    '.ai-done{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}',",
+      "    '.ai-warn{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}',",
+      "    '.ai-hint{background:#f8fafc;border:1px solid #e2e8f0;color:#475569}',",
+      "    '.new-cat{display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:12px;line-height:1.4}',",
+      "    '.badge{display:none;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px}',",
+      "    'label{display:block;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}',",
+      "    'input[type=text],input[type=url],select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#fff;outline:none}',",
+      "    'input:focus,select:focus,textarea:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}',",
+      "    '.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}',",
+      "    '.tag-row{display:flex;gap:6px}',",
+      "    '.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',",
+      "    '.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}',",
+      "    '.chip button{border:none;background:none;color:#4f46e5;cursor:pointer;font-weight:700;padding:0 2px}',",
+      "    '.sug{padding:3px 8px;border-radius:999px;font-size:11px;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;cursor:pointer}',",
+      "    '.sug:hover{background:#eef2ff;color:#4338ca}',",
+      "    '.fav{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer}',",
+      "    '.btn{border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer}',",
+      "    '.btn-primary{width:100%;margin-top:14px;background:#4f46e5;color:#fff}',",
+      "    '.btn-primary:hover{background:#4338ca}',",
+      "    '.btn-primary:disabled{opacity:.6;cursor:wait}',",
+      "    '.btn-sec{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}',",
+      "    '.ok{display:none;text-align:center;padding:10px 4px}',",
+      "    '.ok-icon{width:46px;height:46px;border-radius:14px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 10px}',",
+      "    '.copied-box{margin:12px 0;padding:10px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;font-size:12px;word-break:break-word}',",
+      "    '.err{display:none;margin-top:10px;padding:8px 10px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px}',",
+      "    '</style></head><body><div class=\"card\">',",
+      "    '<div class=\"hdr\"><div class=\"hdr-left\"><div class=\"logo\">✦</div><div><h1>Gemini Hub</h1><p class=\"sub\">Captura rápida en Google Drive</p></div></div><button type=\"button\" id=\"btnAiSuggest\" class=\"btn-ai\">✦ Sugerir IA</button></div>',",
+      "    '<div id=\"formView\">',",
+      "    '<div id=\"dupBadge\" class=\"badge\">Esta conversación ya estaba guardada. Estás editando su ficha actual.</div>',",
+      "    '<div id=\"aiBox\" class=\"ai-bar\"></div>',",
+      "    '<form id=\"capForm\">',",
+      "    '<label for=\"fTitle\">Título *</label><input id=\"fTitle\" type=\"text\" required placeholder=\"Nombre de la conversación\">',",
+      "    '<label for=\"fUrl\">Enlace *</label><input id=\"fUrl\" type=\"url\" required placeholder=\"https://gemini.google.com/app/...\">',",
+      "    '<div class=\"row\"><div><label for=\"fCat\">Categoría</label><select id=\"fCat\"></select></div>',",
+      "    '<div><label for=\"fStatus\">Estado</label><select id=\"fStatus\"><option value=\"En progreso\">En progreso</option><option value=\"Terminada\">Terminada</option><option value=\"Pausada\">Pausada</option></select></div></div>',",
+      "    '<div id=\"newCatBox\" class=\"new-cat\"></div>',",
+      "    '<label for=\"fTagIn\">Etiquetas</label><div class=\"tag-row\"><input id=\"fTagIn\" type=\"text\" placeholder=\"Ej. Canvas, React...\"><button type=\"button\" id=\"btnAddTag\" class=\"btn btn-sec\">Añadir</button></div>',",
+      "    '<div id=\"tagChips\" class=\"chips\"></div><div id=\"tagSugs\" class=\"chips\"></div>',",
+      "    '<label for=\"fNotes\">Notas rápidas</label><textarea id=\"fNotes\" rows=\"3\" placeholder=\"Resumen breve o tareas pendientes...\"></textarea>',",
+      "    '<label class=\"fav\"><input id=\"fFav\" type=\"checkbox\"> Marcar como favorita</label>',",
+      "    '<div id=\"errBox\" class=\"err\"></div>',",
+      "    '<button id=\"btnSave\" type=\"submit\" class=\"btn btn-primary\">Guardar en Google Drive</button>',",
+      "    '</form></div>',",
+      "    '<div id=\"okView\" class=\"ok\">',",
+      "    '<div class=\"ok-icon\">✓</div><h2 id=\"okTitle\" style=\"margin:0;font-size:16px;color:#0f172a\">¡Guardado en Google Drive!</h2>',",
+      "    '<p style=\"font-size:12px;color:#64748b;margin:6px 0 0\">Ya puedes cerrar esta ventana con la X. Gemini Hub se actualizará automáticamente.</p>',",
+      "    '<div id=\"copiedBox\" class=\"copied-box\"></div>',",
+      "    '<div style=\"display:flex;flex-direction:column;gap:8px;margin-top:12px\">',",
+      "    '<button type=\"button\" id=\"btnCopyAgain\" class=\"btn btn-primary\" style=\"margin-top:0\">Volver a copiar título con ⟡</button>',",
+      "    '<button type=\"button\" id=\"btnAnother\" class=\"btn btn-sec\">Guardar otra conversación</button>',",
+      "    '</div></div></div>',",
+      "    '<script>',",
+      "    'var DATA = ' + safeJson + ';',",
+      "    'var tags = [];',",
+      "    'var lastMarkedTitle = \"\";',",
+      "    'var recommendedNewCat = \"\";',",
+      "    'function $(id){return document.getElementById(id);}',",
+      "    'function cleanTitleInput(v){',",
+      "    '  var s = String(v || \"\").trim();',",
+      "    '  s = s.replace(/[ ]*[-–—|][ ]*(?:Google[ ]+)?Gemini[ ]*$/i, \"\").replace(/^(?:Google[ ]+)?Gemini[ ]*[-–—|][ ]*/i, \"\").trim();',",
+      "    '  while(s.indexOf(\"⟡\") === 0 || s.indexOf(\"✓\") === 0 || s.indexOf(\"✦\") === 0){ s = s.slice(1).trim(); }',",
+      "    '  return s;',",
+      "    '}',",
+      "    'function setAiStatus(kind, msg){',",
+      "    '  var b = $(\"aiBox\");',",
+      "    '  if(!msg){ b.style.display = \"none\"; b.textContent = \"\"; return; }',",
+      "    '  b.className = \"ai-bar ai-\" + kind;',",
+      "    '  b.textContent = msg;',",
+      "    '  b.style.display = \"block\";',",
+      "    '}',",
+      "    'function clearAiNewCategoryOption(){',",
+      "    '  var sel = $(\"fCat\");',",
+      "    '  for(var i = sel.options.length - 1; i >= 0; i--){',",
+      "    '    if(sel.options[i].getAttribute(\"data-ai-new\") === \"1\") sel.remove(i);',",
+      "    '  }',",
+      "    '  recommendedNewCat = \"\";',",
+      "    '  $(\"newCatBox\").style.display = \"none\";',",
+      "    '}',",
+      "    'function copyMarkedTitle(text){',",
+      "    '  var ok = false;',",
+      "    '  try{',",
+      "    '    var ta = document.createElement(\"textarea\");',",
+      "    '    ta.value = text; ta.style.position = \"fixed\"; ta.style.opacity = \"0\";',",
+      "    '    document.body.appendChild(ta); ta.focus(); ta.select();',",
+      "    '    ok = document.execCommand(\"copy\");',",
+      "    '    document.body.removeChild(ta);',",
+      "    '  }catch(e){}',",
+      "    '  if(!ok && navigator.clipboard && navigator.clipboard.writeText){ try{ navigator.clipboard.writeText(text); ok = true; }catch(e){} }',",
+      "    '  return ok;',",
+      "    '}',",
+      "    'function renderTags(){',",
+      "    '  var chips = $(\"tagChips\"); chips.innerHTML = \"\";',",
+      "    '  tags.forEach(function(t, idx){',",
+      "    '    var sp = document.createElement(\"span\"); sp.className = \"chip\";',",
+      "    '    sp.appendChild(document.createTextNode(\"#\" + t + \" \"));',",
+      "    '    var b = document.createElement(\"button\"); b.type = \"button\"; b.textContent = \"×\";',",
+      "    '    b.onclick = function(){ tags.splice(idx, 1); renderTags(); };',",
+      "    '    sp.appendChild(b); chips.appendChild(sp);',",
+      "    '  });',",
+      "    '  var sugs = $(\"tagSugs\"); sugs.innerHTML = \"\";',",
+      "    '  (DATA.existingTags || []).forEach(function(t){',",
+      "    '    if(tags.some(function(x){return x.toLowerCase()===t.toLowerCase();})) return;',",
+      "    '    var b = document.createElement(\"button\"); b.type = \"button\"; b.className = \"sug\"; b.textContent = \"+ #\" + t;',",
+      "    '    b.onclick = function(){ addTags(t); };',",
+      "    '    sugs.appendChild(b);',",
+      "    '  });',",
+      "    '}',",
+      "    'function addTags(raw){',",
+      "    '  String(raw || \"\").split(\",\").forEach(function(p){',",
+      "    '    var c = p.trim().replace(/^#+/, \"\").trim();',",
+      "    '    if(c && !tags.some(function(x){return x.toLowerCase()===c.toLowerCase();})) tags.push(c);',",
+      "    '  });',",
+      "    '  renderTags();',",
+      "    '}',",
+      "    'function applyAiSuggestion(sug){',",
+      "    '  clearAiNewCategoryOption();',",
+      "    '  var sel = $(\"fCat\");',",
+      "    '  if(sug.isNewCategory && sug.category){',",
+      "    '    recommendedNewCat = sug.category;',",
+      "    '    var opt = document.createElement(\"option\");',",
+      "    '    opt.value = sug.category;',",
+      "    '    opt.textContent = \"✦ \" + sug.category + \" (nueva recomendada)\";',",
+      "    '    opt.setAttribute(\"data-ai-new\", \"1\");',",
+      "    '    sel.insertBefore(opt, sel.firstChild);',",
+      "    '    sel.value = sug.category;',",
+      "    '    var msg = \"✦ Categoría nueva recomendada: «\" + sug.category + \"»\";',",
+      "    '    if(sug.newCategoryReason) msg += \" — \" + sug.newCategoryReason;',",
+      "    '    msg += \" (se creará al guardar, o elige otra arriba).\";',",
+      "    '    $(\"newCatBox\").textContent = msg;',",
+      "    '    $(\"newCatBox\").style.display = \"block\";',",
+      "    '  } else if(sug.category){',",
+      "    '    sel.value = sug.category;',",
+      "    '  }',",
+      "    '  if(Array.isArray(sug.tags) && sug.tags.length){',",
+      "    '    tags = [];',",
+      "    '    sug.tags.forEach(function(t){ addTags(t); });',",
+      "    '  }',",
+      "    '  if(sug.notes){ $(\"fNotes\").value = sug.notes; }',",
+      "    '}',",
+      "    'function runAiSuggestions(isManual){',",
+      "    '  if(!DATA.hasAiKey){',",
+      "    '    setAiStatus(\"hint\", \"Para activar las sugerencias con IA gratis, pega tu clave de console.groq.com en GROQ_API_KEY (línea 3 de Código.gs).\");',",
+      "    '    return;',",
+      "    '  }',",
+      "    '  var titleVal = cleanTitleInput($(\"fTitle\").value);',",
+      "    '  var excerptVal = DATA.prefillExcerpt || \"\";',",
+      "    '  if(!titleVal && !excerptVal){',",
+      "    '    if(isManual) setAiStatus(\"warn\", \"Escribe al menos un título para pedir sugerencias a la IA.\");',",
+      "    '    return;',",
+      "    '  }',",
+      "    '  $(\"btnAiSuggest\").disabled = true;',",
+      "    '  $(\"btnAiSuggest\").textContent = \"Analizando...\";',",
+      "    '  setAiStatus(\"loading\", \"✦ Analizando el contenido de la conversación con IA...\");',",
+      "    '  google.script.run.withSuccessHandler(function(res){',",
+      "    '    $(\"btnAiSuggest\").disabled = false;',",
+      "    '    $(\"btnAiSuggest\").textContent = \"✦ Re-sugerir IA\";',",
+      "    '    if(res && res.ok && res.suggestion){',",
+      "    '      applyAiSuggestion(res.suggestion);',",
+      "    '      setAiStatus(\"done\", \"✦ Propuesta rellenada con IA. Puedes ajustar cualquier campo antes de guardar.\");',",
+      "    '    } else {',",
+      "    '      setAiStatus(\"warn\", \"No se pudieron obtener sugerencias IA: \" + (res && res.error ? res.error : \"error desconocido\"));',",
+      "    '    }',",
+      "    '  }).withFailureHandler(function(err){',",
+      "    '    $(\"btnAiSuggest\").disabled = false;',",
+      "    '    $(\"btnAiSuggest\").textContent = \"✦ Sugerir IA\";',",
+      "    '    setAiStatus(\"warn\", \"Error IA: \" + (err && err.message ? err.message : err));',",
+      "    '  }).suggestMetadataWithAI(DATA.token, { title: titleVal, excerpt: excerptVal });',",
+      "    '}',",
+      "    'function initForm(){',",
+      "    '  var sel = $(\"fCat\"); sel.innerHTML = \"\";',",
+      "    '  var cats = (DATA.categories || []).concat([\"Sin categoría\"]);',",
+      "    '  cats.forEach(function(c){ var o = document.createElement(\"option\"); o.value = c; o.textContent = c; sel.appendChild(o); });',",
+      "    '  clearAiNewCategoryOption();',",
+      "    '  if(DATA.existing){',",
+      "    '    $(\"dupBadge\").style.display = \"block\";',",
+      "    '    $(\"fTitle\").value = cleanTitleInput(DATA.existing.title || DATA.prefillTitle);',",
+      "    '    $(\"fUrl\").value = DATA.existing.url || DATA.prefillUrl;',",
+      "    '    $(\"fCat\").value = cats.indexOf(DATA.existing.category) >= 0 ? DATA.existing.category : \"Sin categoría\";',",
+      "    '    $(\"fStatus\").value = DATA.existing.status || \"En progreso\";',",
+      "    '    $(\"fNotes\").value = DATA.existing.notes || \"\";',",
+      "    '    $(\"fFav\").checked = Boolean(DATA.existing.favorite);',",
+      "    '    tags = (DATA.existing.tags || []).slice();',",
+      "    '    $(\"btnSave\").textContent = \"Actualizar en Google Drive\";',",
+      "    '    if(DATA.hasAiKey){ setAiStatus(\"hint\", \"Ficha ya existente cargada. Pulsa «✦ Sugerir IA» arriba si quieres renovar categoría, etiquetas y notas.\"); }',",
+      "    '  } else {',",
+      "    '    $(\"fTitle\").value = cleanTitleInput(DATA.prefillTitle);',",
+      "    '    $(\"fUrl\").value = DATA.prefillUrl || \"\";',",
+      "    '    tags = [];',",
+      "    '    if(DATA.hasAiKey && (DATA.prefillTitle || DATA.prefillExcerpt)){ runAiSuggestions(false); }',",
+      "    '    else if(!DATA.hasAiKey){ setAiStatus(\"hint\", \"Consejo: añade tu clave gratuita GROQ_API_KEY en Código.gs (línea 3) para rellenar categoría, etiquetas y notas automáticamente con IA.\"); }',",
+      "    '  }',",
+      "    '  renderTags();',",
+      "    '}',",
+      "    '$(\"btnAiSuggest\").onclick = function(){ runAiSuggestions(true); };',",
+      "    '$(\"btnAddTag\").onclick = function(){ addTags($(\"fTagIn\").value); $(\"fTagIn\").value = \"\"; };',",
+      "    '$(\"fTagIn\").onkeydown = function(e){ if(e.key === \"Enter\"){ e.preventDefault(); addTags($(\"fTagIn\").value); $(\"fTagIn\").value = \"\"; } };',",
+      "    '$(\"fCat\").onchange = function(){',",
+      "    '  if(recommendedNewCat && $(\"fCat\").value !== recommendedNewCat){ $(\"newCatBox\").style.display = \"none\"; }',",
+      "    '  else if(recommendedNewCat){ $(\"newCatBox\").style.display = \"block\"; }',",
+      "    '};',",
+      "    '$(\"capForm\").onsubmit = function(e){',",
+      "    '  e.preventDefault();',",
+      "    '  $(\"errBox\").style.display = \"none\";',",
+      "    '  var rawTitle = cleanTitleInput($(\"fTitle\").value);',",
+      "    '  var rawUrl = String($(\"fUrl\").value || \"\").trim();',",
+      "    '  if(!rawTitle || !rawUrl){ $(\"errBox\").textContent = \"Introduce título y enlace.\"; $(\"errBox\").style.display = \"block\"; return; }',",
+      "    '  if($(\"fTagIn\").value.trim()){ addTags($(\"fTagIn\").value); $(\"fTagIn\").value = \"\"; }',",
+      "    '  lastMarkedTitle = \"⟡ \" + rawTitle;',",
+      "    '  var autoCopied = copyMarkedTitle(lastMarkedTitle);',",
+      "    '  var btn = $(\"btnSave\"); btn.disabled = true; btn.textContent = \"Guardando...\";',",
+      "    '  var payload = {',",
+      "    '    title: rawTitle,',",
+      "    '    url: rawUrl,',",
+      "    '    category: $(\"fCat\").value || \"Sin categoría\",',",
+      "    '    status: $(\"fStatus\").value || \"En progreso\",',",
+      "    '    tags: tags.slice(),',",
+      "    '    notes: $(\"fNotes\").value.trim(),',",
+      "    '    favorite: $(\"fFav\").checked',",
+      "    '  };',",
+      "    '  google.script.run.withSuccessHandler(function(res){',",
+      "    '    btn.disabled = false;',",
+      "    '    btn.textContent = \"Guardar en Google Drive\";',",
+      "    '    $(\"formView\").style.display = \"none\";',",
+      "    '    $(\"okView\").style.display = \"block\";',",
+      "    '    $(\"okTitle\").textContent = (res && res.updated) ? \"¡Actualizado en Google Drive!\" : \"¡Guardado en Google Drive!\";',",
+      "    '    $(\"copiedBox\").textContent = (autoCopied ? \"✓ Copiado automáticamente para renombrar en Gemini: \" : \"Pulsa el botón para copiar y renombrar en Gemini: \") + lastMarkedTitle;',",
+      "    '  }).withFailureHandler(function(err){',",
+      "    '    btn.disabled = false;',",
+      "    '    btn.textContent = \"Guardar en Google Drive\";',",
+      "    '    $(\"errBox\").textContent = \"Error al guardar: \" + (err && err.message ? err.message : err);',",
+      "    '    $(\"errBox\").style.display = \"block\";',",
+      "    '  }).saveCapturedConversation(DATA.token, payload);',",
+      "    '};',",
+      "    '$(\"btnCopyAgain\").onclick = function(){',",
+      "    '  if(!lastMarkedTitle) return;',",
+      "    '  var ok = copyMarkedTitle(lastMarkedTitle);',",
+      "    '  $(\"copiedBox\").textContent = (ok ? \"✓ Copiado al portapapeles: \" : \"No se pudo copiar automáticamente: \") + lastMarkedTitle;',",
+      "    '};',",
+      "    '$(\"btnAnother\").onclick = function(){',",
+      "    '  DATA.existing = null; DATA.prefillTitle = \"\"; DATA.prefillUrl = \"\"; DATA.prefillExcerpt = \"\";',",
+      "    '  $(\"dupBadge\").style.display = \"none\";',",
+      "    '  $(\"errBox\").style.display = \"none\";',",
+      "    '  setAiStatus(\"\", \"\");',",
+      "    '  $(\"okView\").style.display = \"none\";',",
+      "    '  $(\"formView\").style.display = \"block\";',",
+      "    '  $(\"fTitle\").value = \"\"; $(\"fUrl\").value = \"\"; $(\"fNotes\").value = \"\"; $(\"fFav\").checked = false;',",
+      "    '  $(\"fStatus\").value = \"En progreso\";',",
+      "    '  tags = []; clearAiNewCategoryOption(); renderTags();',",
+      "    '  $(\"btnSave\").textContent = \"Guardar en Google Drive\";',",
+      "    '};',",
+      "    'initForm();',",
+      "    '<' + '/script></body></html>'",
+      "  ].join('\\n');",
+      "  return HtmlService.createHtmlOutput(html)",
+      "    .setTitle('Guardar en Gemini Hub')",
+      "    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);",
+      "}"
+    ].join('\n');
+
+    const state = {
+      conversations: [],
+      categories: [...DEFAULT_CATEGORIES],
+      filters: {
+        search: '',
+        category: 'ALL',
+        status: 'ALL',
+        sort: 'updated',
+        onlyFavorites: false,
+        tag: null,
+        onlyDuplicates: false
+      },
+      formTags: [],
+      editingId: null,
+      duplicateMatchId: null,
+      drive: {
+        url: '',
+        token: '',
+        rememberToken: true,
+        connected: false,
+        syncing: false,
+        lastSyncAt: null
+      },
+      confirmCallback: null,
+      lastFocusRefreshAt: 0,
+      autoRefreshTimer: null
+    };
+
+    // Referencias DOM centralizadas
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      syncStatusBadge: $('syncStatusBadge'),
+      syncStatusDot: $('syncStatusDot'),
+      syncStatusText: $('syncStatusText'),
+      driveIndicatorDot: $('driveIndicatorDot'),
+      btnNewConv: $('btnNewConv'),
+      btnNewConvMobile: $('btnNewConvMobile'),
+      btnOpenDrive: $('btnOpenDrive'),
+      btnDriveRefresh: $('btnDriveRefresh'),
+      iconDriveRefresh: $('iconDriveRefresh'),
+      btnManageCategories: $('btnManageCategories'),
+      btnExport: $('btnExport'),
+      inputImport: $('inputImport'),
+
+      driveSetupBanner: $('driveSetupBanner'),
+      btnBannerConnectDrive: $('btnBannerConnectDrive'),
+      duplicatesBanner: $('duplicatesBanner'),
+      duplicatesBannerTitle: $('duplicatesBannerTitle'),
+      btnFilterDuplicates: $('btnFilterDuplicates'),
+      btnMergeDuplicates: $('btnMergeDuplicates'),
+
+      statCardTotal: $('statCardTotal'),
+      statCardProgress: $('statCardProgress'),
+      statCardDone: $('statCardDone'),
+      statCardFav: $('statCardFav'),
+      statTotal: $('statTotal'),
+      statProgress: $('statProgress'),
+      statDone: $('statDone'),
+      statFav: $('statFav'),
+
+      searchInput: $('searchInput'),
+      filterCategory: $('filterCategory'),
+      filterStatus: $('filterStatus'),
+      sortOrder: $('sortOrder'),
+      btnFilterFavorites: $('btnFilterFavorites'),
+      tagCloudContainer: $('tagCloudContainer'),
+      resultsCount: $('resultsCount'),
+      btnClearFilters: $('btnClearFilters'),
+      conversationsGrid: $('conversationsGrid'),
+      emptyState: $('emptyState'),
+      emptyStateTitle: $('emptyStateTitle'),
+      emptyStateDesc: $('emptyStateDesc'),
+      btnEmptyAdd: $('btnEmptyAdd'),
+      btnEmptyResetFilters: $('btnEmptyResetFilters'),
+
+      convModalOverlay: $('convModalOverlay'),
+      convModalTitle: $('convModalTitle'),
+      btnCloseConvModal: $('btnCloseConvModal'),
+      btnCancelConvModal: $('btnCancelConvModal'),
+      convForm: $('convForm'),
+      convId: $('convId'),
+      convTitle: $('convTitle'),
+      convUrl: $('convUrl'),
+      convDuplicateAlert: $('convDuplicateAlert'),
+      convDuplicateTitle: $('convDuplicateTitle'),
+      btnEditExistingDuplicate: $('btnEditExistingDuplicate'),
+      btnOpenCategoriesFromForm: $('btnOpenCategoriesFromForm'),
+      convCategory: $('convCategory'),
+      convStatus: $('convStatus'),
+      convTagInput: $('convTagInput'),
+      btnAddFormTag: $('btnAddFormTag'),
+      formTagsList: $('formTagsList'),
+      formTagSuggestionsWrap: $('formTagSuggestionsWrap'),
+      formTagSuggestions: $('formTagSuggestions'),
+      convNotes: $('convNotes'),
+      convFavorite: $('convFavorite'),
+      btnSaveConv: $('btnSaveConv'),
+
+      categoriesModalOverlay: $('categoriesModalOverlay'),
+      btnCloseCategoriesModal: $('btnCloseCategoriesModal'),
+      btnDoneCategoriesModal: $('btnDoneCategoriesModal'),
+      addCategoryForm: $('addCategoryForm'),
+      newCategoryInput: $('newCategoryInput'),
+      categoriesList: $('categoriesList'),
+
+      driveModalOverlay: $('driveModalOverlay'),
+      btnCloseDriveModal: $('btnCloseDriveModal'),
+      btnCancelDriveModal: $('btnCancelDriveModal'),
+      driveForm: $('driveForm'),
+      driveUrlInput: $('driveUrlInput'),
+      driveTokenInput: $('driveTokenInput'),
+      btnToggleDriveToken: $('btnToggleDriveToken'),
+      driveRememberToken: $('driveRememberToken'),
+      driveErrorBox: $('driveErrorBox'),
+      driveErrorText: $('driveErrorText'),
+      btnTestDriveUrl: $('btnTestDriveUrl'),
+      btnDisconnectDrive: $('btnDisconnectDrive'),
+      btnConnectDrive: $('btnConnectDrive'),
+      quickCaptureBox: $('quickCaptureBox'),
+      bookmarkletLink: $('bookmarkletLink'),
+      btnCopyBookmarklet: $('btnCopyBookmarklet'),
+      btnCopyMobileQuickLink: $('btnCopyMobileQuickLink'),
+      btnCopyAppsScript: $('btnCopyAppsScript'),
+      appsScriptPreview: $('appsScriptPreview'),
+
+      confirmModalOverlay: $('confirmModalOverlay'),
+      confirmModalTitle: $('confirmModalTitle'),
+      confirmModalMessage: $('confirmModalMessage'),
+      btnConfirmCancel: $('btnConfirmCancel'),
+      btnConfirmOk: $('btnConfirmOk'),
+
+      toastContainer: $('toastContainer')
+    };
+
+    // =========================================================================
+    // 2. UTILIDADES GENERALES
+    // =========================================================================
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function cleanTitle(title) {
+      return String(title || '')
+        .replace(/\s*[-–—|]\s*(?:Google\s+)?Gemini\s*$/i, '')
+        .replace(/^(?:Google\s+)?Gemini\s*[-–—|]\s*/i, '')
+        .replace(/^(?:(?:⟡|✓|✦|🗂️?)\s*)+/, '')
+        .trim();
+    }
+
+    function getMarkedTitle(title) {
+      const clean = cleanTitle(title) || 'Conversación de Gemini';
+      return `${TITLE_MARKER}${clean}`;
+    }
+
+    function normalizeUrlKey(url) {
+      let clean = String(url || '').trim().toLowerCase().replace(/^https?:\/\//i, '');
+      if (!clean) return '';
+      if (clean.startsWith('gemini.google.com/')) {
+        clean = clean.split('#')[0].split('?')[0];
+        clean = clean.replace(/^gemini\.google\.com\/u\/\d+\//i, 'gemini.google.com/');
+      }
+      return clean.replace(/\/+$/, '');
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '';
+      try {
+        return new Intl.DateTimeFormat('es-ES', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).format(new Date(ts));
+      } catch {
+        return '';
+      }
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text ?? '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-600 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-800'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      els.toastContainer.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function openConfirm(title, message, onConfirm, okLabel = 'Confirmar') {
+      els.confirmModalTitle.textContent = title;
+      els.confirmModalMessage.textContent = message;
+      els.btnConfirmOk.textContent = okLabel;
+      state.confirmCallback = onConfirm;
+      els.confirmModalOverlay.classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      els.confirmModalOverlay.classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    function getCategoryBadgeClass(cat) {
+      if (!cat || cat === UNCATEGORIZED) {
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+      const palette = [
+        'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'bg-sky-50 text-sky-700 border-sky-200',
+        'bg-violet-50 text-violet-700 border-violet-200',
+        'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'bg-amber-50 text-amber-700 border-amber-200',
+        'bg-rose-50 text-rose-700 border-rose-200',
+        'bg-teal-50 text-teal-700 border-teal-200'
+      ];
+      let hash = 0;
+      for (let i = 0; i < cat.length; i++) {
+        hash = ((hash << 5) - hash) + cat.charCodeAt(i);
+        hash |= 0;
+      }
+      return palette[Math.abs(hash) % palette.length];
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Terminada') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (status === 'Pausada') return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-blue-50 text-blue-700 border-blue-200';
+    }
+
+    function getAllExistingTags() {
+      const map = new Map();
+      state.conversations.forEach((c) => {
+        (c.tags || []).forEach((t) => {
+          const clean = String(t || '').trim();
+          if (clean) {
+            const key = clean.toLowerCase();
+            if (!map.has(key)) map.set(key, { name: clean, count: 0 });
+            map.get(key).count += 1;
+          }
+        });
+      });
+      return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+    }
+
+    // =========================================================================
+    // 3. DETECCIÓN Y FUSIÓN DE DUPLICADOS
+    // =========================================================================
+
+    function getDuplicateUrlKeys() {
+      const counts = new Map();
+      state.conversations.forEach((c) => {
+        const key = normalizeUrlKey(c.url);
+        if (!key) return;
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const dups = new Set();
+      counts.forEach((count, key) => {
+        if (count > 1) dups.add(key);
+      });
+      return dups;
+    }
+
+    function findDuplicateByUrl(url, excludeId = null) {
+      const key = normalizeUrlKey(url);
+      if (!key) return null;
+      return state.conversations.find((c) => c.id !== excludeId && normalizeUrlKey(c.url) === key) || null;
+    }
+
+    function mergeDuplicateConversations() {
+      const groups = new Map();
+      const order = [];
+
+      state.conversations.forEach((c) => {
+        const key = normalizeUrlKey(c.url) || `__id_${c.id}`;
+        if (!groups.has(key)) {
+          groups.set(key, []);
+          order.push(key);
+        }
+        groups.get(key).push(c);
+      });
+
+      let mergedRemoved = 0;
+      const mergedList = [];
+
+      order.forEach((key) => {
+        const items = groups.get(key);
+        if (items.length === 1) {
+          mergedList.push(items[0]);
+          return;
+        }
+        mergedRemoved += items.length - 1;
+        items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const primary = { ...items[0] };
+
+        const tagMap = new Map();
+        const notesParts = [];
+        let isFav = false;
+        let earliestCreated = primary.createdAt || Date.now();
+        let latestUpdated = primary.updatedAt || Date.now();
+        let chosenCategory = primary.category;
+
+        items.forEach((item) => {
+          if (item.favorite) isFav = true;
+          if (item.createdAt && item.createdAt < earliestCreated) earliestCreated = item.createdAt;
+          if (item.updatedAt && item.updatedAt > latestUpdated) latestUpdated = item.updatedAt;
+          if ((!chosenCategory || chosenCategory === UNCATEGORIZED) && item.category && item.category !== UNCATEGORIZED) {
+            chosenCategory = item.category;
+          }
+          (item.tags || []).forEach((t) => {
+            const clean = String(t || '').trim();
+            if (clean && !tagMap.has(clean.toLowerCase())) {
+              tagMap.set(clean.toLowerCase(), clean);
+            }
+          });
+          const note = String(item.notes || '').trim();
+          if (note && !notesParts.includes(note)) {
+            notesParts.push(note);
+          }
+        });
+
+        primary.title = cleanTitle(primary.title) || 'Conversación de Gemini';
+        primary.category = chosenCategory || UNCATEGORIZED;
+        primary.tags = Array.from(tagMap.values());
+        primary.notes = notesParts.join('\n---\n');
+        primary.favorite = isFav;
+        primary.createdAt = earliestCreated;
+        primary.updatedAt = latestUpdated;
+        mergedList.push(primary);
+      });
+
+      if (mergedRemoved === 0) {
+        showToast('No quedan duplicados que fusionar.', 'info');
+        return;
+      }
+
+      state.conversations = mergedList;
+      state.filters.onlyDuplicates = false;
+      renderAll();
+      persistData(false);
+      showToast(`Se fusionaron ${mergedRemoved} ficha(s) duplicada(s) sin perder notas ni etiquetas.`, 'success');
+    }
+
+    // =========================================================================
+    // 4. ALMACENAMIENTO LOCAL Y SINCRONIZACIÓN CON GOOGLE DRIVE
+    // =========================================================================
+
+    function normalizeLoadedData(raw) {
+      const cats = Array.isArray(raw?.categories) && raw.categories.length
+        ? Array.from(new Set(raw.categories.map((c) => String(c || '').trim()).filter((c) => c && c !== UNCATEGORIZED)))
+        : [...DEFAULT_CATEGORIES];
+
+      const convs = Array.isArray(raw?.conversations)
+        ? raw.conversations.map((c, idx) => ({
+            id: String(c.id || `conv_${Date.now()}_${idx}`),
+            title: cleanTitle(c.title) || 'Conversación de Gemini',
+            url: String(c.url || '').trim(),
+            category: String(c.category || UNCATEGORIZED).trim() || UNCATEGORIZED,
+            status: ['En progreso', 'Terminada', 'Pausada'].includes(c.status) ? c.status : 'En progreso',
+            tags: Array.isArray(c.tags) ? c.tags.map((t) => String(t || '').trim()).filter(Boolean) : [],
+            notes: String(c.notes || '').trim(),
+            favorite: Boolean(c.favorite),
+            createdAt: Number(c.createdAt) || Date.now(),
+            updatedAt: Number(c.updatedAt) || Number(c.createdAt) || Date.now()
+          }))
+        : [];
+
+      convs.forEach((c) => {
+        if (c.category && c.category !== UNCATEGORIZED && !cats.includes(c.category)) {
+          cats.push(c.category);
+        }
+      });
+
+      return { categories: cats, conversations: convs };
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LOCAL_DATA, JSON.stringify({
+          version: 1,
+          updatedAt: Date.now(),
+          categories: state.categories,
+          conversations: state.conversations
+        }));
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LOCAL_DATA);
+        if (!raw) return;
+        const parsed = normalizeLoadedData(JSON.parse(raw));
+        state.categories = parsed.categories;
+        state.conversations = parsed.conversations;
+      } catch (err) {
+        console.warn('Error leyendo caché local:', err);
+      }
+    }
+
+    function saveDriveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DRIVE, JSON.stringify({
+          url: state.drive.url,
+          token: state.drive.rememberToken ? state.drive.token : '',
+          rememberToken: state.drive.rememberToken
+        }));
+      } catch (err) {
+        console.warn('No se pudo guardar configuración de Drive:', err);
+      }
+    }
+
+    function loadDriveConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DRIVE);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          state.drive.url = String(cfg.url || '').trim();
+          state.drive.token = String(cfg.token || '').trim();
+          state.drive.rememberToken = cfg.rememberToken !== false;
+        }
+      } catch {
+        // Ignorar errores de parseo
+      }
+      if (!state.drive.url && DEFAULT_DRIVE_URL) state.drive.url = DEFAULT_DRIVE_URL.trim();
+      if (!state.drive.token && DEFAULT_DRIVE_TOKEN) state.drive.token = DEFAULT_DRIVE_TOKEN.trim();
+    }
+
+    function setSyncBadge(mode, text) {
+      const styles = {
+        local: { badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', driveDot: 'bg-amber-400' },
+        syncing: { badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500 animate-pulse', driveDot: 'bg-blue-500 animate-pulse' },
+        synced: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', driveDot: 'bg-emerald-500' },
+        error: { badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', driveDot: 'bg-rose-500' }
+      };
+      const s = styles[mode] || styles.local;
+      els.syncStatusBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${s.badge}`;
+      els.syncStatusDot.className = `w-2 h-2 rounded-full ${s.dot}`;
+      els.syncStatusText.textContent = text;
+      els.driveIndicatorDot.className = `w-2 h-2 rounded-full ${s.driveDot}`;
+    }
+
+    function jsonpFetch(url, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__geminiHubCb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Tiempo de espera agotado al conectar con Google Drive (JSONP).'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('No se pudo cargar la respuesta del script de Google Drive.'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchFromDrive(url, token) {
+      const endpoint = `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+      try {
+        const res = await fetch(`${endpoint}&_t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        return json;
+      } catch {
+        return await jsonpFetch(endpoint);
+      }
+    }
+
+    async function pushToDrive(url, token, dataPayload) {
+      const bodyStr = JSON.stringify({ token, data: dataPayload });
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        });
+        if (res.ok) {
+          const json = await res.json().catch(() => ({ ok: true }));
+          if (json && json.ok === false) throw new Error(json.error || 'Error al guardar en Drive');
+          return true;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      } catch (err) {
+        // Respaldo no-cors cuando Apps Script redirige respuestas POST en ciertos navegadores
+        if (String(err?.message || '').toLowerCase().includes('clave secreta')) {
+          throw err;
+        }
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        });
+        return true;
+      }
+    }
+
+    async function persistData(showSavedToast = false) {
+      saveLocalData();
+      if (!state.drive.connected || !state.drive.url || !state.drive.token) {
+        setSyncBadge('local', 'Guardado local');
+        if (showSavedToast) showToast('Guardado localmente.', 'success');
+        return;
+      }
+      state.drive.syncing = true;
+      setSyncBadge('syncing', 'Guardando en Drive...');
+      try {
+        await pushToDrive(state.drive.url, state.drive.token, {
+          version: 1,
+          updatedAt: Date.now(),
+          categories: state.categories,
+          conversations: state.conversations
+        });
+        state.drive.lastSyncAt = Date.now();
+        setSyncBadge('synced', 'Drive sincronizado');
+        if (showSavedToast) showToast('Sincronizado en Google Drive.', 'success');
+      } catch (err) {
+        console.error('Error guardando en Drive:', err);
+        setSyncBadge('error', 'Error al guardar en Drive');
+        showToast('Se guardó en local, pero falló la subida a Drive.', 'error');
+      } finally {
+        state.drive.syncing = false;
+      }
+    }
+
+    async function refreshFromDrive({ silent = false } = {}) {
+      if (!state.drive.url || !state.drive.token || state.drive.syncing) return;
+      state.drive.syncing = true;
+      if (!silent) {
+        setSyncBadge('syncing', 'Sincronizando...');
+        els.iconDriveRefresh.classList.add('animate-spin-fast');
+      }
+      try {
+        const res = await fetchFromDrive(state.drive.url, state.drive.token);
+        if (!res || res.ok === false) {
+          throw new Error(res?.error || 'Respuesta no válida de Google Drive.');
+        }
+        const normalized = normalizeLoadedData(res.data || {});
+        const prevHash = JSON.stringify({ c: state.categories, v: state.conversations });
+        const nextHash = JSON.stringify({ c: normalized.categories, v: normalized.conversations });
+
+        state.drive.connected = true;
+        state.drive.lastSyncAt = Date.now();
+
+        if (prevHash !== nextHash) {
+          state.categories = normalized.categories;
+          state.conversations = normalized.conversations;
+          saveLocalData();
+          renderAll();
+        } else {
+          updateDriveUI();
+        }
+        setSyncBadge('synced', 'Drive sincronizado');
+        if (!silent) showToast('Catálogo actualizado desde Google Drive.', 'success');
+      } catch (err) {
+        console.error('Error sincronizando con Drive:', err);
+        if (!silent) {
+          setSyncBadge('error', 'Error de Drive');
+          showToast(`Error de sincronización: ${err.message}`, 'error');
+        }
+      } finally {
+        state.drive.syncing = false;
+        els.iconDriveRefresh.classList.remove('animate-spin-fast');
+      }
+    }
+
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      state.autoRefreshTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && state.drive.connected && !state.drive.syncing) {
+          refreshFromDrive({ silent: true });
+        }
+      }, AUTO_REFRESH_INTERVAL_MS);
+    }
+
+    function stopAutoRefresh() {
+      if (state.autoRefreshTimer) {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 5. MARCADOR «IN SITU» (CAPTURA DE CONTENIDO PARA IA)
+    // =========================================================================
+
+    function buildBookmarkletCode(driveUrl, token) {
+      const safeUrl = JSON.stringify(driveUrl);
+      const safeToken = JSON.stringify(token);
+      const fnBody = `(function(){
+        var u=location.href,t=(document.title||'').replace(/\\s*[-–—|]\\s*(?:Google\\s+)?Gemini\\s*$/i,'').replace(/^(?:Google\\s+)?Gemini\\s*[-–—|]\\s*/i,'').replace(/^(?:(?:⟡|✓|✦|🗂️?)\\s*)+/,'').trim();
+        var root=document.querySelector('main')||document.body,txt='';
+        try{
+          var clone=root.cloneNode(true);
+          clone.querySelectorAll('script,style,nav,aside,button,svg,textarea,input').forEach(function(n){n.remove();});
+          txt=(clone.innerText||clone.textContent||'').replace(/\\s+/g,' ').trim();
+        }catch(e){}
+        var ex=txt.length>1400?(txt.slice(0,700)+' [...] '+txt.slice(-700)):txt;
+        var base=${safeUrl},tk=${safeToken};
+        var q=base+(base.indexOf('?')>=0?'&':'?')+'mode=capture&token='+encodeURIComponent(tk)+'&url='+encodeURIComponent(u)+'&title='+encodeURIComponent(t)+'&excerpt='+encodeURIComponent(ex);
+        window.open(q,'gemini_hub_cap','width=520,height=740,resizable=yes,scrollbars=yes');
+      })();`;
+      return 'javascript:' + fnBody.replace(/\s*\n\s*/g, '');
+    }
+
+    function buildMobileQuickLink(driveUrl, token) {
+      const sep = driveUrl.includes('?') ? '&' : '?';
+      return `${driveUrl}${sep}mode=capture&token=${encodeURIComponent(token)}`;
+    }
+
+    function updateDriveUI() {
+      const isConnected = Boolean(state.drive.connected && state.drive.url && state.drive.token);
+      els.btnDriveRefresh.classList.toggle('hidden', !isConnected);
+      els.driveSetupBanner.classList.toggle('hidden', isConnected);
+      els.btnDisconnectDrive.classList.toggle('hidden', !isConnected);
+      els.quickCaptureBox.classList.toggle('hidden', !isConnected);
+
+      if (isConnected) {
+        els.bookmarkletLink.href = buildBookmarkletCode(state.drive.url, state.drive.token);
+      } else {
+        els.bookmarkletLink.href = '#';
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERIZADO DE LA INTERFAZ
+    // =========================================================================
+
+    function updateStats() {
+      const total = state.conversations.length;
+      const inProgress = state.conversations.filter((c) => c.status === 'En progreso').length;
+      const done = state.conversations.filter((c) => c.status === 'Terminada').length;
+      const favs = state.conversations.filter((c) => c.favorite).length;
+
+      els.statTotal.textContent = String(total);
+      els.statProgress.textContent = String(inProgress);
+      els.statDone.textContent = String(done);
+      els.statFav.textContent = String(favs);
+    }
+
+    function renderDuplicatesBanner() {
+      const dupKeys = getDuplicateUrlKeys();
+      if (dupKeys.size === 0) {
+        els.duplicatesBanner.classList.add('hidden');
+        if (state.filters.onlyDuplicates) {
+          state.filters.onlyDuplicates = false;
+        }
+        return;
+      }
+      const dupCardsCount = state.conversations.filter((c) => dupKeys.has(normalizeUrlKey(c.url))).length;
+      els.duplicatesBanner.classList.remove('hidden');
+      els.duplicatesBannerTitle.textContent = `Se han detectado ${dupKeys.size} enlace(s) duplicado(s) (${dupCardsCount} fichas)`;
+      els.btnFilterDuplicates.textContent = state.filters.onlyDuplicates ? 'Ver todas' : 'Ver solo duplicadas';
+    }
+
+    function renderCategorySelects() {
+      const allCats = [...state.categories, UNCATEGORIZED];
+
+      const prevFilter = els.filterCategory.value || state.filters.category;
+      els.filterCategory.innerHTML = '<option value="ALL">Todas las categorías</option>';
+      allCats.forEach((cat) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        els.filterCategory.appendChild(opt);
+      });
+      els.filterCategory.value = allCats.includes(prevFilter) ? prevFilter : 'ALL';
+      state.filters.category = els.filterCategory.value;
+
+      const prevFormCat = els.convCategory.value;
+      els.convCategory.innerHTML = '';
+      allCats.forEach((cat) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        els.convCategory.appendChild(opt);
+      });
+      if (allCats.includes(prevFormCat)) {
+        els.convCategory.value = prevFormCat;
+      }
+    }
+
+    function renderTagCloud() {
+      const tags = getAllExistingTags().slice(0, 14);
+      els.tagCloudContainer.innerHTML = '';
+
+      tags.forEach(({ name, count }) => {
+        const active = state.filters.tag && state.filters.tag.toLowerCase() === name.toLowerCase();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer';
+        btn.innerHTML = `<span>#${escapeHtml(name)}</span><span class="opacity-70 text-[10px]">${count}</span>`;
+        btn.addEventListener('click', () => {
+          state.filters.tag = active ? null : name;
+          renderAll();
+        });
+        els.tagCloudContainer.appendChild(btn);
+      });
+
+      // Estilo botón Solo favoritas
+      if (state.filters.onlyFavorites) {
+        els.btnFilterFavorites.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold transition cursor-pointer shrink-0';
+      } else {
+        els.btnFilterFavorites.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 text-slate-600 text-xs font-semibold transition cursor-pointer shrink-0';
+      }
+    }
+
+    function getFilteredConversations() {
+      const q = state.filters.search.trim().toLowerCase();
+      const dupKeys = state.filters.onlyDuplicates ? getDuplicateUrlKeys() : null;
+
+      let list = state.conversations.filter((c) => {
+        if (state.filters.onlyDuplicates && !dupKeys.has(normalizeUrlKey(c.url))) return false;
+        if (state.filters.onlyFavorites && !c.favorite) return false;
+        if (state.filters.category !== 'ALL' && (c.category || UNCATEGORIZED) !== state.filters.category) return false;
+        if (state.filters.status !== 'ALL' && c.status !== state.filters.status) return false;
+        if (state.filters.tag) {
+          const tLower = state.filters.tag.toLowerCase();
+          if (!(c.tags || []).some((t) => t.toLowerCase() === tLower)) return false;
+        }
+        if (q) {
+          const haystack = [
+            c.title,
+            c.notes,
+            c.category,
+            c.url,
+            ...(c.tags || [])
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.filters.sort === 'title') {
+          return (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' });
+        }
+        if (state.filters.sort === 'created') {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        if (state.filters.sort === 'favorite') {
+          if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        }
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      return list;
+    }
+
+    function hasActiveFilters() {
+      return Boolean(
+        state.filters.search.trim() ||
+        state.filters.category !== 'ALL' ||
+        state.filters.status !== 'ALL' ||
+        state.filters.onlyFavorites ||
+        state.filters.tag ||
+        state.filters.onlyDuplicates
+      );
+    }
+
+    function renderConversations() {
+      const filtered = getFilteredConversations();
+      const dupKeys = getDuplicateUrlKeys();
+      const activeFilters = hasActiveFilters();
+
+      els.resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'resultado' : 'resultados'}`;
+      els.btnClearFilters.classList.toggle('hidden', !activeFilters);
+
+      if (filtered.length === 0) {
+        els.conversationsGrid.innerHTML = '';
+        els.emptyState.classList.remove('hidden');
+        if (state.conversations.length === 0) {
+          els.emptyStateTitle.textContent = 'Todavía no has guardado conversaciones';
+          els.emptyStateDesc.textContent = 'Añade tus chats y proyectos de Canvas más importantes para encontrarlos al instante mediante categorías y etiquetas.';
+          els.btnEmptyAdd.classList.remove('hidden');
+          els.btnEmptyResetFilters.classList.add('hidden');
+        } else {
+          els.emptyStateTitle.textContent = 'No hay conversaciones con esos filtros';
+          els.emptyStateDesc.textContent = 'Prueba a cambiar la búsqueda o limpiar los filtros activos para ver todo tu catálogo.';
+          els.btnEmptyAdd.classList.add('hidden');
+          els.btnEmptyResetFilters.classList.remove('hidden');
+        }
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.conversationsGrid.innerHTML = filtered.map((c) => {
+        const isDup = dupKeys.has(normalizeUrlKey(c.url));
+        const catClass = getCategoryBadgeClass(c.category);
+        const statusClass = getStatusBadgeClass(c.status);
+        const safeUrl = /^https?:\/\//i.test(c.url) ? c.url : `https://${c.url}`;
+
+        const tagsHtml = (c.tags || []).length
+          ? `<div class="flex flex-wrap gap-1.5 mt-3">${c.tags.map((t) => `
+              <button type="button" data-action="filter-tag" data-tag="${escapeHtml(t)}" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 transition cursor-pointer">
+                #${escapeHtml(t)}
+              </button>
+            `).join('')}</div>`
+          : '';
+
+        const notesHtml = c.notes
+          ? `<p class="text-xs sm:text-sm text-slate-600 mt-2.5 line-clamp-3 leading-relaxed whitespace-pre-line">${escapeHtml(c.notes)}</p>`
+          : `<p class="text-xs text-slate-400 italic mt-2.5">Sin notas rápidas</p>`;
+
+        return `
+          <article class="group bg-white rounded-2xl border ${isDup ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80 hover:border-indigo-300'} p-4 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catClass} truncate max-w-[160px]">
+                    ${escapeHtml(c.category || UNCATEGORIZED)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusClass}">
+                    ${escapeHtml(c.status)}
+                  </span>
+                  ${isDup ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Duplicado</span>' : ''}
+                </div>
+
+                <button type="button" data-action="toggle-fav" data-id="${escapeHtml(c.id)}" title="${c.favorite ? 'Quitar de favoritas' : 'Marcar como favorita'}" class="p-1.5 rounded-lg hover:bg-amber-50 transition cursor-pointer shrink-0 ${c.favorite ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400'}">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+              </div>
+
+              <h3 class="mt-3 text-base font-bold text-slate-900 leading-snug">
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 transition line-clamp-2">
+                  ${escapeHtml(c.title)}
+                </a>
+              </h3>
+
+              ${notesHtml}
+              ${tagsHtml}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-slate-400">${formatDate(c.updatedAt || c.createdAt)}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="copy-marked" data-id="${escapeHtml(c.id)}" title="Copiar título con ⟡ para renombrar en Gemini" class="px-2 py-1.5 rounded-lg text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                  ⟡
+                </button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(c.id)}" title="Editar ficha" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(c.id)}" title="Eliminar ficha" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold transition">
+                  <span>Abrir</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      updateStats();
+      renderDuplicatesBanner();
+      renderCategorySelects();
+      renderTagCloud();
+      renderConversations();
+      updateDriveUI();
+    }
+
+    // =========================================================================
+    // 7. MODAL DE CONVERSACIÓN (CREAR / EDITAR + PREVENCIÓN DE DUPLICADOS)
+    // =========================================================================
+
+    function renderFormTags() {
+      els.formTagsList.innerHTML = '';
+      state.formTags.forEach((tag, idx) => {
+        const span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        span.innerHTML = `<span>#${escapeHtml(tag)}</span>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-indigo-400 hover:text-indigo-800 font-bold cursor-pointer';
+        btn.textContent = '×';
+        btn.addEventListener('click', () => {
+          state.formTags.splice(idx, 1);
+          renderFormTags();
+        });
+        span.appendChild(btn);
+        els.formTagsList.appendChild(span);
+      });
+
+      const available = getAllExistingTags()
+        .map((t) => t.name)
+        .filter((name) => !state.formTags.some((x) => x.toLowerCase() === name.toLowerCase()))
+        .slice(0, 12);
+
+      if (available.length === 0) {
+        els.formTagSuggestionsWrap.classList.add('hidden');
+        els.formTagSuggestions.innerHTML = '';
+        return;
+      }
+
+      els.formTagSuggestionsWrap.classList.remove('hidden');
+      els.formTagSuggestions.innerHTML = '';
+      available.forEach((name) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 transition cursor-pointer';
+        btn.textContent = `+ #${name}`;
+        btn.addEventListener('click', () => addFormTagsFromInput(name));
+        els.formTagSuggestions.appendChild(btn);
+      });
+    }
+
+    function addFormTagsFromInput(raw) {
+      String(raw || '').split(',').forEach((part) => {
+        const clean = part.trim().replace(/^#+/, '').trim();
+        if (clean && !state.formTags.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+          state.formTags.push(clean);
+        }
+      });
+      renderFormTags();
+    }
+
+    function checkLiveDuplicateInForm() {
+      const dup = findDuplicateByUrl(els.convUrl.value, state.editingId);
+      if (dup) {
+        state.duplicateMatchId = dup.id;
+        els.convDuplicateTitle.textContent = `Guardada como «${dup.title}» (${dup.category || UNCATEGORIZED}).`;
+        els.convDuplicateAlert.classList.remove('hidden');
+        els.btnSaveConv.disabled = true;
+        els.btnSaveConv.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        state.duplicateMatchId = null;
+        els.convDuplicateAlert.classList.add('hidden');
+        els.btnSaveConv.disabled = false;
+        els.btnSaveConv.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function openConvModal(convId = null) {
+      renderCategorySelects();
+      state.editingId = convId;
+      state.duplicateMatchId = null;
+      els.convDuplicateAlert.classList.add('hidden');
+      els.btnSaveConv.disabled = false;
+      els.btnSaveConv.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      if (convId) {
+        const item = state.conversations.find((c) => c.id === convId);
+        if (!item) return;
+        els.convModalTitle.textContent = 'Editar conversación';
+        els.btnSaveConv.textContent = 'Guardar cambios';
+        els.convId.value = item.id;
+        els.convTitle.value = item.title;
+        els.convUrl.value = item.url;
+        els.convCategory.value = [...state.categories, UNCATEGORIZED].includes(item.category) ? item.category : UNCATEGORIZED;
+        els.convStatus.value = item.status || 'En progreso';
+        els.convNotes.value = item.notes || '';
+        els.convFavorite.checked = Boolean(item.favorite);
+        state.formTags = [...(item.tags || [])];
+      } else {
+        els.convModalTitle.textContent = 'Nueva conversación';
+        els.btnSaveConv.textContent = 'Guardar conversación';
+        els.convId.value = '';
+        els.convTitle.value = '';
+        els.convUrl.value = '';
+        els.convCategory.value = state.categories[0] || UNCATEGORIZED;
+        els.convStatus.value = 'En progreso';
+        els.convNotes.value = '';
+        els.convFavorite.checked = false;
+        state.formTags = [];
+      }
+
+      els.convTagInput.value = '';
+      renderFormTags();
+      els.convModalOverlay.classList.remove('hidden');
+      setTimeout(() => els.convTitle.focus(), 40);
+    }
+
+    function closeConvModal() {
+      els.convModalOverlay.classList.add('hidden');
+      state.editingId = null;
+      state.duplicateMatchId = null;
+    }
+
+    function handleConvFormSubmit(e) {
+      e.preventDefault();
+      if (els.convTagInput.value.trim()) {
+        addFormTagsFromInput(els.convTagInput.value);
+        els.convTagInput.value = '';
+      }
+
+      const title = cleanTitle(els.convTitle.value);
+      const url = els.convUrl.value.trim();
+      if (!title || !url) {
+        showToast('Introduce un título y un enlace válido.', 'warning');
+        return;
+      }
+
+      const dup = findDuplicateByUrl(url, state.editingId);
+      if (dup) {
+        checkLiveDuplicateInForm();
+        showToast('Ese enlace ya existe en tu Hub. Puedes editar la ficha existente.', 'warning');
+        return;
+      }
+
+      const now = Date.now();
+      const category = els.convCategory.value || UNCATEGORIZED;
+      const status = els.convStatus.value || 'En progreso';
+      const notes = els.convNotes.value.trim();
+      const favorite = els.convFavorite.checked;
+
+      const isNew = !state.editingId;
+      if (state.editingId) {
+        const idx = state.conversations.findIndex((c) => c.id === state.editingId);
+        if (idx >= 0) {
+          state.conversations[idx] = {
+            ...state.conversations[idx],
+            title,
+            url,
+            category,
+            status,
+            tags: [...state.formTags],
+            notes,
+            favorite,
+            updatedAt: now
+          };
+        }
+      } else {
+        state.conversations.unshift({
+          id: `conv_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          url,
+          category,
+          status,
+          tags: [...state.formTags],
+          notes,
+          favorite,
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+
+      closeConvModal();
+      renderAll();
+      persistData(false);
+
+      if (isNew) {
+        const marked = getMarkedTitle(title);
+        const copied = copyToClipboard(marked);
+        showToast(
+          copied ? `Guardada y copiado «${marked}» para renombrar en Gemini.` : 'Conversación guardada.',
+          'success'
+        );
+      } else {
+        showToast('Conversación actualizada.', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 8. GESTOR DE CATEGORÍAS PERSONALIZADAS
+    // =========================================================================
+
+    function renderCategoriesModalList() {
+      els.categoriesList.innerHTML = '';
+      if (state.categories.length === 0) {
+        els.categoriesList.innerHTML = '<p class="text-sm text-slate-500 text-center py-6">No tienes categorías personalizadas todavía.</p>';
+        return;
+      }
+
+      state.categories.forEach((cat) => {
+        const count = state.conversations.filter((c) => c.category === cat).length;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'text-sm font-semibold text-slate-800 truncate';
+        nameSpan.textContent = cat;
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-500 shrink-0';
+        countBadge.textContent = String(count);
+
+        left.append(nameSpan, countBadge);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const btnRename = document.createElement('button');
+        btnRename.type = 'button';
+        btnRename.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition cursor-pointer';
+        btnRename.textContent = 'Renombrar';
+
+        const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
+        btnDelete.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer';
+        btnDelete.textContent = 'Eliminar';
+
+        btnRename.addEventListener('click', () => {
+          left.innerHTML = '';
+          actions.innerHTML = '';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = cat;
+          input.className = 'w-full px-2.5 py-1.5 rounded-lg border border-indigo-400 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-100';
+
+          const btnSave = document.createElement('button');
+          btnSave.type = 'button';
+          btnSave.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer';
+          btnSave.textContent = 'Guardar';
+
+          const btnCancel = document.createElement('button');
+          btnCancel.type = 'button';
+          btnCancel.className = 'px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer';
+          btnCancel.textContent = 'Cancelar';
+
+          const commitRename = () => {
+            const nextName = input.value.trim();
+            if (!nextName || nextName === cat) {
+              renderCategoriesModalList();
+              return;
+            }
+            if (nextName.toLowerCase() === UNCATEGORIZED.toLowerCase()) {
+              showToast('Ese nombre está reservado.', 'warning');
+              return;
+            }
+            if (state.categories.some((c) => c.toLowerCase() === nextName.toLowerCase())) {
+              showToast('Ya existe una categoría con ese nombre.', 'warning');
+              return;
+            }
+            state.categories = state.categories.map((c) => (c === cat ? nextName : c));
+            state.conversations.forEach((conv) => {
+              if (conv.category === cat) conv.category = nextName;
+            });
+            if (state.filters.category === cat) state.filters.category = nextName;
+            renderCategoriesModalList();
+            renderAll();
+            persistData(false);
+            showToast(`Categoría renombrada a «${nextName}».`, 'success');
+          };
+
+          btnSave.addEventListener('click', commitRename);
+          btnCancel.addEventListener('click', renderCategoriesModalList);
+          input.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); commitRename(); }
+            if (ev.key === 'Escape') renderCategoriesModalList();
+          });
+
+          left.appendChild(input);
+          actions.append(btnSave, btnCancel);
+          input.focus();
+          input.select();
+        });
+
+        btnDelete.addEventListener('click', () => {
+          openConfirm(
+            'Eliminar categoría',
+            count > 0
+              ? `¿Eliminar la categoría «${cat}»? Las ${count} conversación(es) asociadas pasarán a «${UNCATEGORIZED}».`
+              : `¿Eliminar la categoría «${cat}»?`,
+            () => {
+              state.categories = state.categories.filter((c) => c !== cat);
+              state.conversations.forEach((conv) => {
+                if (conv.category === cat) conv.category = UNCATEGORIZED;
+              });
+              if (state.filters.category === cat) state.filters.category = 'ALL';
+              renderCategoriesModalList();
+              renderAll();
+              persistData(false);
+              showToast(`Categoría «${cat}» eliminada.`, 'info');
+            },
+            'Eliminar'
+          );
+        });
+
+        actions.append(btnRename, btnDelete);
+        row.append(left, actions);
+        els.categoriesList.appendChild(row);
+      });
+    }
+
+    function openCategoriesModal() {
+      renderCategoriesModalList();
+      els.newCategoryInput.value = '';
+      els.categoriesModalOverlay.classList.remove('hidden');
+      setTimeout(() => els.newCategoryInput.focus(), 40);
+    }
+
+    function closeCategoriesModal() {
+      els.categoriesModalOverlay.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. MODAL DE GOOGLE DRIVE
+    // =========================================================================
+
+    function openDriveModal() {
+      els.driveUrlInput.value = state.drive.url || '';
+      els.driveTokenInput.value = state.drive.token || '';
+      els.driveRememberToken.checked = state.drive.rememberToken;
+      els.driveErrorBox.classList.add('hidden');
+      updateDriveUI();
+      els.driveModalOverlay.classList.remove('hidden');
+    }
+
+    function closeDriveModal() {
+      els.driveModalOverlay.classList.add('hidden');
+    }
+
+    async function handleDriveConnect(e) {
+      e.preventDefault();
+      els.driveErrorBox.classList.add('hidden');
+
+      const url = els.driveUrlInput.value.trim();
+      const token = els.driveTokenInput.value.trim();
+      const rememberToken = els.driveRememberToken.checked;
+
+      if (!url || !token) {
+        showToast('Introduce la URL del script y tu clave secreta.', 'warning');
+        return;
+      }
+
+      els.btnConnectDrive.disabled = true;
+      els.btnConnectDrive.textContent = 'Conectando...';
+      setSyncBadge('syncing', 'Conectando con Drive...');
+
+      try {
+        const res = await fetchFromDrive(url, token);
+        if (!res || res.ok === false) {
+          throw new Error(res?.error || 'Clave secreta incorrecta o respuesta inválida.');
+        }
+
+        const remote = normalizeLoadedData(res.data || {});
+        state.drive.url = url;
+        state.drive.token = token;
+        state.drive.rememberToken = rememberToken;
+        state.drive.connected = true;
+        state.drive.lastSyncAt = Date.now();
+        saveDriveConfig();
+
+        // Si Drive está vacío pero ya hay datos locales, los subimos a Drive
+        if (remote.conversations.length === 0 && state.conversations.length > 0) {
+          await pushToDrive(url, token, {
+            version: 1,
+            updatedAt: Date.now(),
+            categories: state.categories,
+            conversations: state.conversations
+          });
+        } else {
+          state.categories = remote.categories;
+          state.conversations = remote.conversations;
+          saveLocalData();
+        }
+
+        renderAll();
+        startAutoRefresh();
+        setSyncBadge('synced', 'Drive sincronizado');
+        showToast('Google Drive conectado y sincronizado.', 'success');
+      } catch (err) {
+        console.error('Error conectando con Drive:', err);
+        setSyncBadge('error', 'Error de conexión');
+        els.driveErrorText.textContent = `No se pudo conectar: ${err.message}`;
+        const sep = url.includes('?') ? '&' : '?';
+        els.btnTestDriveUrl.href = `${url}${sep}token=${encodeURIComponent(token)}`;
+        els.driveErrorBox.classList.remove('hidden');
+      } finally {
+        els.btnConnectDrive.disabled = false;
+        els.btnConnectDrive.textContent = 'Conectar y sincronizar';
+      }
+    }
+
+    function handleDriveDisconnect() {
+      openConfirm(
+        'Desconectar Google Drive',
+        'Tus datos permanecerán guardados tanto en Google Drive como en este navegador, pero dejarán de sincronizarse automáticamente.',
+        () => {
+          stopAutoRefresh();
+          state.drive.connected = false;
+          state.drive.url = '';
+          state.drive.token = '';
+          try { localStorage.removeItem(STORAGE_KEY_DRIVE); } catch {}
+          setSyncBadge('local', 'Guardado local');
+          updateDriveUI();
+          closeDriveModal();
+          showToast('Google Drive desconectado.', 'info');
+        },
+        'Desconectar'
+      );
+    }
+
+    // =========================================================================
+    // 10. EXPORTAR / IMPORTAR JSON
+    // =========================================================================
+
+    function exportBackupJson() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        categories: state.categories,
+        conversations: state.conversations
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `gemini-hub-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad descargada.', 'success');
+    }
+
+    function importBackupJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const normalized = normalizeLoadedData(parsed);
+          openConfirm(
+            'Importar copia de seguridad',
+            `Se encontraron ${normalized.conversations.length} conversación(es) y ${normalized.categories.length} categoría(s). ¿Deseas reemplazar tu catálogo actual con este archivo?`,
+            () => {
+              state.categories = normalized.categories;
+              state.conversations = normalized.conversations;
+              renderAll();
+              persistData(true);
+            },
+            'Importar'
+          );
+        } catch {
+          showToast('El archivo seleccionado no es un JSON válido de Gemini Hub.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 11. EVENTOS E INICIALIZACIÓN
+    // =========================================================================
+
+    function resetAllFilters() {
+      state.filters.search = '';
+      state.filters.category = 'ALL';
+      state.filters.status = 'ALL';
+      state.filters.onlyFavorites = false;
+      state.filters.tag = null;
+      state.filters.onlyDuplicates = false;
+      els.searchInput.value = '';
+      els.filterCategory.value = 'ALL';
+      els.filterStatus.value = 'ALL';
+      renderAll();
+    }
+
+    function bindEvents() {
+      // Botones cabecera
+      els.btnNewConv.addEventListener('click', () => openConvModal(null));
+      els.btnNewConvMobile.addEventListener('click', () => openConvModal(null));
+      els.btnEmptyAdd.addEventListener('click', () => openConvModal(null));
+      els.btnEmptyResetFilters.addEventListener('click', resetAllFilters);
+
+      els.btnOpenDrive.addEventListener('click', openDriveModal);
+      els.btnBannerConnectDrive.addEventListener('click', openDriveModal);
+      els.btnDriveRefresh.addEventListener('click', () => refreshFromDrive({ silent: false }));
+      els.btnManageCategories.addEventListener('click', openCategoriesModal);
+      els.btnOpenCategoriesFromForm.addEventListener('click', openCategoriesModal);
+
+      els.btnExport.addEventListener('click', exportBackupJson);
+      els.inputImport.addEventListener('change', (e) => {
+        importBackupJson(e.target.files?.[0]);
+        e.target.value = '';
+      });
+
+      // Duplicados
+      els.btnFilterDuplicates.addEventListener('click', () => {
+        state.filters.onlyDuplicates = !state.filters.onlyDuplicates;
+        renderAll();
+      });
+      els.btnMergeDuplicates.addEventListener('click', () => {
+        openConfirm(
+          'Fusionar conversaciones duplicadas',
+          'Se combinarán las fichas con el mismo enlace de Gemini en una sola, conservando todas sus etiquetas, notas y estado de favorito.',
+          mergeDuplicateConversations,
+          'Fusionar ahora'
+        );
+      });
+
+      // Tarjetas de resumen como accesos rápidos
+      els.statCardTotal.addEventListener('click', resetAllFilters);
+      els.statCardProgress.addEventListener('click', () => {
+        resetAllFilters();
+        state.filters.status = 'En progreso';
+        els.filterStatus.value = 'En progreso';
+        renderAll();
+      });
+      els.statCardDone.addEventListener('click', () => {
+        resetAllFilters();
+        state.filters.status = 'Terminada';
+        els.filterStatus.value = 'Terminada';
+        renderAll();
+      });
+      els.statCardFav.addEventListener('click', () => {
+        resetAllFilters();
+        state.filters.onlyFavorites = true;
+        renderAll();
+      });
+
+      // Filtros
+      els.searchInput.addEventListener('input', (e) => {
+        state.filters.search = e.target.value;
+        renderConversations();
+      });
+      els.filterCategory.addEventListener('change', (e) => {
+        state.filters.category = e.target.value;
+        renderConversations();
+      });
+      els.filterStatus.addEventListener('change', (e) => {
+        state.filters.status = e.target.value;
+        renderConversations();
+      });
+      els.sortOrder.addEventListener('change', (e) => {
+        state.filters.sort = e.target.value;
+        renderConversations();
+      });
+      els.btnFilterFavorites.addEventListener('click', () => {
+        state.filters.onlyFavorites = !state.filters.onlyFavorites;
+        renderAll();
+      });
+      els.btnClearFilters.addEventListener('click', resetAllFilters);
+
+      // Delegación de eventos en tarjetas
+      els.conversationsGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'filter-tag') {
+          const tag = btn.dataset.tag;
+          state.filters.tag = (state.filters.tag && state.filters.tag.toLowerCase() === tag.toLowerCase()) ? null : tag;
+          renderAll();
+          return;
+        }
+
+        const conv = state.conversations.find((c) => c.id === id);
+        if (!conv) return;
+
+        if (action === 'toggle-fav') {
+          conv.favorite = !conv.favorite;
+          conv.updatedAt = Date.now();
+          renderAll();
+          persistData(false);
+        } else if (action === 'copy-marked') {
+          const marked = getMarkedTitle(conv.title);
+          const ok = copyToClipboard(marked);
+          showToast(ok ? `Copiado «${marked}» para renombrar en Gemini.` : 'No se pudo copiar al portapapeles.', ok ? 'success' : 'error');
+        } else if (action === 'edit') {
+          openConvModal(conv.id);
+        } else if (action === 'delete') {
+          openConfirm(
+            'Eliminar conversación',
+            `¿Seguro que deseas eliminar «${conv.title}» de tu Hub? (El chat original en Gemini no se borrará).`,
+            () => {
+              state.conversations = state.conversations.filter((c) => c.id !== conv.id);
+              renderAll();
+              persistData(false);
+              showToast('Conversación eliminada.', 'info');
+            },
+            'Eliminar'
+          );
+        }
+      });
+
+      // Modal conversación
+      els.btnCloseConvModal.addEventListener('click', closeConvModal);
+      els.btnCancelConvModal.addEventListener('click', closeConvModal);
+      els.convModalOverlay.addEventListener('click', (e) => {
+        if (e.target === els.convModalOverlay) closeConvModal();
+      });
+      els.convForm.addEventListener('submit', handleConvFormSubmit);
+      els.convUrl.addEventListener('input', checkLiveDuplicateInForm);
+      els.btnEditExistingDuplicate.addEventListener('click', () => {
+        if (state.duplicateMatchId) openConvModal(state.duplicateMatchId);
+      });
+      els.btnAddFormTag.addEventListener('click', () => {
+        addFormTagsFromInput(els.convTagInput.value);
+        els.convTagInput.value = '';
+        els.convTagInput.focus();
+      });
+      els.convTagInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addFormTagsFromInput(els.convTagInput.value);
+          els.convTagInput.value = '';
+        }
+      });
+
+      // Modal categorías
+      els.btnCloseCategoriesModal.addEventListener('click', closeCategoriesModal);
+      els.btnDoneCategoriesModal.addEventListener('click', closeCategoriesModal);
+      els.categoriesModalOverlay.addEventListener('click', (e) => {
+        if (e.target === els.categoriesModalOverlay) closeCategoriesModal();
+      });
+      els.addCategoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = els.newCategoryInput.value.trim();
+        if (!name) return;
+        if (name.toLowerCase() === UNCATEGORIZED.toLowerCase()) {
+          showToast('Ese nombre está reservado.', 'warning');
+          return;
+        }
+        if (state.categories.some((c) => c.toLowerCase() === name.toLowerCase())) {
+          showToast('Esa categoría ya existe.', 'warning');
+          return;
+        }
+        state.categories.push(name);
+        els.newCategoryInput.value = '';
+        renderCategoriesModalList();
+        renderAll();
+        persistData(false);
+        showToast(`Categoría «${name}» creada.`, 'success');
+      });
+
+      // Modal Google Drive
+      els.btnCloseDriveModal.addEventListener('click', closeDriveModal);
+      els.btnCancelDriveModal.addEventListener('click', closeDriveModal);
+      els.driveModalOverlay.addEventListener('click', (e) => {
+        if (e.target === els.driveModalOverlay) closeDriveModal();
+      });
+      els.driveForm.addEventListener('submit', handleDriveConnect);
+      els.btnDisconnectDrive.addEventListener('click', handleDriveDisconnect);
+      els.btnToggleDriveToken.addEventListener('click', () => {
+        const isPass = els.driveTokenInput.type === 'password';
+        els.driveTokenInput.type = isPass ? 'text' : 'password';
+        els.btnToggleDriveToken.textContent = isPass ? 'Ocultar' : 'Mostrar';
+      });
+
+      els.bookmarkletLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Arrastra este botón a tu barra de marcadores para usarlo dentro de Gemini.', 'info');
+      });
+
+      els.btnCopyBookmarklet.addEventListener('click', () => {
+        if (!state.drive.url || !state.drive.token) return;
+        const ok = copyToClipboard(buildBookmarkletCode(state.drive.url, state.drive.token));
+        showToast(ok ? 'Código del marcador copiado al portapapeles.' : 'No se pudo copiar.', ok ? 'success' : 'error');
+      });
+
+      els.btnCopyMobileQuickLink.addEventListener('click', () => {
+        if (!state.drive.url || !state.drive.token) return;
+        const ok = copyToClipboard(buildMobileQuickLink(state.drive.url, state.drive.token));
+        showToast(ok ? 'Enlace rápido para móvil copiado.' : 'No se pudo copiar.', ok ? 'success' : 'error');
+      });
+
+      els.btnCopyAppsScript.addEventListener('click', () => {
+        const ok = copyToClipboard(APPS_SCRIPT_TEMPLATE);
+        showToast(ok ? 'Código de Google Apps Script copiado.' : 'No se pudo copiar.', ok ? 'success' : 'error');
+      });
+
+      // Modal confirmación
+      els.btnConfirmCancel.addEventListener('click', closeConfirm);
+      els.confirmModalOverlay.addEventListener('click', (e) => {
+        if (e.target === els.confirmModalOverlay) closeConfirm();
+      });
+      els.btnConfirmOk.addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Escape para cerrar modales
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!els.confirmModalOverlay.classList.contains('hidden')) closeConfirm();
+        else if (!els.categoriesModalOverlay.classList.contains('hidden')) closeCategoriesModal();
+        else if (!els.driveModalOverlay.classList.contains('hidden')) closeDriveModal();
+        else if (!els.convModalOverlay.classList.contains('hidden')) closeConvModal();
+      });
+
+      // Refresco automático al volver a la pestaña
+      const onVisibilityOrFocus = () => {
+        if (document.visibilityState !== 'visible' || !state.drive.connected || state.drive.syncing) return;
+        const now = Date.now();
+        if (now - state.lastFocusRefreshAt < FOCUS_REFRESH_COOLDOWN_MS) return;
+        state.lastFocusRefreshAt = now;
+        refreshFromDrive({ silent: true });
+      };
+      window.addEventListener('focus', onVisibilityOrFocus);
+      document.addEventListener('visibilitychange', onVisibilityOrFocus);
+    }
+
+    function init() {
+      els.appsScriptPreview.textContent = APPS_SCRIPT_TEMPLATE;
+      loadLocalData();
+      loadDriveConfig();
+      bindEvents();
+      renderAll();
+
+      if (state.drive.url && state.drive.token) {
+        state.drive.connected = true;
+        updateDriveUI();
+        refreshFromDrive({ silent: true });
+        startAutoRefresh();
+      } else {
+        setSyncBadge('local', 'Guardado local');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
